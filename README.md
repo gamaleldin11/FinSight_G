@@ -97,40 +97,83 @@ Your proposed ERD is excellent and well-structured. I recommend the following mi
 
 ---
 
-## 4. Development Roadmap & Step-by-Step Implementation
+## 4. Development Roadmap & Jira Task Mapping
 
-This project will be executed in 5 distinct phases to ensure a smooth pipeline from data ingestion to AI insight generation.
+This project is executed in 5 distinct phases, fully mapped to the Jira `KAN` workspace to ensure a smooth, decoupled pipeline from data ingestion to AI insight generation.
 
-### Phase 1: Foundation & Data Ingestion 
-* **Step 1.1:** Setup ASP.NET Core Web API and SQL Server database using EF Core Code-First Migrations based on the schema above.
-* **Step 1.2:** Implement JWT Authentication & Authorization (Roles: Owner, Accountant).
-* **Step 1.3:** Build the Company & User Management endpoints.
-* **Step 1.4:** Build the **CSV Upload Engine** using `CsvHelper`. 
-  * *Workflow:* Endpoint receives CSV -> Parses rows -> Normalizes to `Type` and `Amount` -> Saves to `TRANSACTION` table.
-* **Step 1.5:** Implement a basic Rule-Based Categorization engine in C# to auto-assign Categories based on the `Description` string.
+### Phase 1: Foundation & Identity
+* **[KAN-4] US-1.1: Initialize Clean Architecture Solution**
+  * Create FinSight.Domain Project & Core Entities (KAN-20)
+  * Create FinSight.Application Project & Install MediatR (KAN-21)
+  * Create FinSight.Infrastructure Project & Configure DI (KAN-22)
+  * Create FinSight.Api Web API Project & Setup Swagger (KAN-23)
+* **[KAN-5] US-1.2: Set up Entity Framework Core & SQL Server**
+  * Define ApplicationDbContext (KAN-24)
+  * Configure Entity Fluent API mappings (KAN-25)
+  * Create Initial Migration & Update Database (KAN-26)
+* **[KAN-6] US-1.3: Implement JWT Authentication & Identity**
+  * Setup ASP.NET Core Identity in DbContext (KAN-27)
+  * Implement IAuthService (Register/Login) (KAN-28)
+  * Configure JWT Bearer options (KAN-29)
 
-### Phase 2: The Forecasting Engine 
-* **Step 2.1:** Create a C# Service to aggregate historical transaction data into daily/weekly time-series arrays.
-* **Step 2.2:** Integrate the **Nixtla TimeGPT API**.
-  * *Workflow:* Send aggregated array to TimeGPT -> Receive 90-day predictions -> Extract 30/60/90 day markers.
-* **Step 2.3:** Save the TimeGPT predictions into the `FORECAST` table.
+### Phase 2: Data Ingestion & Categorization
+* **[KAN-7] US-2.1: Design CSV Parsing Abstraction**
+  * Define ICsvParserService interface (KAN-30)
+  * Install and configure CsvHelper (KAN-31)
+* **[KAN-8] US-2.2: Build Bank Transaction Import Endpoint**
+  * Create Transaction DTOs and CsvMap (KAN-32)
+  * Implement BankStatementCsvParser (KAN-33)
+  * Create UploadTransactionsCommand (KAN-34)
+  * Create Transaction API Controller endpoint (KAN-35)
+* **[KAN-9] US-2.3: Build Invoice (AR/AP) Import Endpoint**
+  * Create Invoice_Bill DTOs and CsvMap (KAN-36)
+  * Implement InvoiceCsvParser (KAN-37)
+  * Create UploadInvoicesCommand (KAN-38)
+  * Create Invoice API Controller endpoint (KAN-39)
+* **[KAN-10] US-2.4: Implement Cost Behavior Categorization Engine**
+  * Define ITransactionCategorizer interface (KAN-40)
+  * Implement Keyword-based rules engine (KAN-41)
+  * Assign CostBehavior (Fixed/Variable) (KAN-42)
+  * Write Unit Tests for Categorization (KAN-43)
 
-### Phase 3: The AI CFO Intelligence 
-* **Step 3.1:** Integrate the **Claude 3.5 Sonnet / OpenAI API**.
-* **Step 3.2:** Build the **Nightly CFO Agent** (using Hangfire/BackgroundService).
-  * *Workflow:* Read latest TimeGPT Forecasts + Recent Transactions -> Inject into a strict LLM Prompt -> Generate `AIExplanation` for the forecast and detect risks.
-* **Step 3.3:** Populate the `ALERT` table automatically if the LLM detects high burn rate or if `Cash90Days` falls below `CashThreshold`. Include `SuggestedAction`.
+### Phase 3: The TimeGPT Forecasting Engine
+* **[KAN-11] US-3.1: Abstraction for Forecasting Service**
+  * Define IForecastingService interface (KAN-44)
+  * Set up HTTP Client for Nixtla TimeGPT (KAN-45)
+  * Implement NixtlaTimeGptClient (KAN-46)
+* **[KAN-12] US-3.2: Aggregate Cash Flow Data for TimeGPT**
+  * Implement GetForecastInputQuery (KAN-47)
+  * Integrate open AR/AP into timeline (KAN-48)
+  * Format TimeGPT JSON payload (KAN-49)
+* **[KAN-13] US-3.3: Implement Nightly Forecasting Job**
+  * Install and configure Hangfire (KAN-50)
+  * Create ForecastingJob class (KAN-51)
+  * Parse TimeGPT response and save to DB (KAN-52)
 
-### Phase 4: Chat & Reporting 
-* **Step 4.1:** Build the **AI Financial Assistant (Chat)** endpoint.
-  * *Workflow:* User asks question -> Backend queries DB for context (RAG) -> LLM answers based purely on the company's financial data. Save to `CHAT_HISTORY`.
-* **Step 4.2:** Integrate **QuestPDF** to generate the "Weekly CFO Brief" PDF. Design the template to include the KPIs, top alerts, and the AI's 90-day cash explanation.
+### Phase 4: The AI CFO Intelligence
+* **[KAN-14] US-4.1: Abstraction for LLM Service**
+  * Define ILLMService interface (KAN-53)
+  * Set up HTTP Client for LLM Provider (Claude/OpenAI) (KAN-54)
+  * Implement concrete LLM service (KAN-55)
+* **[KAN-15] US-4.2: Build the CFO Monitoring Agent**
+  * Create CFOAgentJob (Hangfire) (KAN-56)
+  * Build the CFO Prompt Template (KAN-57)
+  * Parse LLM output into structured JSON (KAN-58)
+  * Save resulting insights to ALERT table (KAN-59)
 
-### Phase 5: Frontend Integration & Polish 
-* **Step 5.1:** Export the React components and UI from the **Lovable** simulation.
-* **Step 5.2:** Connect the Lovable React frontend to the ASP.NET Core APIs using Axios/Fetch.
-* **Step 5.3:** Wire up the Chart.js instances to display actual historical data seamlessly merging into the dotted-line TimeGPT forecast data.
-* **Step 5.4:** End-to-end testing, bug fixing, and final presentation preparation.
+### Phase 5: Frontend Integration & Polish
+* **[KAN-16] US-5.1: Create Global State Management**
+  * Initialize Angular/React project (Vite / Lovable) (KAN-60)
+  * Setup Zustand/Redux for Authentication (KAN-61)
+  * Configure Axios interceptors (KAN-62)
+* **[KAN-17] US-5.2: Render 90-Day Cash Flow Chart**
+  * Fetch forecast data from API (KAN-63)
+  * Map data to Chart.js structure (KAN-64)
+  * Configure Chart.js visual options (KAN-65)
+* **[KAN-18] US-5.3: Display CFO Actionable Alerts**
+  * Fetch alerts data from API (KAN-66)
+  * Build AlertCard component (KAN-67)
+  * Wire up SuggestedAction buttons (KAN-68)
 
 ---
 
