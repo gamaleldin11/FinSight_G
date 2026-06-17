@@ -1,8 +1,9 @@
-
 using BackEnd.Context;
 using BackEnd.Models;
 using BackEnd.Profilers;
 using BackEnd.Services;
+using Hangfire;
+using Hangfire.SqlServer;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -62,7 +63,7 @@ namespace BackEnd
 
                     ValidateIssuerSigningKey = true,
                     IssuerSigningKey = new SymmetricSecurityKey(
-                              Encoding.UTF8.GetBytes(jwtSettings["SecretKey"]!))
+                               Encoding.UTF8.GetBytes(jwtSettings["SecretKey"]!))
                 };
             });
 
@@ -70,8 +71,35 @@ namespace BackEnd
             //Cors
             builder.Services.AddCors(options => options.AddPolicy("AllUsers", opt => opt.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader()));
 
-            //scopes
+            // Register Config Sections
+            builder.Services.Configure<LLMSettings>(builder.Configuration.GetSection("LLMSettings"));
+            builder.Services.Configure<ForecastingSettings>(builder.Configuration.GetSection("ForecastingSettings"));
+
+            // Register Hangfire
+            builder.Services.AddHangfire(configuration => configuration
+                .UseSimpleAssemblyNameTypeSerializer()
+                .UseRecommendedSerializerSettings()
+                .UseColouredConsoleLogProvider()
+                .UseSqlServerStorage(builder.Configuration.GetConnectionString("default"), new SqlServerStorageOptions
+                {
+                    CommandBatchMaxTimeout = TimeSpan.FromMinutes(5),
+                    SlidingInvisibilityTimeout = TimeSpan.FromMinutes(5),
+                    QueuePollInterval = TimeSpan.Zero,
+                    UseRecommendedIsolationLevel = true,
+                    DisableGlobalLocks = true
+                }));
+            builder.Services.AddHangfireServer();
+
+            // HTTP Clients for external services
+            builder.Services.AddHttpClient<ILLMService, AnthropicClaudeService>();
+            builder.Services.AddHttpClient<IForecastingService, NixtlaTimeGptClient>();
+
+            // Scopes & Job registrations
             builder.Services.AddScoped<ITokenService, TokenService>();
+            builder.Services.AddScoped<IInvoiceCsvParser, InvoiceCsvParser>();
+            builder.Services.AddScoped<IInvoiceService, InvoiceService>();
+            builder.Services.AddScoped<ForecastingJob>();
+
             var app = builder.Build();
             //roles seeding
             SeedRolesAsync(app).Wait();
@@ -89,8 +117,19 @@ namespace BackEnd
 
             app.UseAuthorization();
 
-
             app.MapControllers();
+
+            app.UseHangfireDashboard();
+
+            // Schedule nightly recurring forecasting job
+            using (var scope = app.Services.CreateScope())
+            {
+                var recurringJobManager = scope.ServiceProvider.GetRequiredService<IRecurringJobManager>();
+                recurringJobManager.AddOrUpdate<ForecastingJob>(
+                    "nightly-forecasting-job",
+                    job => job.ExecuteAsync(),
+                    Cron.Daily);
+            }
 
             app.Run();
         }

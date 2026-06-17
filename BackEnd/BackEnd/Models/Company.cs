@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace BackEnd.Models
@@ -36,6 +36,9 @@ namespace BackEnd.Models
 
         public ICollection<ApplicationUser> Users { get; set; }
             = new List<ApplicationUser>();
+
+        public ICollection<InvoiceBill> InvoiceBills { get; set; }
+            = new List<InvoiceBill>();
         [MaxLength(100)]
 
         public string CreatedBy { get; set; } = string.Empty;

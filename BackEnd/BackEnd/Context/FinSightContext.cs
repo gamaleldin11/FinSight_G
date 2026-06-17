@@ -1,4 +1,4 @@
-﻿using BackEnd.Models;
+using BackEnd.Models;
 using BackEnd.Models.ErrorModels;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -21,6 +21,7 @@ namespace BackEnd.Context
 
         public DbSet<ChatHistory> ChatHistories { get; set; }
         public DbSet<ErrorLog> ErrorLogs { get; set; }
+        public DbSet<InvoiceBill> InvoiceBills { get; set; }
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
@@ -41,6 +42,12 @@ namespace BackEnd.Context
                 .HasOne(ch => ch.CreatedByUser)
                 .WithMany(u => u.ChatHistories)
                 .HasForeignKey(ch => ch.CreatedByUserId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            builder.Entity<InvoiceBill>()
+                .HasOne(ib => ib.Company)
+                .WithMany(c => c.InvoiceBills)
+                .HasForeignKey(ib => ib.CompanyId)
                 .OnDelete(DeleteBehavior.NoAction);
         }
     }

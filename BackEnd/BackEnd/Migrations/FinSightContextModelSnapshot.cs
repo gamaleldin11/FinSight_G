@@ -418,6 +418,74 @@ namespace BackEnd.Migrations
                     b.ToTable("Forecasts");
                 });
 
+            modelBuilder.Entity("BackEnd.Models.InvoiceBill", b =>
+                {
+                    b.Property<int>("InvoiceBillId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("InvoiceBillId"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("CompanyId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DeletedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("DueDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("InvoiceNumber")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("IssueDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ModifiedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint");
+
+                    b.Property<byte>("Type")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("VendorCustomer")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("InvoiceBillId");
+
+                    b.HasIndex("CompanyId");
+
+                    b.ToTable("InvoiceBills");
+                });
+
             modelBuilder.Entity("BackEnd.Models.Transaction", b =>
                 {
                     b.Property<int>("TransactionId")
@@ -664,6 +732,16 @@ namespace BackEnd.Migrations
                     b.Navigation("Company");
                 });
 
+            modelBuilder.Entity("BackEnd.Models.InvoiceBill", b =>
+                {
+                    b.HasOne("BackEnd.Models.Company", "Company")
+                        .WithMany("InvoiceBills")
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Company");
+                });
+
             modelBuilder.Entity("BackEnd.Models.Transaction", b =>
                 {
                     b.HasOne("BackEnd.Models.Company", "Company")
@@ -736,6 +814,8 @@ namespace BackEnd.Migrations
                     b.Navigation("ChatHistories");
 
                     b.Navigation("Forecasts");
+
+                    b.Navigation("InvoiceBills");
 
                     b.Navigation("Transactions");
 
