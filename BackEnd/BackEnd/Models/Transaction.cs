@@ -14,7 +14,10 @@ namespace BackEnd.Models
 
         public DateTime Date { get; set; }
 
-        public TransactionType Type { get; set; }
+        [MaxLength(50)]
+        public string AccountNumber { get; set; } = string.Empty;
+
+        public TransactionType Type { get; set; }   //Revenue,Expense 
         [Column(TypeName = "decimal(18,2)")]
 
         public decimal Amount { get; set; }
@@ -27,6 +30,10 @@ namespace BackEnd.Models
         [MaxLength(100)]
 
         public string VendorCustomer { get; set; } = string.Empty;
+
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal? Balance { get; set; }
+
         [MaxLength(100)]
 
         public string CreatedBy { get; set; } = string.Empty;

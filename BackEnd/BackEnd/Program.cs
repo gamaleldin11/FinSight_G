@@ -100,6 +100,9 @@ namespace BackEnd
             builder.Services.AddScoped<IInvoiceService, InvoiceService>();
             builder.Services.AddScoped<ForecastingJob>();
 
+            builder.Services.AddScoped<ITransactionService, TransactionService>();
+            builder.Services.AddScoped<ITransactionCsvParser, TransactionCsvParser>();
+
             var app = builder.Build();
             //roles seeding
             SeedRolesAsync(app).Wait();
