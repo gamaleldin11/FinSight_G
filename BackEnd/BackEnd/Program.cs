@@ -115,6 +115,7 @@ namespace BackEnd
             app.UseHttpsRedirection();
             app.UseCors("AllUsers");
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapControllers();
