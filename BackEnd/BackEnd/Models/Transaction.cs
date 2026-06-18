@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace BackEnd.Models
@@ -39,6 +39,7 @@ namespace BackEnd.Models
 
         public string? DeletedBy { get; set; }
         public DateTime? DeletedAt { get; set; }
+        public CostBehavior? CostBehavior { get; set; }
         public bool IsDeleted { get; set; }
     }
 }

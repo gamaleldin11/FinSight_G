@@ -1,4 +1,4 @@
-﻿namespace BackEnd.Models
+namespace BackEnd.Models
 {
     public enum TransactionType:byte
     {
@@ -22,5 +22,10 @@
         Info = 1,
         Warning = 2,
         Critical = 3
+    }
+    public enum CostBehavior : byte
+    {
+        Fixed = 1,
+        Variable = 2
     }
 }

@@ -98,6 +98,7 @@ namespace BackEnd
             builder.Services.AddScoped<ITokenService, TokenService>();
             builder.Services.AddScoped<IInvoiceCsvParser, InvoiceCsvParser>();
             builder.Services.AddScoped<IInvoiceService, InvoiceService>();
+            builder.Services.AddScoped<ITransactionCategorizer, TransactionCategorizer>();
             builder.Services.AddScoped<ForecastingJob>();
 
             var app = builder.Build();
