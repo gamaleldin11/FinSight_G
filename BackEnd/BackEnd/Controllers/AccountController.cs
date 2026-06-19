@@ -26,7 +26,8 @@ namespace BackEnd.Controllers
             {
                 return BadRequest(ModelState);
             }
-            var user = new ApplicationUser {FullName=inputUser.FullName, UserName = inputUser.UserName, Email = inputUser.Email };
+            var user = new ApplicationUser {FullName=inputUser.FullName, UserName = inputUser.UserName, 
+                Email = inputUser.Email };
             var result = await UserManager.CreateAsync(user, inputUser.Password);
             if (result.Succeeded)
             {
