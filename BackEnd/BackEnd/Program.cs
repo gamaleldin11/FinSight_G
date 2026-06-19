@@ -2,6 +2,8 @@ using BackEnd.Context;
 using BackEnd.Models;
 using BackEnd.Profilers;
 using BackEnd.Services;
+using BackEnd.Infrastructure.Forecasting;
+using BackEnd.DTOs.Commands;
 using Hangfire;
 using Hangfire.SqlServer;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -96,7 +98,9 @@ namespace BackEnd
 
             // Scopes & Job registrations
             builder.Services.AddScoped<ITokenService, TokenService>();
-            builder.Services.AddScoped<IInvoiceCsvParser, InvoiceCsvParser>();
+            builder.Services.AddScoped<ICsvParserService<InvoiceCsvRecord>, InvoiceCsvParser>();
+            builder.Services.AddScoped<ICsvParserService<BankStatementRecord>, BankStatementCsvParser>();
+            builder.Services.AddScoped<ICashFlowAggregationService, CashFlowAggregationService>();
             builder.Services.AddScoped<IInvoiceService, InvoiceService>();
             builder.Services.AddScoped<ITransactionCategorizer, TransactionCategorizer>();
             builder.Services.AddScoped<ForecastingJob>();
