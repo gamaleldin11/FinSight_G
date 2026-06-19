@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
@@ -28,7 +28,7 @@ namespace BackEnd.Controllers
         }
 
         [HttpPost("upload")]
-        public async Task<IActionResult> UploadTransactions([FromForm] IFormFile file)
+        public async Task<IActionResult> UploadTransactions(IFormFile file)
         {
             if (file == null || file.Length == 0)
             {

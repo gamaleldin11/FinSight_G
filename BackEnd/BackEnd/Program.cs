@@ -101,6 +101,7 @@ namespace BackEnd
             builder.Services.AddScoped<IInvoiceService, InvoiceService>();
             builder.Services.AddScoped<ITransactionCategorizer, TransactionCategorizer>();
             builder.Services.AddScoped<ForecastingJob>();
+            builder.Services.AddScoped<DatabaseSeeder>();
 
             builder.Services.AddScoped<ITransactionService, TransactionService>();
             builder.Services.AddScoped<ITransactionCsvParser, TransactionCsvParser>();
@@ -108,6 +109,13 @@ namespace BackEnd
             var app = builder.Build();
             //roles seeding
             SeedRolesAsync(app).Wait();
+
+            // Run database seeder
+            using (var scope = app.Services.CreateScope())
+            {
+                var seeder = scope.ServiceProvider.GetRequiredService<DatabaseSeeder>();
+                seeder.SeedAsync().Wait();
+            }
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())

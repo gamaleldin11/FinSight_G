@@ -27,33 +27,39 @@ namespace BackEnd.Services
             try
             {
                 var langFlowUrl = _configuration["LangFlow:WebhookUrl"];
+                var langFlowApiKey = _configuration["LangFlow:ApiKey"];
+
                 if (string.IsNullOrEmpty(langFlowUrl))
                 {
                     _logger.LogWarning("LangFlow:WebhookUrl is not configured. Skipping async trigger.");
                     return;
                 }
 
+                // Format the payload exactly as LangFlow expects it
                 var payload = new
                 {
-                    ForecastId = forecastId,
-                    CompanyId = company.CompanyId,
-                    CompanyName = company.Name,
-                    Industry = company.Industry,
-                    CurrentCash = company.CashBalance,
-                    CashThreshold = company.CashThreshold,
-                    Day30Forecast = cash30,
-                    Day60Forecast = cash60,
-                    Day90Forecast = cash90,
-                    RiskLevel = riskLevel.ToString()
+                    input_value = $"Analyze the financial health for Company {company.CompanyId} using Forecast ID {forecastId}.",
+                    input_type = "chat",
+                    output_type = "chat"
                 };
 
                 var content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+
+                if (!string.IsNullOrEmpty(langFlowApiKey))
+                {
+                    _httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", langFlowApiKey);
+                    if (!_httpClient.DefaultRequestHeaders.Contains("x-api-key"))
+                    {
+                        _httpClient.DefaultRequestHeaders.Add("x-api-key", langFlowApiKey);
+                    }
+                }
 
                 var response = await _httpClient.PostAsync(langFlowUrl, content);
                 
                 if (!response.IsSuccessStatusCode)
                 {
-                    _logger.LogError($"LangFlow Trigger failed with status: {response.StatusCode}");
+                    var errorBody = await response.Content.ReadAsStringAsync();
+                    _logger.LogError($"LangFlow Trigger failed with status: {response.StatusCode}. Response: {errorBody}");
                 }
                 else
                 {

@@ -26,7 +26,7 @@ namespace BackEnd.Controllers
         }
 
         [HttpPost("upload")]
-        public async Task<IActionResult> UploadInvoices([FromForm] IFormFile file)
+        public async Task<IActionResult> UploadInvoices(IFormFile file)
         {
             if (file == null || file.Length == 0)
             {

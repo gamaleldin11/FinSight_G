@@ -72,6 +72,7 @@ namespace BackEnd.Controllers
 
             return Ok(new
             {
+                forecast.ForecastId,
                 forecast.ForecastDate,
                 forecast.Cash30Days,
                 forecast.Cash60Days,
