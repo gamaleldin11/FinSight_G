@@ -1,0 +1,34 @@
+import { Component } from '@angular/core';
+import { Router } from '@angular/router';
+import { AuthService } from '../auth.service';
+
+@Component({
+  selector: 'app-login',
+  templateUrl: './login.component.html',
+  styleUrls: []
+})
+export class LoginComponent {
+  userName = '';
+  password = '';
+  error = '';
+  isSubmitting = false;
+
+  constructor(private auth: AuthService, private router: Router) {}
+
+  submit(): void {
+    this.error = '';
+    this.isSubmitting = true;
+
+    this.auth.login({ userName: this.userName, password: this.password }).subscribe({
+      next: () => {
+        this.router.navigate(['/dashboard']);
+      },
+      error: () => {
+        this.error = 'User name or password is invalid.';
+      },
+      complete: () => {
+        this.isSubmitting = false;
+      }
+    });
+  }
+}
