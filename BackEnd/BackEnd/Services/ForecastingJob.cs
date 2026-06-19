@@ -12,13 +12,13 @@ namespace BackEnd.Services
     {
         private readonly FinSightContext _context;
         private readonly IForecastingService _forecastingService;
-        private readonly ILLMService _llmService;
+        private readonly ILangFlowOrchestratorClient _langFlowClient;
 
-        public ForecastingJob(FinSightContext context, IForecastingService forecastingService, ILLMService llmService)
+        public ForecastingJob(FinSightContext context, IForecastingService forecastingService, ILangFlowOrchestratorClient langFlowClient)
         {
             _context = context;
             _forecastingService = forecastingService;
-            _llmService = llmService;
+            _langFlowClient = langFlowClient;
         }
 
         public async Task ExecuteAsync()
@@ -107,41 +107,7 @@ namespace BackEnd.Services
                     riskLevel = RiskLevel.Medium;
                 }
 
-                // Generate CFO LLM Prompt
-                var prompt = $@"
-Analyze the 90-day cash flow forecast for company '{company.Name}' (Industry: {company.Industry}).
-
-Current Metrics:
-- Current Cash Balance: ${company.CashBalance:N2}
-- Minimum Safety Cash Threshold: ${company.CashThreshold:N2}
-
-Forecasted Cash Balances:
-- Day 30 Forecast: ${cash30:N2}
-- Day 60 Forecast: ${cash60:N2}
-- Day 90 Forecast: ${cash90:N2}
-
-System Assessment:
-- Calculated Risk Level: {riskLevel}
-
-Please provide:
-1. A brief 1-2 sentence executive summary of the cash flow trajectory.
-2. Specific risks based on the threshold breach or cash trajectory.
-3. Actionable recommendations (e.g. accelerating receivables, deferring payables, managing operating costs).
-
-Keep the analysis professional, clear, and actionable. Do not mention system internals.
-";
-
-                string aiExplanation;
-                try
-                {
-                    aiExplanation = await _llmService.GenerateInsightAsync(prompt);
-                }
-                catch (Exception ex)
-                {
-                    aiExplanation = $"[AI CFO Insight currently unavailable: {ex.Message}]";
-                }
-
-                // Create forecast record
+                // Create forecast record (AIExplanation is pending)
                 var forecast = new Forecast
                 {
                     CompanyId = company.CompanyId,
@@ -152,34 +118,19 @@ Keep the analysis professional, clear, and actionable. Do not mention system int
                     Revenue30Days = revenue30,
                     Expense30Days = expense30,
                     RiskLevel = riskLevel,
-                    AIExplanation = aiExplanation,
+                    AIExplanation = "Pending LangFlow Orchestration...",
                     CreatedBy = "SystemJob",
                     CreatedAt = DateTime.UtcNow,
                     IsDeleted = false
                 };
 
                 await _context.Forecasts.AddAsync(forecast);
+                
+                // Save changes now so the ForecastId is generated before triggering LangFlow
+                await _context.SaveChangesAsync();
 
-                // Trigger alerts for high or medium risks
-                if (riskLevel == RiskLevel.High || riskLevel == RiskLevel.Medium)
-                {
-                    var alert = new Alert
-                    {
-                        CompanyId = company.CompanyId,
-                        AlertType = AlertType.LowCash,
-                        Severity = riskLevel == RiskLevel.High ? AlertSeverity.Critical : AlertSeverity.Warning,
-                        Message = $"Cash reserves are forecasted to drop below your safety threshold of ${company.CashThreshold:N2} within the next 90 days.",
-                        SuggestedAction = riskLevel == RiskLevel.High
-                            ? "Action Required: Defer non-essential AP payments immediately and run collections campaigns on outstanding receivables."
-                            : "Proactive Warning: Monitor upcoming invoice dates and optimize variable expenses.",
-                        IsRead = false,
-                        CreatedBy = "SystemJob",
-                        CreatedAt = DateTime.UtcNow,
-                        IsDeleted = false
-                    };
-
-                    await _context.Alerts.AddAsync(alert);
-                }
+                // Trigger LangFlow asynchronously (Webhooks will handle the alerts later)
+                await _langFlowClient.TriggerCfoAnalysisAsync(forecast.ForecastId, company, cash30, cash60, cash90, riskLevel);
             }
 
             await _context.SaveChangesAsync();

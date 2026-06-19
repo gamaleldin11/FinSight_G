@@ -93,6 +93,7 @@ namespace BackEnd
             // HTTP Clients for external services
             builder.Services.AddHttpClient<ILLMService, AnthropicClaudeService>();
             builder.Services.AddHttpClient<IForecastingService, NixtlaTimeGptClient>();
+            builder.Services.AddHttpClient<ILangFlowOrchestratorClient, LangFlowOrchestratorClient>();
 
             // Scopes & Job registrations
             builder.Services.AddScoped<ITokenService, TokenService>();
