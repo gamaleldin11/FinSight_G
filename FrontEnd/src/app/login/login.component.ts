@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
+import { finalize } from 'rxjs';
 import { AuthService } from '../auth.service';
 
 @Component({
@@ -19,16 +20,17 @@ export class LoginComponent {
     this.error = '';
     this.isSubmitting = true;
 
-    this.auth.login({ userName: this.userName, password: this.password }).subscribe({
-      next: () => {
-        this.router.navigate(['/dashboard']);
-      },
-      error: () => {
-        this.error = 'User name or password is invalid.';
-      },
-      complete: () => {
+    this.auth.login({ userName: this.userName, password: this.password })
+      .pipe(finalize(() => {
         this.isSubmitting = false;
-      }
-    });
+      }))
+      .subscribe({
+        next: () => {
+          this.router.navigate(['/dashboard']);
+        },
+        error: () => {
+          this.error = 'User name or password is invalid.';
+        }
+      });
   }
 }
