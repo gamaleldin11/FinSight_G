@@ -4,10 +4,10 @@ import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
-import { LoginComponent } from './login/login.component';
-import { DashboardComponent } from './dashboard/dashboard.component';
-import { CashFlowChartComponent } from './cash-flow-chart/cash-flow-chart.component';
-import { CfoExplanationComponent } from './cfo-explanation/cfo-explanation.component';
+import { LoginComponent } from './components/login/login.component';
+import { DashboardComponent } from './components/dashboard/dashboard.component';
+import { CashFlowChartComponent } from './components/cash-flow-chart/cash-flow-chart.component';
+import { CfoExplanationComponent } from './components/cfo-explanation/cfo-explanation.component';
 import { AuthInterceptor } from './auth.interceptor';
 
 @NgModule({

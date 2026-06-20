@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { ForecastService, ForecastSummary } from '../forecast.service';
-import { AuthService } from '../auth.service';
+import { ForecastService, ForecastSummary } from '../../services/forecast.service';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-dashboard',

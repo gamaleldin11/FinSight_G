@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
-import { environment } from '../environments/environment';
-import { TokenService } from './services/token.service';
+import { environment } from '../../environments/environment';
+import { TokenService } from './token.service';
 
 export interface LoginRequest {
   userName: string;
