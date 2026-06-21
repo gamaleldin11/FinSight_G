@@ -8,9 +8,12 @@ using BackEnd.DTOs.Commands;
 
 namespace BackEnd.Services
 {
-    public class InvoiceCsvParser : IInvoiceCsvParser
+    /// <summary>
+    /// Parses Invoice CSV files using the generic ICsvParserService interface.
+    /// </summary>
+    public class InvoiceCsvParser : ICsvParserService<InvoiceCsvRecord>
     {
-        public List<InvoiceCsvRecord> ParseInvoicesCsv(Stream fileStream)
+        public List<InvoiceCsvRecord> ParseCsv(Stream fileStream)
         {
             using var reader = new StreamReader(fileStream);
             var config = new CsvConfiguration(CultureInfo.InvariantCulture)

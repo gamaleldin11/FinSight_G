@@ -6,15 +6,23 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Options;
+using BackEnd.Services;
 
-namespace BackEnd.Services
+namespace BackEnd.Infrastructure.Forecasting
 {
+    /// <summary>
+    /// Configuration settings for the forecasting service.
+    /// </summary>
     public class ForecastingSettings
     {
         public string ApiKey { get; set; } = string.Empty;
         public string BaseUrl { get; set; } = "https://api.nixtla.io";
     }
 
+    /// <summary>
+    /// Client for interacting with the Nixtla TimeGPT forecasting API.
+    /// This implementation resides in the Infrastructure layer as it deals with external HTTP communication.
+    /// </summary>
     public class NixtlaTimeGptClient : IForecastingService
     {
         private readonly HttpClient _httpClient;
@@ -26,6 +34,11 @@ namespace BackEnd.Services
             _settings = settings.Value;
         }
 
+        /// <summary>
+        /// Generates a forecast using the Nixtla TimeGPT API based on the provided request parameters.
+        /// </summary>
+        /// <param name="request">The forecasting request containing historical data and horizon.</param>
+        /// <returns>A list of forecasted points.</returns>
         public async Task<List<ForecastPoint>> GenerateForecastAsync(ForecastRequest request)
         {
             if (request == null || request.Values == null || request.Values.Count == 0)
@@ -104,6 +117,10 @@ namespace BackEnd.Services
             }
         }
 
+        /// <summary>
+        /// Simulates a forecast when the external API is unavailable or unconfigured.
+        /// Uses linear trend and seasonal components to mock predictions.
+        /// </summary>
         private List<ForecastPoint> SimulateForecast(ForecastRequest request)
         {
             var points = new List<ForecastPoint>();

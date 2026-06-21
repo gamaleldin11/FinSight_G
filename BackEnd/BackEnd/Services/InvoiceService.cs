@@ -11,9 +11,9 @@ namespace BackEnd.Services
     public class InvoiceService : IInvoiceService
     {
         private readonly FinSightContext _context;
-        private readonly IInvoiceCsvParser _csvParser;
+        private readonly ICsvParserService<InvoiceCsvRecord> _csvParser;
 
-        public InvoiceService(FinSightContext context, IInvoiceCsvParser csvParser)
+        public InvoiceService(FinSightContext context, ICsvParserService<InvoiceCsvRecord> csvParser)
         {
             _context = context;
             _csvParser = csvParser;
@@ -27,7 +27,7 @@ namespace BackEnd.Services
             }
 
             using var stream = command.File.OpenReadStream();
-            var csvRecords = _csvParser.ParseInvoicesCsv(stream);
+            var csvRecords = _csvParser.ParseCsv(stream);
 
             var invoices = new List<InvoiceBill>();
 
