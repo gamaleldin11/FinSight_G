@@ -1,6 +1,7 @@
 ﻿using BackEnd.Context;
 using BackEnd.DTOs.Commands;
 using BackEnd.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace BackEnd.Services
 {
@@ -55,6 +56,59 @@ namespace BackEnd.Services
             }
 
             return transactions.Count;
+        }
+
+        public async Task<List<Transaction>> GetTransactionsByCompanyAsync(int companyId)
+        {
+            return await _context.Transactions
+                .Where(t => t.CompanyId == companyId && !t.IsDeleted)
+                .OrderByDescending(t => t.Date)
+                .ToListAsync();
+        }
+
+        public async Task<bool> UpdateTransactionAsync(int id, UpdateTransactionDto dto, string userName)
+        {
+            var transaction = await _context.Transactions
+                .FirstOrDefaultAsync(t => t.TransactionId == id && !t.IsDeleted);
+
+            if (transaction == null)
+                return false;
+
+            transaction.Date = dto.Date;
+            transaction.Amount = dto.Amount;
+            transaction.Type = dto.Type;
+            transaction.Category = dto.Category;
+            transaction.Description = dto.Description;
+            transaction.VendorCustomer = dto.VendorCustomer;
+            transaction.Balance = dto.Balance;
+
+            // If these fields exist in your Transaction model, keep them.
+            // Otherwise remove them.
+            // transaction.UpdatedBy = userName;
+            // transaction.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> DeleteTransactionAsync(int id, string userName)
+        {
+            var transaction = await _context.Transactions
+                .FirstOrDefaultAsync(t => t.TransactionId == id && !t.IsDeleted);
+
+            if (transaction == null)
+                return false;
+
+            // Soft delete
+            transaction.IsDeleted = true;
+
+            // If these fields exist in your Transaction model, keep them.
+            // Otherwise remove them.
+            // transaction.UpdatedBy = userName;
+            // transaction.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+            return true;
         }
     }
 }
