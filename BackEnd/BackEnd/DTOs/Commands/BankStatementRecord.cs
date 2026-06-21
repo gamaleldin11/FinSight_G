@@ -1,3 +1,4 @@
+using BackEnd.Models;
 using System;
 
 namespace BackEnd.DTOs.Commands
@@ -8,8 +9,16 @@ namespace BackEnd.DTOs.Commands
     public class BankStatementRecord
     {
         public DateTime Date { get; set; }
-        public string Description { get; set; } = string.Empty;
+
         public decimal Amount { get; set; }
-        public string Balance { get; set; } = string.Empty;
+
+        public TransactionType Type { get; set; }
+
+        public string Category { get; set; }
+
+        public string Description { get; set; }
+
+        public string VendorCustomer { get; set; }
+        public decimal Balance { get; set; }
     }
 }

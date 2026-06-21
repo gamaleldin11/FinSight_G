@@ -23,6 +23,9 @@ namespace BackEnd.Services
                 PrepareHeaderForMatch = args => args.Header.ToLower().Replace(" ", "").Replace("_", "")
             };
             using var csv = new CsvReader(reader, config);
+
+            //register the map
+            csv.Context.RegisterClassMap<TransactionCsvMap>();
             return csv.GetRecords<BankStatementRecord>().ToList();
         }
     }

@@ -19,6 +19,176 @@ namespace BackEnd
         static async Task SeedRolesAsync(WebApplication app)
         {
             using var scope = app.Services.CreateScope();
+            var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+
+            foreach (var role in new[] { "Admin", "Owner", "Accountant" })
+            {
+                if (!await roleManager.RoleExistsAsync(role))
+                    await roleManager.CreateAsync(new IdentityRole(role));
+            }
+        }
+
+        public static void Main(string[] args)
+        {
+            var builder = WebApplication.CreateBuilder(args);
+
+            // Swagger
+            builder.Services.AddEndpointsApiExplorer();
+            builder.Services.AddSwaggerGen();
+
+            // Controllers
+            builder.Services.AddControllers();
+
+            // DB
+            builder.Services.AddDbContext<FinSightContext>(opt =>
+                opt.UseSqlServer(builder.Configuration.GetConnectionString("default")));
+
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
+                .AddEntityFrameworkStores<FinSightContext>();
+
+            // AutoMapper
+            builder.Services.AddAutoMapper(x => x.AddProfile(new DomainProfile()));
+
+            // JWT
+            var jwtSettings = builder.Configuration.GetSection("JwtSettings");
+            builder.Services.AddAuthentication(options =>
+            {
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
+            })
+            .AddJwtBearer(options =>
+            {
+                options.SaveToken = true;
+                options.RequireHttpsMetadata = false;
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidIssuer = jwtSettings["Issuer"],
+
+                    ValidateAudience = true,
+                    ValidAudience = jwtSettings["Audience"],
+
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
+
+                    IssuerSigningKey = new SymmetricSecurityKey(
+                        Encoding.UTF8.GetBytes(jwtSettings["SecretKey"]!))
+                };
+            });
+
+            // CORS
+            builder.Services.AddCors(options =>
+                options.AddPolicy("AllUsers", policy =>
+                    policy.AllowAnyOrigin()
+                          .AllowAnyMethod()
+                          .AllowAnyHeader()));
+
+            // Config sections
+            builder.Services.Configure<LLMSettings>(builder.Configuration.GetSection("LLMSettings"));
+            builder.Services.Configure<ForecastingSettings>(builder.Configuration.GetSection("ForecastingSettings"));
+
+            // Hangfire
+            builder.Services.AddHangfire(configuration => configuration
+                .UseSimpleAssemblyNameTypeSerializer()
+                .UseRecommendedSerializerSettings()
+                .UseColouredConsoleLogProvider()
+                .UseSqlServerStorage(builder.Configuration.GetConnectionString("default"),
+                    new SqlServerStorageOptions
+                    {
+                        CommandBatchMaxTimeout = TimeSpan.FromMinutes(5),
+                        SlidingInvisibilityTimeout = TimeSpan.FromMinutes(5),
+                        QueuePollInterval = TimeSpan.Zero,
+                        UseRecommendedIsolationLevel = true,
+                        DisableGlobalLocks = true
+                    }));
+
+            builder.Services.AddHangfireServer();
+
+            // HTTP clients
+            builder.Services.AddHttpClient<ILLMService, AnthropicClaudeService>();
+            builder.Services.AddHttpClient<IForecastingService, NixtlaTimeGptClient>();
+            builder.Services.AddHttpClient<ILangFlowOrchestratorClient, LangFlowOrchestratorClient>();
+
+            // App services
+            builder.Services.AddScoped<ITokenService, TokenService>();
+
+            builder.Services.AddScoped<ICsvParserService<InvoiceCsvRecord>, InvoiceCsvParser>();
+            builder.Services.AddScoped<ICsvParserService<BankStatementRecord>, BankStatementCsvParser>();
+
+            builder.Services.AddScoped<ICashFlowAggregationService, CashFlowAggregationService>();
+            builder.Services.AddScoped<IInvoiceService, InvoiceService>();
+            builder.Services.AddScoped<ITransactionService, TransactionService>();
+            builder.Services.AddScoped<ITransactionCategorizer, TransactionCategorizer>();
+
+            builder.Services.AddScoped<ForecastingJob>();
+            builder.Services.AddScoped<DatabaseSeeder>();
+
+            var app = builder.Build();
+
+            // Seed roles
+            SeedRolesAsync(app).Wait();
+
+            // Seed DB
+            using (var scope = app.Services.CreateScope())
+            {
+                var seeder = scope.ServiceProvider.GetRequiredService<DatabaseSeeder>();
+                seeder.SeedAsync().Wait();
+            }
+
+            // Middleware
+            if (app.Environment.IsDevelopment())
+            {
+                app.UseSwagger();
+                app.UseSwaggerUI();
+            }
+
+            app.UseHttpsRedirection();
+            app.UseCors("AllUsers");
+
+            app.UseAuthentication();   // IMPORTANT
+            app.UseAuthorization();
+
+            app.MapControllers();
+
+            app.UseHangfireDashboard();
+
+            // Schedule recurring forecasting job
+            using (var scope = app.Services.CreateScope())
+            {
+                var recurringJobManager = scope.ServiceProvider.GetRequiredService<IRecurringJobManager>();
+                recurringJobManager.AddOrUpdate<ForecastingJob>(
+                    "nightly-forecasting-job",
+                    job => job.ExecuteAsync(),
+                    Cron.Daily);
+            }
+
+            app.Run();
+        }
+    }
+}
+/*
+using BackEnd.Context;
+using BackEnd.Models;
+using BackEnd.Profilers;
+using BackEnd.Services;
+using BackEnd.Infrastructure.Forecasting;
+using BackEnd.DTOs.Commands;
+using Hangfire;
+using Hangfire.SqlServer;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+
+namespace BackEnd
+{
+    public class Program
+    {
+        static async Task SeedRolesAsync(WebApplication app)
+        {
+            using var scope = app.Services.CreateScope();
             var roleManager = scope.ServiceProvider
                 .GetRequiredService<RoleManager<IdentityRole>>();
 
@@ -37,7 +207,7 @@ namespace BackEnd
             // Add services to the container.
 
             builder.Services.AddControllers();
-            builder.Services.AddOpenApi();
+            //builder.Services.AddOpenApi();
             //DB
             builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
                .AddEntityFrameworkStores<FinSightContext>();
@@ -108,7 +278,7 @@ namespace BackEnd
             builder.Services.AddScoped<DatabaseSeeder>();
 
             builder.Services.AddScoped<ITransactionService, TransactionService>();
-            builder.Services.AddScoped<ITransactionCsvParser, TransactionCsvParser>();
+            //builder.Services.AddScoped<ITransactionCsvParser, TransactionCsvParser>();
 
             var app = builder.Build();
             //roles seeding
@@ -132,6 +302,7 @@ namespace BackEnd
             app.UseHttpsRedirection();
             app.UseCors("AllUsers");
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapControllers();
@@ -152,3 +323,4 @@ namespace BackEnd
         }
     }
 }
+*/

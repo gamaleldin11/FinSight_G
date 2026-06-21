@@ -1,13 +1,11 @@
-using System;
 using System.Security.Claims;
-using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using BackEnd.DTOs.Commands;
 using BackEnd.Models;
 using BackEnd.Services;
-using Microsoft.AspNetCore.Authorization;
 
 namespace BackEnd.Controllers
 {
@@ -28,35 +26,26 @@ namespace BackEnd.Controllers
         }
 
         [HttpPost("upload")]
-        public async Task<IActionResult> UploadTransactions([FromForm] IFormFile file)
+        public async Task<IActionResult> UploadTransactions([FromForm] UploadTransactionsCommand command)
         {
-            if (file == null || file.Length == 0)
+            if (command.File == null || command.File.Length == 0)
             {
-                return BadRequest("No file was uploaded or file is empty.");
+                return BadRequest(new { Message = "No file was uploaded or file is empty." });
             }
 
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(userId))
-            {
                 return Unauthorized();
-            }
 
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null)
-            {
                 return Unauthorized();
-            }
 
             if (user.CompanyId == null)
-            {
-                return BadRequest("The current user is not associated with any company.");
-            }
+                return BadRequest(new { Message = "The current user is not associated with any company." });
 
-            var command = new UploadTransactionsCommand
-            {
-                File = file,
-                CompanyId = user.CompanyId.Value
-            };
+            // force company from logged-in user, not from frontend
+            command.CompanyId = user.CompanyId.Value;
 
             try
             {
@@ -67,8 +56,13 @@ namespace BackEnd.Controllers
 
                 return Ok(new
                 {
-                    Message = $"{count} transactions imported successfully."
+                    Message = $"{count} transactions imported successfully.",
+                    Count = count
                 });
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { Message = ex.Message });
             }
             catch (Exception ex)
             {
@@ -80,19 +74,14 @@ namespace BackEnd.Controllers
         [HttpGet]
         public async Task<IActionResult> GetTransactions()
         {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (string.IsNullOrEmpty(userId))
-                return Unauthorized();
-
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await GetCurrentUserAsync();
             if (user == null)
                 return Unauthorized();
 
             if (user.CompanyId == null)
-                return BadRequest("The current user is not associated with any company.");
+                return BadRequest(new { Message = "The current user is not associated with any company." });
 
             var transactions = await _transactionService.GetTransactionsByCompanyAsync(user.CompanyId.Value);
-
             return Ok(transactions);
         }
 
@@ -100,13 +89,9 @@ namespace BackEnd.Controllers
         public async Task<IActionResult> UpdateTransaction(int id, [FromBody] UpdateTransactionDto dto)
         {
             if (dto == null)
-                return BadRequest("Invalid transaction data.");
+                return BadRequest(new { Message = "Invalid transaction data." });
 
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (string.IsNullOrEmpty(userId))
-                return Unauthorized();
-
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await GetCurrentUserAsync();
             if (user == null)
                 return Unauthorized();
 
@@ -133,11 +118,7 @@ namespace BackEnd.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteTransaction(int id)
         {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (string.IsNullOrEmpty(userId))
-                return Unauthorized();
-
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await GetCurrentUserAsync();
             if (user == null)
                 return Unauthorized();
 
@@ -158,6 +139,15 @@ namespace BackEnd.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError,
                     new { Error = ex.Message });
             }
+        }
+
+        private async Task<ApplicationUser?> GetCurrentUserAsync()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+                return null;
+
+            return await _userManager.FindByIdAsync(userId);
         }
     }
 }

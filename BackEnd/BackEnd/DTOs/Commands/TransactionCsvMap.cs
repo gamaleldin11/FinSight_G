@@ -2,7 +2,7 @@
 
 namespace BackEnd.DTOs.Commands
 {
-    public sealed class TransactionCsvMap : ClassMap<TransactionCsvDto>
+    public sealed class TransactionCsvMap : ClassMap<BankStatementRecord>
     {
         public TransactionCsvMap()
         {

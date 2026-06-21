@@ -8,11 +8,11 @@ namespace BackEnd.Services
     public class TransactionService : ITransactionService
     {
         private readonly FinSightContext _context;
-        private readonly ITransactionCsvParser _csvParser;
+        private readonly ICsvParserService<BankStatementRecord> _csvParser;
 
         public TransactionService(
             FinSightContext context,
-            ITransactionCsvParser csvParser)
+            ICsvParserService<BankStatementRecord> csvParser)
         {
             _context = context;
             _csvParser = csvParser;
@@ -26,28 +26,21 @@ namespace BackEnd.Services
                 throw new ArgumentException("Uploaded file is null or empty.");
 
             using var stream = command.File.OpenReadStream();
-            var csvRecords = _csvParser.ParseTransactionsCsv(stream);
+            var csvRecords = _csvParser.ParseCsv(stream);
 
-            var transactions = new List<Transaction>();
-
-            foreach (var record in csvRecords)
+            var transactions = csvRecords.Select(record => new Transaction
             {
-                var transaction = new Transaction
-                {
-                    CompanyId = command.CompanyId,
-                    Date = record.Date,
-                    Amount = record.Amount,
-                    Type = record.Type,
-                    Category = record.Category,
-                    Description = record.Description,
-                    VendorCustomer = record.VendorCustomer,
-                    Balance = record.Balance,
-                    CreatedBy = username,
-                    CreatedAt = DateTime.UtcNow
-                };
-
-                transactions.Add(transaction);
-            }
+                CompanyId = command.CompanyId,
+                Date = record.Date,
+                Amount = record.Amount,
+                Type = record.Type,
+                Category = record.Category,
+                Description = record.Description,
+                VendorCustomer = record.VendorCustomer,
+                Balance = record.Balance,
+                CreatedBy = username,
+                CreatedAt = DateTime.UtcNow
+            }).ToList();
 
             if (transactions.Count > 0)
             {
@@ -82,10 +75,8 @@ namespace BackEnd.Services
             transaction.VendorCustomer = dto.VendorCustomer;
             transaction.Balance = dto.Balance;
 
-            // If these fields exist in your Transaction model, keep them.
-            // Otherwise remove them.
-            // transaction.UpdatedBy = userName;
-            // transaction.UpdatedAt = DateTime.UtcNow;
+            transaction.ModifiedBy = userName;
+            transaction.ModifiedAt = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();
             return true;
@@ -99,13 +90,10 @@ namespace BackEnd.Services
             if (transaction == null)
                 return false;
 
-            // Soft delete
             transaction.IsDeleted = true;
 
-            // If these fields exist in your Transaction model, keep them.
-            // Otherwise remove them.
-            // transaction.UpdatedBy = userName;
-            // transaction.UpdatedAt = DateTime.UtcNow;
+            transaction.DeletedBy = userName;
+            transaction.DeletedAt = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();
             return true;
