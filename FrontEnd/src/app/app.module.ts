@@ -2,13 +2,25 @@ import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
+
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
+
 import { LoginComponent } from './components/login/login.component';
 import { DashboardComponent } from './components/dashboard/dashboard.component';
 import { CashFlowChartComponent } from './components/cash-flow-chart/cash-flow-chart.component';
 import { CfoExplanationComponent } from './components/cfo-explanation/cfo-explanation.component';
 import { AuthInterceptor } from './auth.interceptor';
+
+import { DashboardLayoutComponent } from './components/layout/dashboard-layout/dashboard-layout.component';
+import { SidebarComponent } from './components/sidebar/sidebar';
+import { HeaderComponent } from './components/header/header';
+
+import { AlertsPageComponent } from './Pages/alerts-page/alerts-page';
+
+// standalone components
+import { AlertListComponent } from './components/alerts-list/alerts-list.component';
+import { AlertCardComponent } from './components/alert-card/alert-card.component';
 
 @NgModule({
   declarations: [
@@ -16,9 +28,22 @@ import { AuthInterceptor } from './auth.interceptor';
     LoginComponent,
     DashboardComponent,
     CashFlowChartComponent,
-    CfoExplanationComponent
+    CfoExplanationComponent,
+    DashboardLayoutComponent,
+    SidebarComponent,
+    HeaderComponent,
+    AlertsPageComponent
   ],
-  imports: [BrowserModule, HttpClientModule, FormsModule, AppRoutingModule],
+  imports: [
+    BrowserModule,
+    HttpClientModule,
+    FormsModule,
+    AppRoutingModule,
+
+    // standalone components go here
+    AlertListComponent,
+    AlertCardComponent
+  ],
   providers: [
     {
       provide: HTTP_INTERCEPTORS,

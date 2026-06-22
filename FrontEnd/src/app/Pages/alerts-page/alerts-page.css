@@ -1,0 +1,18 @@
+:host {
+  display: block;
+}
+
+.alerts-page {
+  padding: 24px;
+  background: #f7f8fa;
+  min-height: 100vh;
+}
+
+.alerts-page__container {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.background{
+  background: rgb(13, 9, 52);
+}

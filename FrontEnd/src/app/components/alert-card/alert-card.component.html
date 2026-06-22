@@ -1,0 +1,61 @@
+<div class="cfo-alert-card" [ngClass]="severityClass">
+  <!-- left glowing border -->
+  <div class="alert-side-line"></div>
+
+  <div class="alert-content">
+    <!-- Header row -->
+    <div class="alert-top-row">
+      <div class="alert-top-left">
+        <div class="alert-icon" [ngClass]="severityClass">
+          <span *ngIf="alert.severity === 'critical'">!</span>
+          <span *ngIf="alert.severity === 'warning'">△</span>
+          <span *ngIf="alert.severity === 'info'">i</span>
+        </div>
+
+        <div class="alert-main">
+          <div class="alert-meta-row">
+            <span class="severity-pill" [ngClass]="severityClass">
+              {{ severityLabel }}
+            </span>
+
+            <span class="alert-time">• {{ alert.detectedAgo }}</span>
+
+            <span class="read-pill" *ngIf="alert.isRead">READ</span>
+          </div>
+
+          <!-- Use message as the main title -->
+          <h3 class="alert-message">
+            {{ alert.message }}
+          </h3>
+        </div>
+      </div>
+
+      <div class="alert-top-right">
+        <button
+          class="mark-read-btn"
+          (click)="onMarkAsRead()"
+          [disabled]="alert.isRead">
+          {{ alert.isRead ? 'Read ✓' : 'Mark read' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Recommendation -->
+    <div class="recommendation-box" *ngIf="alert.recommendation">
+      <div class="recommendation-label">AI CFO SUGGESTED ACTION</div>
+      <div class="recommendation-text">
+        {{ alert.recommendation }}
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="alert-footer">
+      <button
+        class="apply-btn"
+        *ngIf="alert.recommendation"
+        (click)="onApplyRecommendation()">
+        Apply recommendation
+      </button>
+    </div>
+  </div>
+</div>

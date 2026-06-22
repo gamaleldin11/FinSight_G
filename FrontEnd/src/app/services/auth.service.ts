@@ -41,4 +41,8 @@ export class AuthService {
   get isAuthenticated(): boolean {
     return this.tokenService.isAuthenticated();
   }
+
+  getProfile() {
+  return this.http.get<any>(`${environment.apiUrl}/Account/profile`);
+}
 }

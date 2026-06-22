@@ -1,0 +1,57 @@
+<div class="sidebar">
+  <div class="brand">
+    <div class="brand-icon">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M5 15L10 10L13.5 13.5L19 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M15 8H19V12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <div class="brand-text">
+      <h2>FinSight</h2>
+      <span>VIRTUAL CFO</span>
+    </div>
+  </div>
+
+  <nav class="nav-links">
+    <a
+      *ngFor="let item of menuItems"
+      [routerLink]="item.route"
+      routerLinkActive="active-link"
+      [routerLinkActiveOptions]="{ exact: true }"
+      class="nav-link"
+    >
+      <span class="nav-icon" [ngSwitch]="item.icon">
+        <!-- Grid -->
+        <svg *ngSwitchCase="'grid'" viewBox="0 0 24 24" fill="none">
+          <rect x="4" y="4" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
+          <rect x="14" y="4" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
+          <rect x="4" y="14" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
+          <rect x="14" y="14" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
+        </svg>
+
+        <!-- Bell -->
+        <svg *ngSwitchCase="'bell'" viewBox="0 0 24 24" fill="none">
+          <path d="M15 17H5.5C6.4 16.1 7 14.9 7 13.6V10.5C7 7.5 9 5.1 12 4.4C15 5.1 17 7.5 17 10.5V13.6C17 14.9 17.6 16.1 18.5 17H15Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M10.2 19C10.6 20.1 11.2 20.7 12 20.7C12.8 20.7 13.4 20.1 13.8 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M19 8.5C19 7.7 19.7 7 20.5 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+
+        <!-- Upload -->
+        <svg *ngSwitchCase="'upload'" viewBox="0 0 24 24" fill="none">
+          <path d="M12 15V6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M8.5 9.5L12 6L15.5 9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M6 15.5C4.9 15.8 4 16.8 4 18C4 19.7 5.3 21 7 21H17C19.2 21 21 19.2 21 17C21 15 19.5 13.4 17.6 13.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+
+        <!-- AI -->
+        <svg *ngSwitchCase="'sparkles'" viewBox="0 0 24 24" fill="none">
+          <path d="M12 3L13.8 8.2L19 10L13.8 11.8L12 17L10.2 11.8L5 10L10.2 8.2L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M18.5 16L19.3 18.2L21.5 19L19.3 19.8L18.5 22L17.7 19.8L15.5 19L17.7 18.2L18.5 16Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>
+      </span>
+
+      <span class="nav-label">{{ item.label }}</span>
+    </a>
+  </nav>
+</div>

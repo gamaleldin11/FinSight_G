@@ -1,11 +1,15 @@
 import { Injectable } from '@angular/core';
-import { CanActivate, Router } from '@angular/router';
+import {
+  CanActivate,
+  CanActivateChild,
+  Router
+} from '@angular/router';
 import { AuthService } from './services/auth.service';
 
 @Injectable({
   providedIn: 'root'
 })
-export class AuthGuard implements CanActivate {
+export class AuthGuard implements CanActivate, CanActivateChild {
   constructor(private auth: AuthService, private router: Router) {}
 
   canActivate(): boolean {
@@ -15,5 +19,9 @@ export class AuthGuard implements CanActivate {
 
     this.router.navigate(['/login']);
     return false;
+  }
+
+  canActivateChild(): boolean {
+    return this.canActivate();
   }
 }

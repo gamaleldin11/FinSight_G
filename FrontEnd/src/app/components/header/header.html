@@ -1,0 +1,26 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <div class="company-line">
+      <span class="company-name">
+        {{ userProfile?.companyName || 'No Company' }}
+      </span>
+      <span class="divider">·</span>
+      <span class="currency">{{ currency || 'USD' }}</span>
+    </div>
+
+    <div class="date-line">
+      {{ dateText }}
+    </div>
+  </div>
+
+  <div class="topbar-right">
+    <div class="sync-pill">
+      <span class="live-dot"></span>
+      <span>Live · synced with bank</span>
+    </div>
+
+    <div class="avatar">
+      {{ userProfile?.fullName?.charAt(0) || 'U' }}
+    </div>
+  </div>
+</header>

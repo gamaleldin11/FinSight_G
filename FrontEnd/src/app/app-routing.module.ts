@@ -1,14 +1,39 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+
 import { LoginComponent } from './components/login/login.component';
 import { DashboardComponent } from './components/dashboard/dashboard.component';
+import { DashboardLayoutComponent } from './components/layout/dashboard-layout/dashboard-layout.component';
 import { AuthGuard } from './auth.guard';
+import { AlertsPageComponent } from './Pages/alerts-page/alerts-page';
 
 const routes: Routes = [
-  { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+  // first page
+  { path: '', redirectTo: 'login', pathMatch: 'full' },
+
+  // public
   { path: 'login', component: LoginComponent },
-  { path: 'dashboard', component: DashboardComponent, canActivate: [AuthGuard] },
-  { path: '**', redirectTo: 'dashboard' }
+
+  // protected area
+  {
+    path: 'app',
+    component: DashboardLayoutComponent,
+    canActivate: [AuthGuard],
+    canActivateChild: [AuthGuard],
+    children: [
+      { path: 'dashboard', component: DashboardComponent },
+      { path: 'alerts', component: AlertsPageComponent },
+
+      // optional placeholders for future pages
+      // { path: 'upload', component: UploadComponent },
+      // { path: 'assistant', component: AssistantComponent },
+
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
+    ]
+  },
+
+  // fallback
+  { path: '**', redirectTo: 'login' }
 ];
 
 @NgModule({
