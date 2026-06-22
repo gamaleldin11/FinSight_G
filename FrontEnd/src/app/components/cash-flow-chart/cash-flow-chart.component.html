@@ -1,0 +1,18 @@
+<section class="panel chart-panel">
+  <div class="panel-heading">
+    <div>
+      <p class="eyebrow">90-day forecast</p>
+      <h2>Cash flow outlook</h2>
+    </div>
+    <span class="risk-badge"
+          [class.risk-low]="forecast?.riskLevel?.toLowerCase() === 'low'"
+          [class.risk-medium]="forecast?.riskLevel?.toLowerCase() === 'medium'"
+          [class.risk-high]="forecast?.riskLevel?.toLowerCase() === 'high'">
+      {{ forecast?.riskLevel }}
+    </span>
+  </div>
+
+  <div class="chart-frame">
+    <canvas #chartCanvas></canvas>
+  </div>
+</section>
