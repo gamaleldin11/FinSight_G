@@ -1,12 +1,13 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 
 import { LoginComponent } from './components/login/login.component';
+import { RegisterComponent } from './components/register/register.component';
 import { DashboardComponent } from './components/dashboard/dashboard.component';
 import { CashFlowChartComponent } from './components/cash-flow-chart/cash-flow-chart.component';
 import { CfoExplanationComponent } from './components/cfo-explanation/cfo-explanation.component';
@@ -26,6 +27,7 @@ import { AlertCardComponent } from './components/alert-card/alert-card.component
   declarations: [
     AppComponent,
     LoginComponent,
+    RegisterComponent,
     DashboardComponent,
     CashFlowChartComponent,
     CfoExplanationComponent,
@@ -38,6 +40,7 @@ import { AlertCardComponent } from './components/alert-card/alert-card.component
     BrowserModule,
     HttpClientModule,
     FormsModule,
+    ReactiveFormsModule,
     AppRoutingModule,
 
     // standalone components go here

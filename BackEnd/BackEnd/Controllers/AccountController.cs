@@ -1,8 +1,10 @@
 using BackEnd.Context;
+using BackEnd.DTOs;
 using BackEnd.DTOs.Commands;
 using BackEnd.Models;
 using BackEnd.Services;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
@@ -48,7 +50,7 @@ namespace BackEnd.Controllers
                 return Created();
             }
 
-            return StatusCode(StatusCodes.Status500InternalServerError);
+            return BadRequest(result.Errors.Select(e => e.Description).ToArray());
         }
 
         [HttpPost("Register")]
@@ -58,42 +60,44 @@ namespace BackEnd.Controllers
             {
                 return BadRequest(ModelState);
             }
-
-            var company = new Company
-            {
-                Name = $"{inputUser.FullName}'s Company",
-                Industry = "General",
-                EmployeeCount = 1,
-                Description = "Default company profile",
-                CashBalance = 10000,
-                CashThreshold = 3000,
-                CreatedBy = inputUser.UserName,
-                CreatedAt = DateTime.UtcNow,
-                IsDeleted = false
-            };
-
-            await Context.Companies.AddAsync(company);
-            await Context.SaveChangesAsync();
-
-            var user = new ApplicationUser
+             var user = new ApplicationUser
             {
                 FullName = inputUser.FullName,
                 UserName = inputUser.UserName,
                 Email = inputUser.Email,
-                CompanyId = company.CompanyId,
                 CreatedBy = inputUser.UserName,
                 CreatedAt = DateTime.UtcNow,
                 IsDeleted = false
             };
+            if (inputUser.Role == "Owner")
+            {
+                var company = new Company
+                {
+                    Name = $"{inputUser.FullName}'s Company",
+                    Industry = "General",
+                    EmployeeCount = 1,
+                    Description = "Default company profile",
+                    CashBalance = 10000,
+                    CashThreshold = 3000,
+                    CreatedBy = inputUser.UserName,
+                    CreatedAt = DateTime.UtcNow,
+                    IsDeleted = false
+                };
 
+                await Context.Companies.AddAsync(company);
+                await Context.SaveChangesAsync();
+                user.CompanyId = company.CompanyId;
+            }
+           
+           
             var result = await UserManager.CreateAsync(user, inputUser.Password);
             if (result.Succeeded)
             {
-                await UserManager.AddToRoleAsync(user, "Owner");
+                await UserManager.AddToRoleAsync(user, inputUser.Role);
                 return Created();
             }
-
-            return StatusCode(StatusCodes.Status500InternalServerError);
+        
+            return BadRequest(result.Errors.Select(e => e.Description).ToArray());
         }
 
         [HttpPost("Login")]

@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
 import { LoginComponent } from './components/login/login.component';
+import { RegisterComponent } from './components/register/register.component';
 import { DashboardComponent } from './components/dashboard/dashboard.component';
 import { DashboardLayoutComponent } from './components/layout/dashboard-layout/dashboard-layout.component';
 import { AuthGuard } from './auth.guard';
@@ -13,6 +14,8 @@ const routes: Routes = [
 
   // public
   { path: 'login', component: LoginComponent },
+  { path: 'register', component: RegisterComponent },
+
 
   // protected area
   {
