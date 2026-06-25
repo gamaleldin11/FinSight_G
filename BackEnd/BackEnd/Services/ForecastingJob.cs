@@ -2,40 +2,41 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
-using BackEnd.Context;
 using BackEnd.Models;
+using BackEnd.Repositories;
 
 namespace BackEnd.Services
 {
     public class ForecastingJob
     {
-        private readonly FinSightContext _context;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IForecastingService _forecastingService;
         private readonly ILangFlowOrchestratorClient _langFlowClient;
 
-        public ForecastingJob(FinSightContext context, IForecastingService forecastingService, ILangFlowOrchestratorClient langFlowClient)
+        public ForecastingJob(IUnitOfWork unitOfWork, IForecastingService forecastingService, ILangFlowOrchestratorClient langFlowClient)
         {
-            _context = context;
+            _unitOfWork = unitOfWork;
             _forecastingService = forecastingService;
             _langFlowClient = langFlowClient;
         }
 
         public async Task ExecuteAsync()
         {
-            var companies = await _context.Companies
-                .Where(c => !c.IsDeleted)
-                .ToListAsync();
+            var companies = await _unitOfWork.Companies.FindAsync(c => !c.IsDeleted);
 
             var today = DateTime.Today;
 
+            // Persist every company's forecast (and any danger alert) atomically:
+            // either all inserts for this run commit together, or none do.
+            await _unitOfWork.ExecuteTransactionAsync(async () =>
+            {
             foreach (var company in companies)
             {
                 // Fetch company's transactions
-                var transactions = await _context.Transactions
-                    .Where(t => t.CompanyId == company.CompanyId && !t.IsDeleted)
+                var transactions = (await _unitOfWork.Transactions
+                    .FindAsync(t => t.CompanyId == company.CompanyId && !t.IsDeleted))
                     .OrderBy(t => t.Date)
-                    .ToListAsync();
+                    .ToList();
 
                 var dates = new List<DateTime>();
                 var values = new List<decimal>();
@@ -124,16 +125,25 @@ namespace BackEnd.Services
                     IsDeleted = false
                 };
 
-                await _context.Forecasts.AddAsync(forecast);
-                
+                await _unitOfWork.Forecasts.AddAsync(forecast);
+
                 // Save changes now so the ForecastId is generated before triggering LangFlow
-                await _context.SaveChangesAsync();
+                await _unitOfWork.SaveChangesAsync();
 
                 // Trigger LangFlow asynchronously (Webhooks will handle the alerts later)
                 await _langFlowClient.TriggerCfoAnalysisAsync(forecast.ForecastId, company, cash30, cash60, cash90, riskLevel);
-            }
 
-            await _context.SaveChangesAsync();
+                // Trigger alerts for high or medium risks via the unified danger-alert path
+                if (riskLevel == RiskLevel.High || riskLevel == RiskLevel.Medium)
+                {
+                    await _unitOfWork.Alerts.AddDangerAlertAsync(
+                        company.CompanyId,
+                        riskLevel,
+                        company.CashThreshold,
+                        "SystemJob");
+                }
+            }
+            });
         }
 
         private decimal GetForecastValueAtDay(List<ForecastPoint> points, DateTime targetDate)
