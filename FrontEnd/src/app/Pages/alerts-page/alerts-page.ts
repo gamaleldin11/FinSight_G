@@ -2,40 +2,57 @@ import {
   Component,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
-  OnInit
-} from '@angular/core';
-import { Alert } from '../../Models/alert.model';
-import { AlertService } from '../../services/alert.service';
+  OnInit,
+  OnDestroy,
+} from "@angular/core";
+import { Subscription } from "rxjs";
+import { Alert } from "../../Models/alert.model";
+import { AlertService } from "../../services/alert.service";
+import { NotificationService } from "../../services/notification.service";
+import { AlertNotificationService } from "../../services/alert-notification.service";
 
 @Component({
-  selector: 'app-alerts-page',
-  templateUrl: './alerts-page.html',
-  styleUrls: ['./alerts-page.css'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  selector: "app-alerts-page",
+  templateUrl: "./alerts-page.html",
+  styleUrls: ["./alerts-page.css"],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AlertsPageComponent implements OnInit {
+export class AlertsPageComponent implements OnInit, OnDestroy {
   alerts: Alert[] = [];
   loading = false;
+  private refreshSub?: Subscription;
 
   // default
-  theme: 'dark' | 'light' = 'dark';
+  theme: "dark" | "light" = "dark";
 
   constructor(
     private alertService: AlertService,
-    private cdr: ChangeDetectorRef
+    private notificationService: NotificationService,
+    private alertNotificationService: AlertNotificationService,
+    private cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
     this.detectTheme();
     this.loadAlerts();
+
+    this.refreshSub = this.alertNotificationService.refreshAlerts$.subscribe(() => {
+      this.loadAlerts();
+    });
+  }
+
+  ngOnDestroy(): void {
+    if (this.refreshSub) {
+      this.refreshSub.unsubscribe();
+    }
   }
 
   private detectTheme(): void {
-    const shell = document.querySelector('.dashboard-shell');
-    if (shell?.classList.contains('theme-light')) {
-      this.theme = 'light';
+    const shell = document.querySelector(".dashboard-shell");
+    if (shell?.classList.contains("theme-light")) {
+      this.theme = "light";
     } else {
-      this.theme = 'dark';
+      this.theme = "dark";
     }
   }
 
@@ -49,10 +66,10 @@ export class AlertsPageComponent implements OnInit {
         this.cdr.markForCheck();
       },
       error: (err) => {
-        console.error('Failed to load alerts', err);
+        console.error("Failed to load alerts", err);
         this.loading = false;
         this.cdr.markForCheck();
-      }
+      },
     });
   }
 
@@ -61,25 +78,40 @@ export class AlertsPageComponent implements OnInit {
 
     this.alertService.markAsRead(alert.id).subscribe({
       next: () => {
-        this.alerts = this.alerts.map(a =>
-          a.id === alert.id ? { ...a, isRead: true } : a
+        this.alerts = this.alerts.map((a) =>
+          a.id === alert.id ? { ...a, isRead: true } : a,
+        );
+        this.notificationService.success(
+          `Marking alert ${alert.id} as read`,
+          "Alert Dismissed",
         );
         this.cdr.markForCheck();
       },
       error: (err) => {
-        console.error('Failed to mark alert as read', err);
-      }
+        console.error("Failed to mark alert as read", err);
+        this.notificationService.danger(
+          "Unable to dismiss the alert. Please try again.",
+          "Dismiss Failed",
+        );
+      },
     });
   }
 
   onApplyRecommendation(alert: Alert): void {
     this.alertService.applyRecommendation(alert.id).subscribe({
       next: () => {
-        console.log('Recommendation applied successfully for alert', alert.id);
+        this.notificationService.success(
+          "Recommendation applied successfully.",
+          "Recommendation Applied",
+        );
       },
       error: (err) => {
-        console.error('Failed to apply recommendation', err);
-      }
+        console.error("Failed to apply recommendation", err);
+        this.notificationService.danger(
+          "Failed to apply the recommendation. Please try again.",
+          "Action Failed",
+        );
+      },
     });
   }
 }

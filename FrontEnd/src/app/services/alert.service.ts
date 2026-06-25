@@ -18,8 +18,10 @@ interface AlertApiResponse {
 })
 export class AlertService {
   private readonly apiUrl = 'https://localhost:7124/api/alerts';
+  // private readonly apiUrl = `${environment.apiUrl}/alerts`;
 
-  constructor(private http: HttpClient) {}
+
+  constructor(private http: HttpClient) { }
 
   getAllAlerts(): Observable<Alert[]> {
     return this.http.get<AlertApiResponse[]>(this.apiUrl).pipe(

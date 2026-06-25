@@ -16,6 +16,7 @@ export class SidebarComponent {
   menuItems: SidebarItem[] = [
     { label: 'CFO Dashboard', route: '/app/dashboard', icon: 'grid' },
     { label: 'Alerts', route: '/app/alerts', icon: 'bell' },
+    { label: 'Scenario Simulator', route: '/app/scenario-simulator', icon: 'sparkles' },
     { label: 'Data Upload', route: '/app/upload', icon: 'upload' },
     { label: 'AI Assistant', route: '/app/assistant', icon: 'sparkles' }
   ];

@@ -7,6 +7,7 @@ import { DashboardComponent } from './components/dashboard/dashboard.component';
 import { DashboardLayoutComponent } from './components/layout/dashboard-layout/dashboard-layout.component';
 import { AuthGuard } from './auth.guard';
 import { AlertsPageComponent } from './Pages/alerts-page/alerts-page';
+import { ScenarioSimulatorComponent } from './Pages/scenario-simulator/scenario-simulator.component';
 
 const routes: Routes = [
   // first page
@@ -26,6 +27,7 @@ const routes: Routes = [
     children: [
       { path: 'dashboard', component: DashboardComponent },
       { path: 'alerts', component: AlertsPageComponent },
+      { path: 'scenario-simulator', component: ScenarioSimulatorComponent },
 
       // optional placeholders for future pages
       // { path: 'upload', component: UploadComponent },

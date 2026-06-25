@@ -5,6 +5,7 @@ using BackEnd.Context;
 using BackEnd.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace BackEnd.Controllers
@@ -15,17 +16,29 @@ namespace BackEnd.Controllers
     {
         private readonly FinSightContext _context;
         private readonly ILogger<AgentWebhookController> _logger;
+        private readonly IConfiguration _configuration;
 
-        public AgentWebhookController(FinSightContext context, ILogger<AgentWebhookController> logger)
+        public AgentWebhookController(FinSightContext context, ILogger<AgentWebhookController> logger, IConfiguration configuration)
         {
             _context = context;
             _logger = logger;
+            _configuration = configuration;
         }
 
         [HttpPost("cfo-alerts")]
         // Note: In production, secure this via a shared secret or API key header
         public async Task<IActionResult> ReceiveCfoAlerts([FromBody] LangFlowWebhookPayload payload)
         {
+            // var webhookSecret = _configuration["LangFlow:WebhookSecret"];
+            // if (!string.IsNullOrEmpty(webhookSecret))
+            // {
+            //     if (!Request.Headers.TryGetValue("X-Webhook-Secret", out var headerSecret) || headerSecret != webhookSecret)
+            //     {
+            //         _logger.LogWarning("Unauthorized attempt to access LangFlow webhook endpoint.");
+            //         return Unauthorized("Invalid or missing webhook signature.");
+            //     }
+            // }
+
             if (payload == null || payload.ForecastId <= 0)
             {
                 return BadRequest("Invalid payload");
