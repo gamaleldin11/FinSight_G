@@ -1,6 +1,7 @@
 using BackEnd.Context;
 using BackEnd.Models;
 using BackEnd.Profilers;
+using BackEnd.Repositories;
 using BackEnd.Services;
 using Hangfire;
 using Hangfire.SqlServer;
@@ -99,6 +100,12 @@ namespace BackEnd
             builder.Services.AddScoped<IInvoiceCsvParser, InvoiceCsvParser>();
             builder.Services.AddScoped<IInvoiceService, InvoiceService>();
             builder.Services.AddScoped<ForecastingJob>();
+
+            // Repository layer & Unit of Work (KAN-172 / KAN-175 / KAN-177)
+            builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+            builder.Services.AddScoped<IForecastRepository, ForecastRepository>();
+            builder.Services.AddScoped<IAlertRepository, AlertRepository>();
+            builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
             var app = builder.Build();
             //roles seeding

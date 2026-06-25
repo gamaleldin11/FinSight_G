@@ -2,40 +2,41 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
-using BackEnd.Context;
 using BackEnd.Models;
+using BackEnd.Repositories;
 
 namespace BackEnd.Services
 {
     public class ForecastingJob
     {
-        private readonly FinSightContext _context;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IForecastingService _forecastingService;
         private readonly ILLMService _llmService;
 
-        public ForecastingJob(FinSightContext context, IForecastingService forecastingService, ILLMService llmService)
+        public ForecastingJob(IUnitOfWork unitOfWork, IForecastingService forecastingService, ILLMService llmService)
         {
-            _context = context;
+            _unitOfWork = unitOfWork;
             _forecastingService = forecastingService;
             _llmService = llmService;
         }
 
         public async Task ExecuteAsync()
         {
-            var companies = await _context.Companies
-                .Where(c => !c.IsDeleted)
-                .ToListAsync();
+            var companies = await _unitOfWork.Companies.FindAsync(c => !c.IsDeleted);
 
             var today = DateTime.Today;
 
+            // Persist every company's forecast (and any danger alert) atomically:
+            // either all inserts for this run commit together, or none do.
+            await _unitOfWork.ExecuteTransactionAsync(async () =>
+            {
             foreach (var company in companies)
             {
                 // Fetch company's transactions
-                var transactions = await _context.Transactions
-                    .Where(t => t.CompanyId == company.CompanyId && !t.IsDeleted)
+                var transactions = (await _unitOfWork.Transactions
+                    .FindAsync(t => t.CompanyId == company.CompanyId && !t.IsDeleted))
                     .OrderBy(t => t.Date)
-                    .ToListAsync();
+                    .ToList();
 
                 var dates = new List<DateTime>();
                 var values = new List<decimal>();
@@ -158,31 +159,19 @@ Keep the analysis professional, clear, and actionable. Do not mention system int
                     IsDeleted = false
                 };
 
-                await _context.Forecasts.AddAsync(forecast);
+                await _unitOfWork.Forecasts.AddAsync(forecast);
 
-                // Trigger alerts for high or medium risks
+                // Trigger alerts for high or medium risks via the unified danger-alert path
                 if (riskLevel == RiskLevel.High || riskLevel == RiskLevel.Medium)
                 {
-                    var alert = new Alert
-                    {
-                        CompanyId = company.CompanyId,
-                        AlertType = AlertType.LowCash,
-                        Severity = riskLevel == RiskLevel.High ? AlertSeverity.Critical : AlertSeverity.Warning,
-                        Message = $"Cash reserves are forecasted to drop below your safety threshold of ${company.CashThreshold:N2} within the next 90 days.",
-                        SuggestedAction = riskLevel == RiskLevel.High
-                            ? "Action Required: Defer non-essential AP payments immediately and run collections campaigns on outstanding receivables."
-                            : "Proactive Warning: Monitor upcoming invoice dates and optimize variable expenses.",
-                        IsRead = false,
-                        CreatedBy = "SystemJob",
-                        CreatedAt = DateTime.UtcNow,
-                        IsDeleted = false
-                    };
-
-                    await _context.Alerts.AddAsync(alert);
+                    await _unitOfWork.Alerts.AddDangerAlertAsync(
+                        company.CompanyId,
+                        riskLevel,
+                        company.CashThreshold,
+                        "SystemJob");
                 }
             }
-
-            await _context.SaveChangesAsync();
+            });
         }
 
         private decimal GetForecastValueAtDay(List<ForecastPoint> points, DateTime targetDate)
