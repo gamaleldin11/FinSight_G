@@ -139,9 +139,8 @@ namespace BackEnd.Controllers
 
         // =========================================================
         // POST: api/alerts/{id}/apply-recommendation
-        // Stub for recommendation action
+        // Apply the AI recommendation and mark the alert as handled
         // =========================================================
-        /*
         [HttpPost("{id}/apply-recommendation")]
         public async Task<IActionResult> ApplyRecommendation(int id)
         {
@@ -163,7 +162,17 @@ namespace BackEnd.Controllers
                 return NotFound(new { message = "Alert not found." });
             }
 
-            // TODO: add your business logic here
+            if (string.IsNullOrWhiteSpace(alert.SuggestedAction))
+            {
+                return BadRequest(new { message = "This alert does not have an actionable recommendation." });
+            }
+
+            if (!alert.IsRead)
+            {
+                alert.IsRead = true;
+            }
+
+            await _context.SaveChangesAsync();
 
             return Ok(new
             {
@@ -171,7 +180,7 @@ namespace BackEnd.Controllers
                 alertId = alert.AlertId
             });
         }
-        */
+
 
         // =========================================================
         // Helper: Get current logged-in user

@@ -34,8 +34,9 @@
         <button
           class="mark-read-btn"
           (click)="onMarkAsRead()"
-          [disabled]="alert.isRead">
-          {{ alert.isRead ? 'Read ✓' : 'Mark read' }}
+          [disabled]="alert.isRead"
+          aria-label="Dismiss alert">
+          {{ alert.isRead ? 'Dismissed' : 'Dismiss' }}
         </button>
       </div>
     </div>
@@ -54,7 +55,7 @@
         class="apply-btn"
         *ngIf="alert.recommendation"
         (click)="onApplyRecommendation()">
-        Apply recommendation
+        Act on recommendation
       </button>
     </div>
   </div>
