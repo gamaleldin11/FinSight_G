@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { Alert, AlertSeverity } from '../Models/alert.model';
+import { environment } from '../../environments/environment';
 
 interface AlertApiResponse {
   id: number;
@@ -17,8 +18,7 @@ interface AlertApiResponse {
   providedIn: 'root'
 })
 export class AlertService {
-  private readonly apiUrl = 'https://localhost:7124/api/alerts';
-  // private readonly apiUrl = `${environment.apiUrl}/alerts`;
+  private readonly apiUrl = `${environment.apiUrl}/alerts`;
 
 
   constructor(private http: HttpClient) { }
