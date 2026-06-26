@@ -30,6 +30,11 @@ export class AuthService {
       );
   }
 
+  register(request: any): Observable<any> {
+    return this.http.post(`${environment.apiUrl}/Account/Register`, request);
+  }
+
+
   logout(): void {
     this.tokenService.removeToken();
   }

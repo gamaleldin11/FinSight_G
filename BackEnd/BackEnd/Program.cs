@@ -1,10 +1,11 @@
+using BackEnd.Configurations;
 using BackEnd.Context;
+using BackEnd.DTOs.Commands;
+using BackEnd.Infrastructure.Forecasting;
 using BackEnd.Models;
 using BackEnd.Profilers;
 using BackEnd.Repositories;
 using BackEnd.Services;
-using BackEnd.Infrastructure.Forecasting;
-using BackEnd.DTOs.Commands;
 using Hangfire;
 using Hangfire.SqlServer;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -105,6 +106,9 @@ namespace BackEnd
                     }));
 
             builder.Services.AddHangfireServer();
+
+            builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
+            builder.Services.AddScoped<IEmailService, EmailService>();
 
             // HTTP clients
             builder.Services.AddHttpClient<ILLMService, AnthropicClaudeService>();

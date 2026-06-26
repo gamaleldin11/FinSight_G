@@ -2,6 +2,7 @@
 using BackEnd.DTOs;
 using BackEnd.DTOs.Commands;
 using BackEnd.Models;
+using BackEnd.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -17,13 +18,15 @@ namespace BackEnd.Controllers
     {
         private readonly FinSightContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IEmailService _emailService;
 
         public AlertsController(
             FinSightContext context,
-            UserManager<ApplicationUser> userManager)
+            UserManager<ApplicationUser> userManager, IEmailService emailService)
         {
             _context = context;
             _userManager = userManager;
+            _emailService = emailService;
         }
 
         // =========================================================
@@ -55,6 +58,8 @@ namespace BackEnd.Controllers
                     DetectedAgo = GetDetectedAgo(a.CreatedAt)
                 })
                 .ToListAsync();
+
+
 
             return Ok(alerts);
         }
@@ -130,6 +135,20 @@ namespace BackEnd.Controllers
             alert.IsRead = true;
             await _context.SaveChangesAsync();
 
+            
+            await _emailService.SendEmailAsync(
+                    user.Email,
+                    $"🚨 {alert.AlertType} Alert - {alert.Severity}",
+                    $@"
+                        <h2>New Updated Alert</h2>
+                        <p><b>Type:</b> {alert.AlertType}</p>
+                        <p><b>Severity:</b> {alert.Severity}</p>
+                        <p><b>Message:</b> {alert.Message}</p>
+                        <p><b>Suggested Action:</b> {alert.SuggestedAction}</p>
+                        <p><b>Time:</b> {alert.CreatedAt}</p>
+                        ");
+            
+
             return Ok(new
             {
                 message = "Alert marked as read successfully.",
@@ -139,9 +158,8 @@ namespace BackEnd.Controllers
 
         // =========================================================
         // POST: api/alerts/{id}/apply-recommendation
-        // Stub for recommendation action
+        // Apply the AI recommendation and mark the alert as handled
         // =========================================================
-        /*
         [HttpPost("{id}/apply-recommendation")]
         public async Task<IActionResult> ApplyRecommendation(int id)
         {
@@ -162,8 +180,18 @@ namespace BackEnd.Controllers
             {
                 return NotFound(new { message = "Alert not found." });
             }
-
             // TODO: add your business logic here
+            if (string.IsNullOrWhiteSpace(alert.SuggestedAction))
+            {
+                return BadRequest(new { message = "This alert does not have an actionable recommendation." });
+            }
+
+            if (!alert.IsRead)
+            {
+                alert.IsRead = true;
+            }
+
+            await _context.SaveChangesAsync();
 
             return Ok(new
             {
@@ -171,7 +199,7 @@ namespace BackEnd.Controllers
                 alertId = alert.AlertId
             });
         }
-        */
+
 
         // =========================================================
         // Helper: Get current logged-in user

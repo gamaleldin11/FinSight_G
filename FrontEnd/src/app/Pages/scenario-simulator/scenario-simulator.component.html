@@ -1,0 +1,116 @@
+<main class="dashboard-layout scenario-page">
+  <header class="dashboard-header">
+    <div>
+      <p class="eyebrow">Scenario Simulator</p>
+      <h1>Create a hypothetical financial scenario</h1>
+    </div>
+  </header>
+
+  <section class="panel scenario-panel">
+    <div class="scenario-grid">
+      <form
+        class="scenario-form"
+        [formGroup]="scenarioForm"
+        (ngSubmit)="updateScenario()"
+      >
+        <p class="eyebrow">Scenario inputs</p>
+
+        <div class="form-field">
+          <label for="amount">Amount</label>
+          <input
+            id="amount"
+            type="number"
+            formControlName="amount"
+            placeholder="Enter scenario amount"
+          />
+          <div *ngIf="amountControl?.invalid && (amountControl?.dirty || amountControl?.touched)" class="field-error">
+            <small *ngIf="amountControl?.errors?.['required']">Amount is required.</small>
+            <small *ngIf="amountControl?.errors?.['min']">Amount must be at least 100.</small>
+          </div>
+          <span class="field-hint"
+            >Amount drives the hypothetical cash impact.</span
+          >
+        </div>
+
+        <div class="form-field">
+          <label for="duration">Duration</label>
+          <select id="duration" formControlName="duration">
+            <option
+              *ngFor="let option of durationOptions"
+              [value]="option.value"
+            >
+              {{ option.label }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="category">Category</label>
+          <select id="category" formControlName="category">
+            <option *ngFor="let item of categories" [value]="item.value">
+              {{ item.label }}
+            </option>
+          </select>
+          <span class="field-hint">{{ categoryHelper }}</span>
+        </div>
+
+        <button
+          class="primary-button"
+          type="button"
+          (click)="updateScenario()"
+          [disabled]="scenarioForm.invalid || loading"
+        >
+          Update scenario
+        </button>
+
+        <p class="field-error" *ngIf="errorMessage">{{ errorMessage }}</p>
+      </form>
+
+      <aside class="scenario-summary">
+        <p class="eyebrow">Scenario snapshot</p>
+        <div class="summary-card">
+          <div class="summary-row">
+            <span>Baseline 30-day cash</span>
+            <strong>{{ baselineCash[0] | currency }}</strong>
+          </div>
+          <div class="summary-row">
+            <span>Baseline 60-day cash</span>
+            <strong>{{ baselineCash[1] | currency }}</strong>
+          </div>
+          <div class="summary-row">
+            <span>Baseline 90-day cash</span>
+            <strong>{{ baselineCash[2] | currency }}</strong>
+          </div>
+        </div>
+
+        <div class="summary-card scenario-impact-card">
+          <div class="summary-row">
+            <span>Scenario 90-day cash</span>
+            <strong>{{ scenarioCash[2] | currency }}</strong>
+          </div>
+          <div class="summary-row">
+            <span>Cash difference</span>
+            <strong
+              [class.positive]="scenarioCash[2] >= baselineCash[2]"
+              [class.negative]="scenarioCash[2] < baselineCash[2]"
+            >
+              {{ scenarioCash[2] - baselineCash[2] | currency }}
+            </strong>
+          </div>
+        </div>
+
+        <p class="scenario-description">{{ selectedScenarioDescription }}</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="panel chart-panel">
+    <p class="eyebrow">Baseline vs scenario</p>
+    <app-scenario-comparison-chart
+      [labels]="labels"
+      [baselineData]="baselineCash"
+      [scenarioData]="scenarioCash"
+    >
+    </app-scenario-comparison-chart>
+  </section>
+</main>

@@ -1,9 +1,10 @@
 import { Component } from '@angular/core';
+import { ThemeService, AppTheme } from '../../services/theme.service';
 
 interface SidebarItem {
   label: string;
   route: string;
- icon: string;
+  icon: string;
 }
 
 @Component({
@@ -15,7 +16,18 @@ export class SidebarComponent {
   menuItems: SidebarItem[] = [
     { label: 'CFO Dashboard', route: '/app/dashboard', icon: 'grid' },
     { label: 'Alerts', route: '/app/alerts', icon: 'bell' },
-   { label: 'Data Upload', route: '/app/upload', icon: 'upload' },
+    { label: 'Scenario Simulator', route: '/app/scenario-simulator', icon: 'sparkles' },
+    { label: 'Data Upload', route: '/app/upload', icon: 'upload' },
     { label: 'AI Assistant', route: '/app/assistant', icon: 'sparkles' }
   ];
+
+  constructor(private themeService: ThemeService) {}
+
+  get currentTheme(): AppTheme {
+    return this.themeService.currentTheme;
+  }
+
+  toggleTheme(): void {
+    this.themeService.toggleTheme();
+  }
 }
