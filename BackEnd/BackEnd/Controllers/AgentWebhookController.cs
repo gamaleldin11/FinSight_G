@@ -28,6 +28,7 @@ namespace BackEnd.Controllers
             _context = context;
             _logger = logger;
             _configuration = configuration;
+            _userManager = userManager;
             _emailService = emailService;
         }
 
@@ -89,28 +90,27 @@ namespace BackEnd.Controllers
                 await _context.SaveChangesAsync();
                 _logger.LogInformation($"Successfully processed LangFlow Webhook for Forecast {payload.ForecastId}");
 
-                var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                var users = await _userManager.Users
+                    .Where(u => u.CompanyId == forecast.CompanyId && u.Email != null && u.Email != "")
+                    .ToListAsync();
 
-                if (string.IsNullOrEmpty(userId))
-                    return null;
-
-                var user = await _userManager.FindByIdAsync(userId);
-
-                foreach (var alert in alertsToSend)
+                foreach (var user in users)
                 {
-                    await _emailService.SendEmailAsync(
-                        user.Email,
-                        $"🚨 {alert.AlertType} Alert - {alert.Severity}",
-                        $@"
-                        <h2>New Financial Alert</h2>
-                        <p><b>Type:</b> {alert.AlertType}</p>
-                        <p><b>Severity:</b> {alert.Severity}</p>
-                        <p><b>Message:</b> {alert.Message}</p>
-                        <p><b>Suggested Action:</b> {alert.SuggestedAction}</p>
-                        <p><b>Time:</b> {alert.CreatedAt}</p>
-                        ");
+                    foreach (var alert in alertsToSend)
+                    {
+                        await _emailService.SendEmailAsync(
+                            user.Email!,
+                            $"🚨 {alert.AlertType} Alert - {alert.Severity}",
+                            $@"
+                            <h2>New Financial Alert</h2>
+                            <p><b>Type:</b> {alert.AlertType}</p>
+                            <p><b>Severity:</b> {alert.Severity}</p>
+                            <p><b>Message:</b> {alert.Message}</p>
+                            <p><b>Suggested Action:</b> {alert.SuggestedAction}</p>
+                            <p><b>Time:</b> {alert.CreatedAt}</p>
+                            ");
+                    }
                 }
-
 
                 return Ok(new { status = "success" });
             }

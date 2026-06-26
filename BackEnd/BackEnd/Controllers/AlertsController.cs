@@ -1,4 +1,4 @@
-﻿using BackEnd.Context;
+using BackEnd.Context;
 using BackEnd.DTOs;
 using BackEnd.DTOs.Commands;
 using BackEnd.Models;
@@ -134,20 +134,6 @@ namespace BackEnd.Controllers
 
             alert.IsRead = true;
             await _context.SaveChangesAsync();
-
-            
-            await _emailService.SendEmailAsync(
-                    user.Email,
-                    $"🚨 {alert.AlertType} Alert - {alert.Severity}",
-                    $@"
-                        <h2>New Updated Alert</h2>
-                        <p><b>Type:</b> {alert.AlertType}</p>
-                        <p><b>Severity:</b> {alert.Severity}</p>
-                        <p><b>Message:</b> {alert.Message}</p>
-                        <p><b>Suggested Action:</b> {alert.SuggestedAction}</p>
-                        <p><b>Time:</b> {alert.CreatedAt}</p>
-                        ");
-            
 
             return Ok(new
             {
