@@ -11,6 +11,7 @@ Chart.register(CategoryScale, LinearScale, PointElement, LineElement, LineContro
 })
 export class CashFlowChartComponent implements OnChanges, AfterViewInit {
   @Input() forecast: ForecastSummary | null = null;
+  @Input() safetyThreshold: number = 0;
   @ViewChild('chartCanvas') chartCanvas!: ElementRef<HTMLCanvasElement>;
 
   public chart?: Chart<'line'>;
@@ -19,13 +20,30 @@ export class CashFlowChartComponent implements OnChanges, AfterViewInit {
     maintainAspectRatio: false,
     plugins: {
       legend: {
-        display: false
+        display: true,
+        position: 'top',
+        labels: {
+          color: '#94a3b8',
+          boxWidth: 12
+        }
       }
     },
     scales: {
       y: {
         ticks: {
+          color: '#94a3b8',
           callback: (value: string | number) => `$${Number(value).toLocaleString()}`
+        },
+        grid: {
+          color: 'rgba(148, 163, 184, 0.08)'
+        }
+      },
+      x: {
+        ticks: {
+          color: '#94a3b8'
+        },
+        grid: {
+          color: 'rgba(148, 163, 184, 0.08)'
         }
       }
     }
@@ -38,7 +56,7 @@ export class CashFlowChartComponent implements OnChanges, AfterViewInit {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['forecast']) {
+    if (changes['forecast'] || changes['safetyThreshold']) {
       this.riskLevel = this.forecast?.riskLevel ?? 'LOW';
       this.renderChart();
     }
@@ -63,6 +81,20 @@ export class CashFlowChartComponent implements OnChanges, AfterViewInit {
           backgroundColor: 'rgba(37, 99, 235, 0.12)',
           fill: true,
           tension: 0.35
+        },
+        {
+          label: 'Safety Threshold',
+          data: [
+            this.safetyThreshold,
+            this.safetyThreshold,
+            this.safetyThreshold
+          ],
+          borderColor: '#ef4444',
+          borderDash: [6, 6],
+          backgroundColor: 'transparent',
+          fill: false,
+          pointRadius: 0,
+          tension: 0
         }
       ]
     };

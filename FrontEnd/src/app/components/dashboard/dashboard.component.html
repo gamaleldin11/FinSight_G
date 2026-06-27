@@ -9,6 +9,40 @@
     </button>
   </header>
 
+  <!-- KPI Metrics Grid -->
+  <div class="kpi-grid" *ngIf="userProfile && forecast">
+    <div class="kpi-card">
+      <div class="kpi-label">Current Cash Balance</div>
+      <div class="kpi-value">{{ userProfile.cashBalance | currency:'USD':'symbol':'1.0-2' }}</div>
+      <div class="text-muted-desc">Live bank sync balance</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Safety Threshold</div>
+      <div class="kpi-value">{{ userProfile.cashThreshold | currency:'USD':'symbol':'1.0-2' }}</div>
+      <div class="text-muted-desc">Target safety reserves</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">90-Day Outlook</div>
+      <div class="kpi-value risk-indicator" 
+           [class.low]="forecast.riskLevel.toLowerCase() === 'low'"
+           [class.medium]="forecast.riskLevel.toLowerCase() === 'medium'"
+           [class.high]="forecast.riskLevel.toLowerCase() === 'high'">
+        {{ forecast.riskLevel }}
+      </div>
+      <div class="text-muted-desc">Projected liquidity risk</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">30-Day Revenue</div>
+      <div class="kpi-value">{{ forecast.revenue30Days | currency:'USD':'symbol':'1.0-2' }}</div>
+      <div class="text-muted-desc">Historical sales (30d)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">30-Day Expenses</div>
+      <div class="kpi-value">{{ forecast.expense30Days | currency:'USD':'symbol':'1.0-2' }}</div>
+      <div class="text-muted-desc">Historical spend (30d)</div>
+    </div>
+  </div>
+
   <section *ngIf="isLoading" class="panel">Loading forecast...</section>
 
   <section *ngIf="error" class="panel muted-panel">
@@ -19,7 +53,54 @@
   </section>
 
   <ng-container *ngIf="forecast">
-    <app-cash-flow-chart [forecast]="forecast"></app-cash-flow-chart>
+    <app-cash-flow-chart [forecast]="forecast" [safetyThreshold]="userProfile?.cashThreshold || 0"></app-cash-flow-chart>
+
+    <!-- Upcoming Cash Movements -->
+    <section class="movements-panel" *ngIf="invoices.length > 0">
+      <p class="eyebrow">Upcoming Cash Movements</p>
+      <h2>Receivables & Payables Ledger</h2>
+      
+      <div class="table-responsive">
+        <table class="movements-table">
+          <thead>
+            <tr>
+              <th>Direction</th>
+              <th>Vendor / Customer</th>
+              <th>Invoice #</th>
+              <th>Due Date</th>
+              <th>Status</th>
+              <th>Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of invoices">
+              <td>
+                <span class="direction-badge" 
+                      [class.inflow]="item.type.toLowerCase() === 'receivable' || item.type.toLowerCase() === 'ar'"
+                      [class.outflow]="item.type.toLowerCase() === 'payable' || item.type.toLowerCase() === 'ap'">
+                  {{ (item.type.toLowerCase() === 'receivable' || item.type.toLowerCase() === 'ar') ? 'Inflow' : 'Outflow' }}
+                </span>
+              </td>
+              <td>{{ item.vendorCustomer }}</td>
+              <td><code>{{ item.invoiceNumber }}</code></td>
+              <td>{{ item.dueDate | date:'mediumDate' }}</td>
+              <td>
+                <span class="status-badge" 
+                      [class.paid]="item.status.toLowerCase() === 'paid'"
+                      [class.pending]="item.status.toLowerCase() === 'pending'"
+                      [class.overdue]="item.status.toLowerCase() === 'overdue'">
+                  {{ item.status }}
+                </span>
+              </td>
+              <td [style.color]="(item.type.toLowerCase() === 'receivable' || item.type.toLowerCase() === 'ar') ? 'var(--success)' : 'var(--danger)'" style="font-weight: 700;">
+                {{ (item.type.toLowerCase() === 'receivable' || item.type.toLowerCase() === 'ar') ? '+' : '-' }}{{ item.amount | currency:'USD':'symbol':'1.0-2' }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <section class="panel">
       <p class="eyebrow">CFO explanation</p>
       <app-cfo-explanation [text]="forecast.aiExplanation"></app-cfo-explanation>

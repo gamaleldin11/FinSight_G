@@ -1,12 +1,16 @@
+using System.Security.Claims;
 using BackEnd.Context;
 using BackEnd.DTOs;
 using BackEnd.DTOs.Commands;
+using BackEnd.DTOs.Queries;
 using BackEnd.Models;
 using BackEnd.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace BackEnd.Controllers
 {
@@ -121,6 +125,47 @@ namespace BackEnd.Controllers
             }
 
             return BadRequest("User name or Password is invalid");
+        }
+
+        /// <summary>
+        /// [Jira Task: KAN-123 & KAN-162 / US-6.2 & US-10.2]
+        /// Retrieves the profile information for the currently authenticated user.
+        /// Includes details about their associated company, cash balance, and threshold to support front-end state rendering.
+        /// </summary>
+        /// <returns>A UserProfileDTO with user and company details.</returns>
+        [Authorize]
+        [HttpGet("profile")]
+        public async Task<IActionResult> GetProfile()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var user = await Context.Users
+                .Include(u => u.Company)
+                .FirstOrDefaultAsync(u => u.Id == userId);
+
+            if (user == null)
+            {
+                return NotFound("User profile not found.");
+            }
+
+            var roles = await UserManager.GetRolesAsync(user);
+
+            var result = new UserProfileDTO
+            {
+                FullName = user.FullName,
+                Email = user.Email ?? string.Empty,
+                UserName = user.UserName ?? string.Empty,
+                Role = roles.FirstOrDefault() ?? "User",
+                CompanyName = user.Company?.Name ?? "No Company Associated",
+                CashBalance = user.Company?.CashBalance ?? 0,
+                CashThreshold = user.Company?.CashThreshold ?? 0
+            };
+
+            return Ok(result);
         }
     }
 }

@@ -1,10 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using BackEnd.Context;
 using BackEnd.DTOs.Commands;
+using BackEnd.DTOs.Queries;
 using BackEnd.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace BackEnd.Services
 {
@@ -78,6 +81,33 @@ namespace BackEnd.Services
             }
 
             return invoices.Count;
+        }
+
+        /// <summary>
+        /// [Jira Task: KAN-162]
+        /// Retrieves all invoices and bills associated with a given company ID.
+        /// Projects them to DTOs for client consumption.
+        /// </summary>
+        /// <param name="companyId">The unique identifier of the company.</param>
+        /// <returns>A list of InvoiceBillDTO records.</returns>
+        public async Task<List<InvoiceBillDTO>> GetInvoicesByCompanyAsync(int companyId)
+        {
+            return await _context.InvoiceBills
+                .AsNoTracking()
+                .Where(ib => ib.CompanyId == companyId && !ib.IsDeleted)
+                .OrderBy(ib => ib.DueDate)
+                .Select(ib => new InvoiceBillDTO
+                {
+                    InvoiceBillId = ib.InvoiceBillId,
+                    InvoiceNumber = ib.InvoiceNumber,
+                    VendorCustomer = ib.VendorCustomer,
+                    IssueDate = ib.IssueDate,
+                    DueDate = ib.DueDate,
+                    Amount = ib.Amount,
+                    Type = ib.Type.ToString(),
+                    Status = ib.Status.ToString()
+                })
+                .ToListAsync();
         }
     }
 }
