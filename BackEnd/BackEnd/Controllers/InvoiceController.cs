@@ -70,8 +70,9 @@ namespace BackEnd.Controllers
         }
 
         /// <summary>
+        /// [Jira Task: KAN-162 / US-10.2]
         /// Retrieves the list of invoices and bills associated with the currently authenticated user's company.
-        /// Projects them to light-weight DTOs.
+        /// Projects them to light-weight DTOs for visual representation in the FrontEnd dashboard.
         /// </summary>
         /// <returns>A list of InvoiceBillDTO items.</returns>
         [HttpGet]

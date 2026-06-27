@@ -14,17 +14,44 @@ export interface ForecastSummary {
   aiExplanation: string;
 }
 
+export interface InvoiceBill {
+  invoiceBillId: number;
+  invoiceNumber: string;
+  vendorCustomer: string;
+  issueDate: string;
+  dueDate: string;
+  amount: number;
+  type: string; // "Receivable" (AR) or "Payable" (AP)
+  status: string; // "Pending", "Paid", "Overdue"
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class ForecastService {
   constructor(private http: HttpClient) {}
 
+  /**
+   * Fetches the latest forecast record for the authenticated user's company.
+   * @returns Observable of ForecastSummary
+   */
   getLatestForecast(): Observable<ForecastSummary> {
     return this.http.get<ForecastSummary>(`${environment.apiUrl}/Forecast/latest`);
   }
 
+  /**
+   * Triggers a recalculation/regeneration of the forecast.
+   * @returns Observable of the newly generated ForecastSummary
+   */
   generateForecast(): Observable<ForecastSummary> {
     return this.http.post<ForecastSummary>(`${environment.apiUrl}/Forecast/generate`, null);
+  }
+
+  /**
+   * Fetches upcoming receivables and payables (invoices/bills) for the company.
+   * @returns Observable of InvoiceBill array
+   */
+  getInvoices(): Observable<InvoiceBill[]> {
+    return this.http.get<InvoiceBill[]>(`${environment.apiUrl}/Invoice`);
   }
 }

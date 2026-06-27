@@ -128,8 +128,9 @@ namespace BackEnd.Controllers
         }
 
         /// <summary>
+        /// [Jira Task: KAN-123 & KAN-162 / US-6.2 & US-10.2]
         /// Retrieves the profile information for the currently authenticated user.
-        /// Includes details about their associated company, cash balance, and threshold.
+        /// Includes details about their associated company, cash balance, and threshold to support front-end state rendering.
         /// </summary>
         /// <returns>A UserProfileDTO with user and company details.</returns>
         [Authorize]

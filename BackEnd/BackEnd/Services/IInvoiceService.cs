@@ -10,6 +10,7 @@ namespace BackEnd.Services
         Task<int> UploadInvoicesAsync(UploadInvoicesCommand command, string username);
 
         /// <summary>
+        /// [Jira Task: KAN-162]
         /// Retrieves all invoices and bills associated with a given company ID.
         /// Projects them to DTOs for client consumption.
         /// </summary>

@@ -14,6 +14,16 @@ export interface LoginResponse {
   expiration?: string;
 }
 
+export interface UserProfile {
+  fullName: string;
+  email: string;
+  userName: string;
+  role: string;
+  companyName: string;
+  cashBalance: number;
+  cashThreshold: number;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -47,7 +57,7 @@ export class AuthService {
     return this.tokenService.isAuthenticated();
   }
 
-  getProfile() {
-  return this.http.get<any>(`${environment.apiUrl}/Account/profile`);
-}
+  getProfile(): Observable<UserProfile> {
+    return this.http.get<UserProfile>(`${environment.apiUrl}/Account/profile`);
+  }
 }
