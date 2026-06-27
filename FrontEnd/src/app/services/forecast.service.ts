@@ -3,6 +3,11 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 
+export interface ForecastDataPoint {
+  date: string;
+  value: number;
+}
+
 export interface ForecastSummary {
   forecastDate: string;
   cash30Days: number;
@@ -12,6 +17,8 @@ export interface ForecastSummary {
   expense30Days: number;
   riskLevel: string;
   aiExplanation: string;
+  historicalPoints: ForecastDataPoint[];
+  predictedPoints: ForecastDataPoint[];
 }
 
 export interface InvoiceBill {
@@ -53,5 +60,12 @@ export class ForecastService {
    */
   getInvoices(): Observable<InvoiceBill[]> {
     return this.http.get<InvoiceBill[]>(`${environment.apiUrl}/Invoice`);
+  }
+
+  /**
+   * Advances the simulated day by 1.
+   */
+  advanceTime(): Observable<any> {
+    return this.http.post<any>(`${environment.apiUrl}/Dataset/advance-time`, null);
   }
 }

@@ -1,0 +1,55 @@
+<main class="dashboard-layout">
+  <header class="dashboard-header">
+    <div>
+      <p class="eyebrow">Dataset Analysis</p>
+      <h1>1.2 GB Transactions Dataset</h1>
+    </div>
+    <div>
+      <button class="primary-button" (click)="startIngestion()">Run Bulk Ingestion Pipeline</button>
+      <p style="font-size: 12px; margin-top: 8px;">{{ ingestMessage }}</p>
+    </div>
+  </header>
+
+  <section class="panel">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <p>Showing Page {{ pageNumber }} of {{ totalPages }} ({{ totalRecords | number }} total records)</p>
+      
+      <div style="display: flex; gap: 8px;">
+        <button class="secondary-button" [disabled]="isLoading" (click)="loadData()">Refresh Data</button>
+        <button class="secondary-button" [disabled]="pageNumber <= 1 || isLoading" (click)="prevPage()">Previous</button>
+        <button class="secondary-button" [disabled]="pageNumber >= totalPages || isLoading" (click)="nextPage()">Next</button>
+      </div>
+    </div>
+
+    <div *ngIf="isLoading" style="text-align: center; padding: 40px;">
+      Loading data...
+    </div>
+
+    <div class="table-responsive" *ngIf="!isLoading && data.length > 0">
+      <table class="movements-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Date</th>
+            <th>Net Cash Flow</th>
+            <th>Total Revenue</th>
+            <th>Total Expense</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of data">
+            <td>{{ row.id }}</td>
+            <td>{{ row.date | date:'longDate' }}</td>
+            <td [ngStyle]="{'color': row.netCashFlow >= 0 ? '#4ade80' : '#f87171', 'font-weight': 'bold'}">{{ row.netCashFlow | currency }}</td>
+            <td style="color: #4ade80;">{{ row.totalRevenue | currency }}</td>
+            <td style="color: #f87171;">{{ row.totalExpense | currency }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div *ngIf="!isLoading && data.length === 0" style="text-align: center; padding: 40px;">
+      No records found. You may need to run the ingestion pipeline.
+    </div>
+  </section>
+</main>

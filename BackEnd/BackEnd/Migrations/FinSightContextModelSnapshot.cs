@@ -305,9 +305,90 @@ namespace BackEnd.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<DateTime?>("SimulatedToday")
+                        .HasColumnType("datetime2");
+
                     b.HasKey("CompanyId");
 
                     b.ToTable("Companies");
+                });
+
+            modelBuilder.Entity("BackEnd.Models.DailyAggregatedTransaction", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("NetCashFlow")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TotalExpense")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TotalRevenue")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DailyAggregatedTransactions");
+                });
+
+            modelBuilder.Entity("BackEnd.Models.DatasetTransaction", b =>
+                {
+                    b.Property<long>("Id")
+                        .HasColumnType("bigint");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("CardId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ClientId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Errors")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("Mcc")
+                        .HasColumnType("int");
+
+                    b.Property<string>("MerchantCity")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("MerchantId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("MerchantState")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("UseChip")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Zip")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DatasetTransactions");
                 });
 
             modelBuilder.Entity("BackEnd.Models.ErrorModels.ErrorLog", b =>
@@ -416,6 +497,33 @@ namespace BackEnd.Migrations
                     b.HasIndex("CompanyId");
 
                     b.ToTable("Forecasts");
+                });
+
+            modelBuilder.Entity("BackEnd.Models.ForecastDataPoint", b =>
+                {
+                    b.Property<int>("ForecastDataPointId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ForecastDataPointId"));
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ForecastId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsPredicted")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal>("Value")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("ForecastDataPointId");
+
+                    b.HasIndex("ForecastId");
+
+                    b.ToTable("ForecastDataPoints");
                 });
 
             modelBuilder.Entity("BackEnd.Models.InvoiceBill", b =>
@@ -743,6 +851,17 @@ namespace BackEnd.Migrations
                     b.Navigation("Company");
                 });
 
+            modelBuilder.Entity("BackEnd.Models.ForecastDataPoint", b =>
+                {
+                    b.HasOne("BackEnd.Models.Forecast", "Forecast")
+                        .WithMany("DataPoints")
+                        .HasForeignKey("ForecastId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Forecast");
+                });
+
             modelBuilder.Entity("BackEnd.Models.InvoiceBill", b =>
                 {
                     b.HasOne("BackEnd.Models.Company", "Company")
@@ -831,6 +950,11 @@ namespace BackEnd.Migrations
                     b.Navigation("Transactions");
 
                     b.Navigation("Users");
+                });
+
+            modelBuilder.Entity("BackEnd.Models.Forecast", b =>
+                {
+                    b.Navigation("DataPoints");
                 });
 #pragma warning restore 612, 618
         }

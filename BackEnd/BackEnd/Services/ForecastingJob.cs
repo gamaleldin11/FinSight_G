@@ -4,6 +4,8 @@ using System.Linq;
 using System.Threading.Tasks;
 using BackEnd.Models;
 using BackEnd.Repositories;
+using BackEnd.Context;
+using Microsoft.EntityFrameworkCore;
 
 namespace BackEnd.Services
 {
@@ -12,50 +14,50 @@ namespace BackEnd.Services
         private readonly IUnitOfWork _unitOfWork;
         private readonly IForecastingService _forecastingService;
         private readonly ILangFlowOrchestratorClient _langFlowClient;
+        private readonly FinSightContext _context;
 
-        public ForecastingJob(IUnitOfWork unitOfWork, IForecastingService forecastingService, ILangFlowOrchestratorClient langFlowClient)
+        public ForecastingJob(IUnitOfWork unitOfWork, IForecastingService forecastingService, ILangFlowOrchestratorClient langFlowClient, FinSightContext context)
         {
             _unitOfWork = unitOfWork;
             _forecastingService = forecastingService;
             _langFlowClient = langFlowClient;
+            _context = context;
         }
 
-        public async Task ExecuteAsync()
+        public async Task ExecuteAsync(int? companyId = null)
         {
-            var companies = await _unitOfWork.Companies.FindAsync(c => !c.IsDeleted);
+            var companies = await _unitOfWork.Companies.FindAsync(c => !c.IsDeleted && (!companyId.HasValue || c.CompanyId == companyId.Value));
 
-            var today = DateTime.Today;
-
-            // Persist every company's forecast (and any danger alert) atomically:
-            // either all inserts for this run commit together, or none do.
-            await _unitOfWork.ExecuteTransactionAsync(async () =>
-            {
             foreach (var company in companies)
             {
-                // Fetch company's transactions
-                var transactions = (await _unitOfWork.Transactions
-                    .FindAsync(t => t.CompanyId == company.CompanyId && !t.IsDeleted))
+                var simulatedToday = company.SimulatedToday ?? DateTime.Today;
+
+                // 1. Fetch Distilled Time-Series History
+                var aggregatedData = await _context.DailyAggregatedTransactions
+                    .Where(t => t.Date <= simulatedToday)
                     .OrderBy(t => t.Date)
-                    .ToList();
+                    .ToListAsync();
+
+                if (aggregatedData.Count == 0) continue;
 
                 var dates = new List<DateTime>();
                 var values = new List<decimal>();
 
-                // Reconstruct historical daily cash balances for the past 30 days
-                var currentReconstructed = company.CashBalance;
-                for (int i = 0; i < 30; i++)
+                // 2. Accumulate Cash Balance Forward
+                var currentBalance = 50000m; // Base starting balance
+                foreach(var day in aggregatedData)
                 {
-                    var targetDate = today.AddDays(-i);
-                    dates.Insert(0, targetDate);
-                    values.Insert(0, currentReconstructed);
-
-                    // Reconstruct previous day balance by reversing transaction movements on this day
-                    var dayTx = transactions.Where(t => t.Date.Date == targetDate.Date).ToList();
-                    var netFlow = dayTx.Sum(t => t.Type == TransactionType.Revenue ? t.Amount : -t.Amount);
-                    currentReconstructed -= netFlow;
+                    currentBalance += day.NetCashFlow;
+                    dates.Add(day.Date);
+                    values.Add(currentBalance);
                 }
 
-                // Generate forecast
+                // Sync the company's real cash balance to match the dataset!
+                company.CashBalance = currentBalance;
+                _context.Companies.Update(company);
+                await _context.SaveChangesAsync();
+
+                // 3. Generate forecast
                 var request = new ForecastRequest
                 {
                     Values = values,
@@ -71,48 +73,44 @@ namespace BackEnd.Services
                 }
                 catch (Exception)
                 {
-                    // Fallback in case of absolute service failure
                     continue;
                 }
 
-                if (forecastPoints == null || forecastPoints.Count == 0)
-                {
-                    continue;
-                }
+                if (forecastPoints == null || forecastPoints.Count == 0) continue;
 
-                // Extract values at Day 30, Day 60, and Day 90
-                var cash30 = GetForecastValueAtDay(forecastPoints, today.AddDays(30));
-                var cash60 = GetForecastValueAtDay(forecastPoints, today.AddDays(60));
-                var cash90 = GetForecastValueAtDay(forecastPoints, today.AddDays(90));
+                var cash30 = GetForecastValueAtDay(forecastPoints, simulatedToday.AddDays(30));
+                var cash60 = GetForecastValueAtDay(forecastPoints, simulatedToday.AddDays(60));
+                var cash90 = GetForecastValueAtDay(forecastPoints, simulatedToday.AddDays(90));
 
-                // Calculate historical 30-day revenue and expenses as baselines
-                var revenue30 = transactions
-                    .Where(t => t.Date >= today.AddDays(-30) && t.Type == TransactionType.Revenue)
-                    .Sum(t => t.Amount);
+                // 4. Calculate 30-day KPIs from the aggregated dataset
+                var last30 = aggregatedData.TakeLast(30).ToList();
+                var revenue30 = last30.Sum(d => d.TotalRevenue);
+                var expense30 = last30.Sum(d => d.TotalExpense);
 
-                var expense30 = transactions
-                    .Where(t => t.Date >= today.AddDays(-30) && t.Type == TransactionType.Expense)
-                    .Sum(t => t.Amount);
-
-                // Determine risk level based on threshold breaches in the forecast
+                // 5. Determine risk level
                 var riskLevel = RiskLevel.Low;
                 var lowest30 = forecastPoints.Take(30).Min(p => p.Value);
                 var lowest90 = forecastPoints.Min(p => p.Value);
 
-                if (lowest30 < company.CashThreshold)
+                if (lowest30 < company.CashThreshold) riskLevel = RiskLevel.High;
+                else if (lowest90 < company.CashThreshold) riskLevel = RiskLevel.Medium;
+
+                var dataPoints = new List<ForecastDataPoint>();
+
+                for (int i = 0; i < dates.Count; i++)
                 {
-                    riskLevel = RiskLevel.High;
-                }
-                else if (lowest90 < company.CashThreshold)
-                {
-                    riskLevel = RiskLevel.Medium;
+                    dataPoints.Add(new ForecastDataPoint { Date = dates[i], Value = values[i], IsPredicted = false });
                 }
 
-                // Create forecast record (AIExplanation is pending)
+                foreach (var pt in forecastPoints)
+                {
+                    dataPoints.Add(new ForecastDataPoint { Date = pt.Date, Value = pt.Value, IsPredicted = true });
+                }
+
                 var forecast = new Forecast
                 {
                     CompanyId = company.CompanyId,
-                    ForecastDate = today,
+                    ForecastDate = simulatedToday,
                     Cash30Days = cash30,
                     Cash60Days = cash60,
                     Cash90Days = cash90,
@@ -122,28 +120,22 @@ namespace BackEnd.Services
                     AIExplanation = "Pending LangFlow Orchestration...",
                     CreatedBy = "SystemJob",
                     CreatedAt = DateTime.UtcNow,
-                    IsDeleted = false
+                    IsDeleted = false,
+                    DataPoints = dataPoints
                 };
 
                 await _unitOfWork.Forecasts.AddAsync(forecast);
-
-                // Save changes now so the ForecastId is generated before triggering LangFlow
                 await _unitOfWork.SaveChangesAsync();
 
-                // Trigger LangFlow asynchronously (Webhooks will handle the alerts later)
-                await _langFlowClient.TriggerCfoAnalysisAsync(forecast.ForecastId, company, cash30, cash60, cash90, riskLevel);
-
-                // Trigger alerts for high or medium risks via the unified danger-alert path
                 if (riskLevel == RiskLevel.High || riskLevel == RiskLevel.Medium)
                 {
-                    await _unitOfWork.Alerts.AddDangerAlertAsync(
-                        company.CompanyId,
-                        riskLevel,
-                        company.CashThreshold,
-                        "SystemJob");
+                    await _unitOfWork.Alerts.AddDangerAlertAsync(company.CompanyId, riskLevel, company.CashThreshold, "SystemJob");
+                    await _unitOfWork.SaveChangesAsync();
                 }
+
+                // Trigger LangFlow asynchronously
+                await _langFlowClient.TriggerCfoAnalysisAsync(forecast.ForecastId, company, cash30, cash60, cash90, riskLevel);
             }
-            });
         }
 
         private decimal GetForecastValueAtDay(List<ForecastPoint> points, DateTime targetDate)

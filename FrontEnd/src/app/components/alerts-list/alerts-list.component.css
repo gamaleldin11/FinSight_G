@@ -9,7 +9,7 @@
 .alerts-dashboard {
   min-height: 100%;
   padding: 8px 0 24px;
-  color: #f8fafc;
+  color: var(--text-primary, #f8fafc);
 }
 
 /* =========================
@@ -36,7 +36,7 @@
   line-height: 1.1;
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: white;
+  color: var(--text-primary, #f8fafc);
 }
 
 .alerts-dashboard__subtitle {
@@ -47,7 +47,7 @@
 }
 
 .alerts-dashboard__subtitle strong {
-  color: #ffffff;
+  color: var(--text-primary, #ffffff);
   font-weight: 700;
 }
 

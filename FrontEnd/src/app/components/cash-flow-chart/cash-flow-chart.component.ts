@@ -67,28 +67,53 @@ export class CashFlowChartComponent implements OnChanges, AfterViewInit {
       return;
     }
 
+    const historical = this.forecast?.historicalPoints || [];
+    const predicted = this.forecast?.predictedPoints || [];
+
+    const allDates = [...historical, ...predicted].map(p => {
+      const d = new Date(p.date);
+      return `${d.getMonth() + 1}/${d.getDate()}`;
+    });
+
+    // Historical line: null for future dates
+    const historicalData = [
+      ...historical.map(p => p.value),
+      ...predicted.map(() => null)
+    ];
+
+    // Predicted line: null for past dates, except connect the last historical point
+    const predictedData = [
+      ...historical.map((p, i) => i === historical.length - 1 ? p.value : null),
+      ...predicted.map(p => p.value)
+    ];
+
+    const safetyData = allDates.map(() => this.safetyThreshold);
+
     const data = {
-      labels: ['30 days', '60 days', '90 days'],
+      labels: allDates,
       datasets: [
         {
-          label: 'Projected cash balance',
-          data: [
-            this.forecast?.cash30Days ?? 0,
-            this.forecast?.cash60Days ?? 0,
-            this.forecast?.cash90Days ?? 0
-          ],
-          borderColor: '#2563eb',
+          label: 'Historical Cash Balance',
+          data: historicalData,
+          borderColor: '#2563eb', // Solid blue
           backgroundColor: 'rgba(37, 99, 235, 0.12)',
           fill: true,
-          tension: 0.35
+          tension: 0.35,
+          pointRadius: 0
+        },
+        {
+          label: 'Projected Cash Balance',
+          data: predictedData,
+          borderColor: '#8b5cf6', // Purple for AI forecast
+          borderDash: [5, 5],
+          backgroundColor: 'transparent',
+          fill: false,
+          tension: 0.35,
+          pointRadius: 0
         },
         {
           label: 'Safety Threshold',
-          data: [
-            this.safetyThreshold,
-            this.safetyThreshold,
-            this.safetyThreshold
-          ],
+          data: safetyData,
           borderColor: '#ef4444',
           borderDash: [6, 6],
           backgroundColor: 'transparent',

@@ -167,5 +167,19 @@ namespace BackEnd.Controllers
 
             return Ok(result);
         }
+
+        [HttpPost("ResetPassword")]
+        public async Task<IActionResult> ResetPassword(string username)
+        {
+            var user = await UserManager.FindByNameAsync(username);
+            if (user == null) return NotFound("User not found.");
+
+            var token = await UserManager.GeneratePasswordResetTokenAsync(user);
+            var result = await UserManager.ResetPasswordAsync(user, token, "Gamal123!");
+
+            if (result.Succeeded) return Ok("Password successfully reset to: Gamal123!");
+            
+            return BadRequest(result.Errors);
+        }
     }
 }

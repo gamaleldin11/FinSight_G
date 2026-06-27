@@ -22,6 +22,9 @@ namespace BackEnd.Context
         public DbSet<ChatHistory> ChatHistories { get; set; }
         public DbSet<ErrorLog> ErrorLogs { get; set; }
         public DbSet<InvoiceBill> InvoiceBills { get; set; }
+        public DbSet<ForecastDataPoint> ForecastDataPoints { get; set; }
+        public DbSet<DatasetTransaction> DatasetTransactions { get; set; }
+        public DbSet<DailyAggregatedTransaction> DailyAggregatedTransactions { get; set; }
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);

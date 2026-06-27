@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace BackEnd.Models
@@ -45,5 +45,7 @@ namespace BackEnd.Models
         public string? DeletedBy { get; set; }
         public DateTime? DeletedAt { get; set; }
         public bool IsDeleted { get; set; }
+
+        public ICollection<ForecastDataPoint> DataPoints { get; set; } = new List<ForecastDataPoint>();
     }
 }

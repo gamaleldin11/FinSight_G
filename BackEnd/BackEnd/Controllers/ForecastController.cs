@@ -57,7 +57,9 @@ namespace BackEnd.Controllers
                     Revenue30Days = item.Revenue30Days,
                     Expense30Days = item.Expense30Days,
                     RiskLevel = item.RiskLevel.ToString(),
-                    AIExplanation = item.AIExplanation
+                    AIExplanation = item.AIExplanation,
+                    HistoricalPoints = item.DataPoints.Where(dp => !dp.IsPredicted).OrderBy(dp => dp.Date).Select(dp => new ForecastDataPointDto { Date = dp.Date, Value = dp.Value }).ToList(),
+                    PredictedPoints = item.DataPoints.Where(dp => dp.IsPredicted).OrderBy(dp => dp.Date).Select(dp => new ForecastDataPointDto { Date = dp.Date, Value = dp.Value }).ToList()
                 })
                 .FirstOrDefaultAsync();
 

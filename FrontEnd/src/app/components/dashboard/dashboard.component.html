@@ -3,60 +3,68 @@
     <div>
       <p class="eyebrow">Virtual CFO</p>
       <h1>Financial dashboard</h1>
+      <p class="text-muted-desc" style="margin-top: 4px;" *ngIf="state.forecast()">
+        Simulated Date: <strong>{{ state.forecast()!.forecastDate | date:'longDate' }}</strong>
+      </p>
     </div>
-    <button class="secondary-button" type="button" (click)="logout()">
-      Log out
-    </button>
+    <div style="display: flex; gap: 12px; align-items: center;">
+      <button class="primary-button" type="button" (click)="advanceTime()" [disabled]="state.isLoading()" style="padding: 8px 16px; font-size: 14px;">
+        ⏱️ Simulate Next Day
+      </button>
+      <button class="secondary-button" type="button" (click)="logout()">
+        Log out
+      </button>
+    </div>
   </header>
 
   <!-- KPI Metrics Grid -->
-  <div class="kpi-grid" *ngIf="userProfile && forecast">
+  <div class="kpi-grid" *ngIf="state.userProfile() && state.forecast()">
     <div class="kpi-card">
       <div class="kpi-label">Current Cash Balance</div>
-      <div class="kpi-value">{{ userProfile.cashBalance | currency:'USD':'symbol':'1.0-2' }}</div>
+      <div class="kpi-value">{{ state.userProfile()!.cashBalance | currency:'USD':'symbol':'1.0-2' }}</div>
       <div class="text-muted-desc">Live bank sync balance</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Safety Threshold</div>
-      <div class="kpi-value">{{ userProfile.cashThreshold | currency:'USD':'symbol':'1.0-2' }}</div>
+      <div class="kpi-value">{{ state.userProfile()!.cashThreshold | currency:'USD':'symbol':'1.0-2' }}</div>
       <div class="text-muted-desc">Target safety reserves</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">90-Day Outlook</div>
       <div class="kpi-value risk-indicator" 
-           [class.low]="forecast.riskLevel.toLowerCase() === 'low'"
-           [class.medium]="forecast.riskLevel.toLowerCase() === 'medium'"
-           [class.high]="forecast.riskLevel.toLowerCase() === 'high'">
-        {{ forecast.riskLevel }}
+           [class.low]="state.forecast()!.riskLevel.toLowerCase() === 'low'"
+           [class.medium]="state.forecast()!.riskLevel.toLowerCase() === 'medium'"
+           [class.high]="state.forecast()!.riskLevel.toLowerCase() === 'high'">
+        {{ state.forecast()!.riskLevel }}
       </div>
       <div class="text-muted-desc">Projected liquidity risk</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">30-Day Revenue</div>
-      <div class="kpi-value">{{ forecast.revenue30Days | currency:'USD':'symbol':'1.0-2' }}</div>
+      <div class="kpi-value">{{ state.forecast()!.revenue30Days | currency:'USD':'symbol':'1.0-2' }}</div>
       <div class="text-muted-desc">Historical sales (30d)</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">30-Day Expenses</div>
-      <div class="kpi-value">{{ forecast.expense30Days | currency:'USD':'symbol':'1.0-2' }}</div>
+      <div class="kpi-value">{{ state.forecast()!.expense30Days | currency:'USD':'symbol':'1.0-2' }}</div>
       <div class="text-muted-desc">Historical spend (30d)</div>
     </div>
   </div>
 
-  <section *ngIf="isLoading" class="panel">Loading forecast...</section>
+  <section *ngIf="state.isLoading()" class="panel">Loading forecast...</section>
 
-  <section *ngIf="error" class="panel muted-panel">
-    <p>{{ error }}</p>
-    <button class="secondary-button" type="button" (click)="generateForecast()" [disabled]="isGenerating">
-      {{ isGenerating ? 'Generating...' : 'Generate forecast' }}
+  <section *ngIf="state.error()" class="panel muted-panel">
+    <p>{{ state.error() }}</p>
+    <button class="secondary-button" type="button" (click)="generateForecast()" [disabled]="state.isLoading()">
+      {{ state.isLoading() ? 'Generating...' : 'Generate forecast' }}
     </button>
   </section>
 
-  <ng-container *ngIf="forecast">
-    <app-cash-flow-chart [forecast]="forecast" [safetyThreshold]="userProfile?.cashThreshold || 0"></app-cash-flow-chart>
+  <ng-container *ngIf="state.forecast()">
+    <app-cash-flow-chart [forecast]="state.forecast()!" [safetyThreshold]="state.userProfile()?.cashThreshold || 0"></app-cash-flow-chart>
 
     <!-- Upcoming Cash Movements -->
-    <section class="movements-panel" *ngIf="invoices.length > 0">
+    <section class="movements-panel" *ngIf="state.invoices().length > 0">
       <p class="eyebrow">Upcoming Cash Movements</p>
       <h2>Receivables & Payables Ledger</h2>
       
@@ -73,7 +81,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let item of invoices">
+            <tr *ngFor="let item of state.invoices()">
               <td>
                 <span class="direction-badge" 
                       [class.inflow]="item.type.toLowerCase() === 'receivable' || item.type.toLowerCase() === 'ar'"
@@ -103,7 +111,7 @@
 
     <section class="panel">
       <p class="eyebrow">CFO explanation</p>
-      <app-cfo-explanation [text]="forecast.aiExplanation"></app-cfo-explanation>
+      <app-cfo-explanation [text]="state.forecast()!.aiExplanation"></app-cfo-explanation>
     </section>
   </ng-container>
 </main>

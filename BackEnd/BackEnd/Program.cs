@@ -30,6 +30,57 @@ namespace BackEnd
             }
         }
 
+        static async Task SeedTestUserAsync(WebApplication app)
+        {
+            using var scope = app.Services.CreateScope();
+            var serviceProvider = scope.ServiceProvider;
+            var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+            var context = serviceProvider.GetRequiredService<FinSightContext>();
+
+            const string testUserName = "testuser";
+            const string testEmail = "testuser@example.com";
+            const string testPassword = "Test123!";
+
+            var existingUser = await userManager.FindByNameAsync(testUserName);
+            if (existingUser != null)
+            {
+                return;
+            }
+
+            var company = new Company
+            {
+                Name = "Test User Company",
+                Industry = "General",
+                EmployeeCount = 1,
+                Description = "Default test company",
+                CashBalance = 10000,
+                CashThreshold = 3000,
+                CreatedBy = testUserName,
+                CreatedAt = DateTime.UtcNow,
+                IsDeleted = false
+            };
+
+            await context.Companies.AddAsync(company);
+            await context.SaveChangesAsync();
+
+            var user = new ApplicationUser
+            {
+                FullName = "Test User",
+                UserName = testUserName,
+                Email = testEmail,
+                CompanyId = company.CompanyId,
+                CreatedBy = testUserName,
+                CreatedAt = DateTime.UtcNow,
+                IsDeleted = false
+            };
+
+            var result = await userManager.CreateAsync(user, testPassword);
+            if (result.Succeeded)
+            {
+                await userManager.AddToRoleAsync(user, "Owner");
+            }
+        }
+
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
@@ -129,10 +180,17 @@ namespace BackEnd
             builder.Services.AddScoped<ForecastingJob>();
             builder.Services.AddScoped<DatabaseSeeder>();
 
+            // Repository layer & Unit of Work
+            builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+            builder.Services.AddScoped<IForecastRepository, ForecastRepository>();
+            builder.Services.AddScoped<IAlertRepository, AlertRepository>();
+            builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
             var app = builder.Build();
 
             // Seed roles
             SeedRolesAsync(app).Wait();
+            SeedTestUserAsync(app).Wait();
 
             // Seed DB
             using (var scope = app.Services.CreateScope())

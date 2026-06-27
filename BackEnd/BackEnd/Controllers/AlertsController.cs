@@ -186,6 +186,62 @@ namespace BackEnd.Controllers
             });
         }
 
+        // =========================================================
+        // POST: api/alerts/seed
+        // Seeds a few test alerts for demo purposes
+        // =========================================================
+        [AllowAnonymous]
+        [HttpPost("seed")]
+        public async Task<IActionResult> SeedTestAlerts()
+        {
+            var companies = await _context.Companies.ToListAsync();
+            if (!companies.Any()) return NotFound("No companies found.");
+
+            var allAlerts = new List<Alert>();
+
+            foreach(var company in companies)
+            {
+                allAlerts.AddRange(new List<Alert>
+                {
+                    new Alert
+                    {
+                        CompanyId = company.CompanyId,
+                        Severity = AlertSeverity.Critical,
+                        Message = "Critical Liquidity Warning: Cash balance projected to fall below $30,000 threshold in 14 days.",
+                        SuggestedAction = "We recommend deferring the planned $15,000 equipment purchase to Q3 and following up on $8,500 in overdue receivables.",
+                        IsRead = false,
+                        IsDeleted = false,
+                        CreatedAt = DateTime.UtcNow.AddHours(-2)
+                    },
+                    new Alert
+                    {
+                        CompanyId = company.CompanyId,
+                        Severity = AlertSeverity.Warning,
+                        Message = "Expense Anomaly Detected: Marketing spend increased by 45% compared to the 30-day average.",
+                        SuggestedAction = "Review recent Google Ads billing. Consider capping daily budget to maintain 90-day runway.",
+                        IsRead = false,
+                        IsDeleted = false,
+                        CreatedAt = DateTime.UtcNow.AddDays(-1)
+                    },
+                    new Alert
+                    {
+                        CompanyId = company.CompanyId,
+                        Severity = AlertSeverity.Info,
+                        Message = "Positive Cash Flow Trend: Revenue targets exceeded by 12% this week.",
+                        SuggestedAction = "Consider transferring excess $5,000 to high-yield savings or reinvesting in inventory.",
+                        IsRead = true,
+                        IsDeleted = false,
+                        CreatedAt = DateTime.UtcNow.AddDays(-3)
+                    }
+                });
+            }
+
+            await _context.Alerts.AddRangeAsync(allAlerts);
+            await _context.SaveChangesAsync();
+
+            return Ok(new { message = $"Seeded test alerts successfully for {companies.Count} companies." });
+        }
+
 
         // =========================================================
         // Helper: Get current logged-in user

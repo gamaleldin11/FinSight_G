@@ -22,6 +22,9 @@ namespace BackEnd.Models
         [Column(TypeName = "decimal(18,2)")]
 
         public decimal CashThreshold { get; set; }
+
+        public DateTime? SimulatedToday { get; set; }
+
         public ICollection<Transaction> Transactions { get; set; }
         = new List<Transaction>();
 
