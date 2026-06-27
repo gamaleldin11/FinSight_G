@@ -1,0 +1,84 @@
+<main class="page-content">
+  <div class="header-section">
+    <div>
+      <p class="eyebrow">Data Center</p>
+      <h1>Data Upload Center</h1>
+    </div>
+  </div>
+
+  <section class="panel upload-panel">
+    <h2>Import Financial Statements</h2>
+    <p class="text-secondary">Upload CSV files containing bank statements or invoices to recalculate virtual CFO forecasts and insights.</p>
+
+    <!-- Upload Type Selector Toggle -->
+    <div class="toggle-container">
+      <button 
+        type="button" 
+        class="toggle-btn" 
+        [class.active]="uploadType === 'transactions'"
+        (click)="uploadType = 'transactions'; selectedFile = null; statusMessage = ''">
+        Bank Transactions Statement
+      </button>
+      <button 
+        type="button" 
+        class="toggle-btn" 
+        [class.active]="uploadType === 'invoices'"
+        (click)="uploadType = 'invoices'; selectedFile = null; statusMessage = ''">
+        AR / AP Invoices List
+      </button>
+    </div>
+
+    <!-- Drag & Drop Zone -->
+    <div 
+      class="drag-drop-zone"
+      [class.has-file]="selectedFile"
+      (dragover)="onDragOver($event)"
+      (drop)="onDrop($event)">
+      
+      <div class="drop-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+      </div>
+
+      <div class="drop-text" *ngIf="!selectedFile">
+        <p class="main-text">Drag and drop your file here, or <span class="browse-link" (click)="fileInput.click()">browse</span></p>
+        <p class="sub-text">Only CSV files are supported</p>
+      </div>
+
+      <div class="drop-text" *ngIf="selectedFile">
+        <p class="file-name">{{ selectedFile.name }}</p>
+        <p class="sub-text">{{ (selectedFile.size / 1024) | number:'1.0-1' }} KB • Click <span class="browse-link" (click)="selectedFile = null">clear</span> to remove</p>
+      </div>
+
+      <input 
+        #fileInput 
+        type="file" 
+        accept=".csv" 
+        style="display: none;" 
+        (change)="onFileSelected($event)" />
+    </div>
+
+    <!-- Actions -->
+    <div class="action-section">
+      <button 
+        type="button" 
+        class="primary-button" 
+        [disabled]="!selectedFile || isUploading"
+        (click)="uploadFile()">
+        {{ isUploading ? 'Importing...' : 'Upload & Process File' }}
+      </button>
+    </div>
+
+    <!-- Status Banner -->
+    <div 
+      *ngIf="statusMessage" 
+      class="status-banner"
+      [class.success]="statusMessage.includes('successfully') || statusMessage.includes('imported')"
+      [class.error]="statusMessage.includes('Failed') || statusMessage.includes('select') || statusMessage.includes('error')">
+      {{ statusMessage }}
+    </div>
+  </section>
+</main>

@@ -1,8 +1,8 @@
 :root {
   color-scheme: light;
   font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
-  background: #f6f8fb;
-  color: #172033;
+  background: var(--bg-app);
+  color: var(--text-primary);
 }
 
 * {
@@ -13,7 +13,8 @@ body {
   margin: 0;
   min-height: 100vh;
   line-height: 1.5;
-  background: #f6f8fb;
+  background: var(--bg-app);
+  color: var(--text-primary);
 }
 
 button,
@@ -24,8 +25,8 @@ input {
 .auth-layout,
 .dashboard-layout {
   min-height: 100vh;
-  background: #f6f8fb;
-  color: #172033;
+  background: var(--bg-app);
+  color: var(--text-primary);
 }
 
 .auth-layout {
@@ -261,11 +262,11 @@ input {
 
 :root {
   /* ===== LIGHT THEME ===== */
-  --bg-app: #f8fafc;
+  --bg-app: radial-gradient(circle at top center, rgba(59, 130, 246, 0.04), transparent 35%), linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+  --bg-sidebar: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  --bg-header: linear-gradient(90deg, #ffffff 0%, #f8fafc 100%);
   --bg-surface: #ffffff;
   --bg-surface-2: #f1f5f9;
-  --bg-header: linear-gradient(90deg, #ffffff 0%, #f8fafc 100%);
-  --bg-sidebar: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
 
   --text-primary: #0f172a;
   --text-secondary: #64748b;
@@ -286,11 +287,11 @@ input {
 
 /* ===== DARK THEME ===== */
 body.dark-theme {
-  --bg-app: #06131d;
-  --bg-surface: #081521;
-  --bg-surface-2: #0b1b29;
-  --bg-header: linear-gradient(90deg, #06131d 0%, #071923 35%, #03131c 100%);
-  --bg-sidebar: linear-gradient(180deg, #04111b 0%, #03101a 100%);
+  --bg-app: radial-gradient(circle at top center, rgba(0, 224, 255, 0.10), transparent 35%), linear-gradient(180deg, #031019 0%, #020b14 100%);
+  --bg-sidebar: linear-gradient(180deg, rgba(0, 255, 255, 0.04) 0%, rgba(0, 255, 255, 0.01) 100%), linear-gradient(180deg, #03131d 0%, #020c14 100%);
+  --bg-header: linear-gradient(90deg, #031019 0%, #020c14 100%);
+  --bg-surface: #041420;
+  --bg-surface-2: #051a29;
 
   --text-primary: #f8fafc;
   --text-secondary: #94a3b8;

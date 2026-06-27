@@ -1,0 +1,64 @@
+import { Component } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+
+@Component({
+  selector: 'app-upload',
+  templateUrl: './upload.component.html',
+  styleUrls: ['./upload.component.css']
+})
+export class UploadComponent {
+  selectedFile: File | null = null;
+  statusMessage = '';
+  isUploading = false;
+  uploadType: 'invoices' | 'transactions' = 'transactions';
+
+  constructor(private http: HttpClient) {}
+
+  onFileSelected(event: any): void {
+    if (event.target.files && event.target.files.length > 0) {
+      this.selectedFile = event.target.files[0];
+      this.statusMessage = '';
+    }
+  }
+
+  onDragOver(event: DragEvent): void {
+    event.preventDefault();
+  }
+
+  onDrop(event: DragEvent): void {
+    event.preventDefault();
+    if (event.dataTransfer?.files && event.dataTransfer.files.length > 0) {
+      this.selectedFile = event.dataTransfer.files[0];
+      this.statusMessage = '';
+    }
+  }
+
+  uploadFile(): void {
+    if (!this.selectedFile) {
+      this.statusMessage = 'Please select a CSV file to upload.';
+      return;
+    }
+
+    const formData = new FormData();
+    const fileKey = this.uploadType === 'invoices' ? 'file' : 'File';
+    formData.append(fileKey, this.selectedFile);
+
+    this.isUploading = true;
+    this.statusMessage = 'Processing CSV data...';
+
+    const url = this.uploadType === 'invoices' ? '/api/Invoice/upload' : '/api/Transactions/upload';
+
+    this.http.post(url, formData).subscribe({
+      next: (response: any) => {
+        this.isUploading = false;
+        this.statusMessage = response.Message || 'File imported and parsed successfully!';
+        this.selectedFile = null;
+      },
+      error: (err) => {
+        this.isUploading = false;
+        console.error(err);
+        this.statusMessage = err.error?.Error || err.error?.Message || 'Failed to upload file. Please verify CSV format and header mappings.';
+      }
+    });
+  }
+}

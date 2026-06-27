@@ -21,6 +21,8 @@ import { AlertsPageComponent } from "./Pages/alerts-page/alerts-page";
 import { ScenarioSimulatorComponent } from "./Pages/scenario-simulator/scenario-simulator.component";
 import { ScenarioComparisonChartComponent } from "./components/scenario-comparison-chart/scenario-comparison-chart.component";
 import { NotificationOverlayComponent } from "./components/notification-overlay/notification-overlay.component";
+import { UploadComponent } from "./Pages/upload/upload.component";
+import { AssistantComponent } from "./Pages/assistant/assistant.component";
 
 // standalone components
 import { AlertListComponent } from "./components/alerts-list/alerts-list.component";
@@ -41,6 +43,8 @@ import { AlertCardComponent } from "./components/alert-card/alert-card.component
     ScenarioSimulatorComponent,
     ScenarioComparisonChartComponent,
     NotificationOverlayComponent,
+    UploadComponent,
+    AssistantComponent,
   ],
   imports: [
     BrowserModule,
