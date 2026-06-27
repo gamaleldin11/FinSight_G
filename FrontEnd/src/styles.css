@@ -316,4 +316,23 @@ html, body {
   background: var(--bg-app);
   color: var(--text-primary);
   font-family: Inter, Arial, sans-serif;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
+
+/* Smooth Transitions for Theme Switching */
+.sidebar, 
+.topbar, 
+.panel, 
+.kpi-card, 
+.movements-panel, 
+.dashboard-shell, 
+.nav-link,
+button,
+a,
+input,
+select,
+th,
+td {
+  transition: background 0.3s ease, background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
