@@ -3,7 +3,7 @@ import { Component, Input } from '@angular/core';
 @Component({
   selector: 'app-cfo-explanation',
   templateUrl: './cfo-explanation.component.html',
-  styleUrls: []
+  styleUrls: ['./cfo-explanation.component.css'],
 })
 export class CfoExplanationComponent {
   @Input() text = '';

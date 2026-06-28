@@ -112,11 +112,9 @@ namespace BackEnd.Controllers
                 return BadRequest(ModelState);
             }
 
-            var user = await UserManager.FindByNameAsync(inputUser.UserName);
-            if (user == null)
-            {
-                user = await UserManager.FindByEmailAsync(inputUser.UserName);
-            }
+            //var user = await UserManager.FindByNameAsync(inputUser.UserName);
+            var user = await UserManager.FindByEmailAsync(inputUser.UserName);
+            
             if (user != null)
             {
                 var exists = await UserManager.CheckPasswordAsync(user, inputUser.Password);
