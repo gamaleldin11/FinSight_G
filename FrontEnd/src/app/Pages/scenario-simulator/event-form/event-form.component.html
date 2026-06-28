@@ -1,0 +1,53 @@
+<form [formGroup]="form" class="sim-form" (ngSubmit)="submit()">
+  <div class="form-grid">
+    <div class="field col-span-2">
+      <label for="label">Event Title / Description</label>
+      <input id="label" formControlName="label" placeholder="e.g. New Office Rental or Marketing Campaign" />
+      <small *ngIf="form.get('label')?.invalid && form.get('label')?.touched" class="err">Label is required.</small>
+    </div>
+
+    <div class="field">
+      <label for="startDate">Start Date</label>
+      <input id="startDate" type="date" formControlName="startDate" />
+      <small *ngIf="form.get('startDate')?.invalid && form.get('startDate')?.touched" class="err">Start date is required.</small>
+    </div>
+
+    <div class="field">
+      <label for="oneTimeCost">One-time Cost/Revenue (optional)</label>
+      <input id="oneTimeCost" type="number" formControlName="oneTimeCost" placeholder="e.g. -5000 for cost or 5000 for income" />
+      <span class="hint">Use negative numbers for outflows/expenses, positive for inflows.</span>
+    </div>
+
+    <div class="field col-span-2 checkbox-field">
+      <label class="checkbox-label">
+        <input type="checkbox" formControlName="hasRecurring" />
+        <span>This event has a recurring monthly impact</span>
+      </label>
+    </div>
+
+    <ng-container *ngIf="hasRecurring">
+      <div class="field">
+        <label for="recurringAmount">Monthly Amount (EGP)</label>
+        <input id="recurringAmount" type="number" formControlName="recurringAmount" placeholder="e.g. -2000" />
+        <span class="hint">Negative for recurring expenses, positive for revenue.</span>
+      </div>
+
+      <div class="field">
+        <label for="growthPct">Monthly Growth Rate (%) (optional)</label>
+        <input id="growthPct" type="number" formControlName="growthPct" placeholder="e.g. 2.5" step="0.1" />
+      </div>
+
+      <div class="field">
+        <label for="endDate">End Date (optional)</label>
+        <input id="endDate" type="date" formControlName="endDate" />
+      </div>
+    </ng-container>
+  </div>
+
+  <div class="preview-pill" *ngIf="hasRecurring && form.value.recurringAmount">
+    Monthly Recurring: {{ form.value.recurringAmount | currency:'EGP ':'symbol':'1.0-0' }}
+    <span *ngIf="form.value.growthPct">growing at {{ form.value.growthPct }}% / month</span>
+  </div>
+
+  <button type="submit" class="btn-primary" [disabled]="form.invalid">Next: Review →</button>
+</form>
