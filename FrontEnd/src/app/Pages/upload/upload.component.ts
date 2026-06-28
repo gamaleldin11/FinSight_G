@@ -14,9 +14,10 @@ export class UploadComponent {
 
   constructor(private http: HttpClient) {}
 
-  onFileSelected(event: any): void {
+  onFileSelected(event: any, type: 'transactions' | 'invoices'): void {
     if (event.target.files && event.target.files.length > 0) {
       this.selectedFile = event.target.files[0];
+      this.uploadType = type;
       this.statusMessage = '';
     }
   }
@@ -25,12 +26,18 @@ export class UploadComponent {
     event.preventDefault();
   }
 
-  onDrop(event: DragEvent): void {
+  onDrop(event: DragEvent, type: 'transactions' | 'invoices'): void {
     event.preventDefault();
     if (event.dataTransfer?.files && event.dataTransfer.files.length > 0) {
       this.selectedFile = event.dataTransfer.files[0];
+      this.uploadType = type;
       this.statusMessage = '';
     }
+  }
+
+  clearSelection(): void {
+    this.selectedFile = null;
+    this.statusMessage = '';
   }
 
   uploadFile(): void {
