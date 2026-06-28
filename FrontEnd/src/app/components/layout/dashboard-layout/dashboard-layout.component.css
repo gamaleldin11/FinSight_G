@@ -7,18 +7,14 @@
   display: grid;
   grid-template-columns: 312px 1fr;
   min-height: 100vh;
-  background:
-    radial-gradient(circle at top center, rgba(0, 224, 255, 0.10), transparent 35%),
-    linear-gradient(180deg, #031019 0%, #020b14 100%);
-  color: #f5f7fb;
+  background: var(--bg-app);
+  color: var(--text-primary);
 }
 
 .sidebar-panel {
   min-height: 100vh;
-  border-right: 1px solid rgba(255, 255, 255, 0.06);
-  background:
-    linear-gradient(180deg, rgba(0, 255, 255, 0.04) 0%, rgba(0, 255, 255, 0.01) 100%),
-    linear-gradient(180deg, #03131d 0%, #020c14 100%);
+  border-right: 1px solid var(--border-color);
+  background: var(--bg-sidebar);
   position: sticky;
   top: 0;
   align-self: start;
@@ -34,8 +30,7 @@
 .page-content {
   flex: 1;
   padding: 32px 40px;
-  background:
-    radial-gradient(circle at top center, rgba(0, 224, 255, 0.08), transparent 30%);
+  background: transparent;
 }
 
 /* Tablet */

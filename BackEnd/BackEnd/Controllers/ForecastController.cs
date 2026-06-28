@@ -18,15 +18,18 @@ namespace BackEnd.Controllers
         private readonly FinSightContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ForecastingJob _forecastingJob;
+        private readonly ILLMService _llmService;
 
         public ForecastController(
             FinSightContext context,
             UserManager<ApplicationUser> userManager,
-            ForecastingJob forecastingJob)
+            ForecastingJob forecastingJob,
+            ILLMService llmService)
         {
             _context = context;
             _userManager = userManager;
             _forecastingJob = forecastingJob;
+            _llmService = llmService;
         }
 
         [HttpGet("latest")]
@@ -125,6 +128,38 @@ namespace BackEnd.Controllers
             user.ModifiedAt = DateTime.UtcNow;
 
             await _userManager.UpdateAsync(user);
+        }
+
+        public class ChatRequest
+        {
+            public string Message { get; set; } = string.Empty;
+        }
+
+        [HttpPost("chat")]
+        public async Task<IActionResult> Chat([FromBody] ChatRequest request)
+        {
+            if (string.IsNullOrWhiteSpace(request.Message))
+            {
+                return BadRequest("Message cannot be empty.");
+            }
+
+            var user = await GetCurrentUserAsync();
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+
+            var company = await _context.Companies
+                .AsNoTracking()
+                .FirstOrDefaultAsync(c => c.CompanyId == user.CompanyId);
+
+            var systemPrompt = $"You are FinSight CFO, an intelligent virtual CFO assistant for the company '{company?.Name ?? "My Company"}'. " +
+                               $"Current cash balance: ${company?.CashBalance ?? 0:N2}, Safety Threshold: ${company?.CashThreshold ?? 0:N2}. " +
+                               $"Provide a short, direct, highly professional answer to the user's financial question below. Answer using markdown:\n\nUser Question: {request.Message}";
+
+            var result = await _llmService.GenerateInsightAsync(systemPrompt);
+
+            return Ok(new { Response = result });
         }
     }
 }

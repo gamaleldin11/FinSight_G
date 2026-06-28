@@ -1,0 +1,152 @@
+.upload-panel {
+  padding: 32px;
+  margin-top: 24px;
+}
+
+.upload-panel h2 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.text-secondary {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  margin: 0 0 24px;
+}
+
+/* Toggle Container */
+.toggle-container {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+  background: var(--pill-bg);
+  padding: 6px;
+  border-radius: 12px;
+  width: fit-content;
+}
+
+.toggle-btn {
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: transparent;
+  color: var(--text-secondary);
+  transition: all 0.2s ease;
+}
+
+.toggle-btn.active {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+}
+
+/* Drag Drop Zone */
+.drag-drop-zone {
+  border: 2px dashed var(--border-color);
+  border-radius: 16px;
+  padding: 48px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.01);
+  transition: all 0.25s ease;
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.drag-drop-zone:hover,
+.drag-drop-zone.has-file {
+  border-color: var(--accent);
+  background: var(--pill-bg);
+}
+
+.drop-icon {
+  width: 48px;
+  height: 48px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.drop-text .main-text {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 6px;
+}
+
+.drop-text .file-name {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin: 0 0 6px;
+}
+
+.drop-text .sub-text {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.browse-link {
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+/* Actions */
+.action-section {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.primary-button {
+  padding: 12px 28px;
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+  color: #03131d;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 217, 255, 0.15);
+  transition: all 0.2s ease;
+}
+
+.primary-button:disabled {
+  background: var(--text-muted);
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.primary-button:not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 217, 255, 0.3);
+}
+
+/* Status Banner */
+.status-banner {
+  margin-top: 24px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.status-banner.success {
+  background: rgba(20, 211, 138, 0.1);
+  border: 1px solid rgba(20, 211, 138, 0.2);
+  color: var(--success);
+}
+
+.status-banner.error {
+  background: rgba(255, 77, 94, 0.1);
+  border: 1px solid rgba(255, 77, 94, 0.2);
+  color: var(--danger);
+}
