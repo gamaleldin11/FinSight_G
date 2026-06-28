@@ -22,7 +22,8 @@ import { ScenarioSimulatorComponent } from "./Pages/scenario-simulator/scenario-
 import { ScenarioComparisonChartComponent } from "./components/scenario-comparison-chart/scenario-comparison-chart.component";
 import { NotificationOverlayComponent } from "./components/notification-overlay/notification-overlay.component";
 import { DatasetViewerComponent } from "./components/dataset-viewer/dataset-viewer.component";
-
+import { UploadComponent } from "./Pages/upload/upload.component";
+import { AssistantComponent } from "./Pages/assistant/assistant.component";
 // standalone components
 import { AlertListComponent } from "./components/alerts-list/alerts-list.component";
 import { AlertCardComponent } from "./components/alert-card/alert-card.component";
@@ -42,7 +43,9 @@ import { AlertCardComponent } from "./components/alert-card/alert-card.component
     ScenarioSimulatorComponent,
     ScenarioComparisonChartComponent,
     NotificationOverlayComponent,
-    DatasetViewerComponent
+    DatasetViewerComponent,
+    UploadComponent,
+    AssistantComponent
   ],
   imports: [
     BrowserModule,

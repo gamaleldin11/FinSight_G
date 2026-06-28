@@ -11,6 +11,12 @@
       <button class="primary-button" type="button" (click)="advanceTime()" [disabled]="state.isLoading()" style="padding: 8px 16px; font-size: 14px;">
         ⏱️ Simulate Next Day
       </button>
+      <button class="secondary-button" routerLink="/app/upload" style="padding: 8px 16px; font-size: 14px;">
+        Import data
+      </button>
+      <button class="primary-button" routerLink="/app/assistant" style="padding: 8px 16px; font-size: 14px;">
+        Ask AI CFO
+      </button>
       <button class="secondary-button" type="button" (click)="logout()">
         Log out
       </button>
@@ -64,11 +70,11 @@
     <app-cash-flow-chart [forecast]="state.forecast()!" [safetyThreshold]="state.userProfile()?.cashThreshold || 0"></app-cash-flow-chart>
 
     <!-- Upcoming Cash Movements -->
-    <section class="movements-panel" *ngIf="state.invoices().length > 0">
+    <section class="movements-panel">
       <p class="eyebrow">Upcoming Cash Movements</p>
       <h2>Receivables & Payables Ledger</h2>
       
-      <div class="table-responsive" *ngIf="invoices.length > 0">
+      <div class="table-responsive" *ngIf="state.invoices().length > 0">
         <table class="movements-table">
           <thead>
             <tr>
@@ -109,7 +115,7 @@
       </div>
 
       <!-- Empty State -->
-      <div class="empty-state" *ngIf="invoices.length === 0">
+      <div class="empty-state" *ngIf="state.invoices().length === 0">
         <div class="empty-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width: 48px; height: 48px;">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>

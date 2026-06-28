@@ -9,6 +9,8 @@ import { AuthGuard } from './auth.guard';
 import { AlertsPageComponent } from './Pages/alerts-page/alerts-page';
 import { ScenarioSimulatorComponent } from './Pages/scenario-simulator/scenario-simulator.component';
 import { DatasetViewerComponent } from './components/dataset-viewer/dataset-viewer.component';
+import { UploadComponent } from './Pages/upload/upload.component';
+import { AssistantComponent } from './Pages/assistant/assistant.component';
 
 const routes: Routes = [
   // first page
@@ -31,9 +33,8 @@ const routes: Routes = [
       { path: 'scenario-simulator', component: ScenarioSimulatorComponent },
       { path: 'dataset', component: DatasetViewerComponent },
 
-      // optional placeholders for future pages
-      // { path: 'upload', component: UploadComponent },
-      // { path: 'assistant', component: AssistantComponent },
+      { path: 'upload', component: UploadComponent },
+      { path: 'assistant', component: AssistantComponent },
 
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
     ]
