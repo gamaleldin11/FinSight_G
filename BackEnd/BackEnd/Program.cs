@@ -1,3 +1,4 @@
+using BackEnd.Services.Scenarios;
 using BackEnd.Configurations;
 using BackEnd.Context;
 using BackEnd.DTOs.Commands;
@@ -161,10 +162,11 @@ namespace BackEnd
             builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
             builder.Services.AddScoped<IEmailService, EmailService>();
 
-            // HTTP clients
+            // HTTP clients — production (unchanged) + scenario (new, registered side by side)
             builder.Services.AddHttpClient<ILLMService, AnthropicClaudeService>();
             builder.Services.AddHttpClient<IForecastingService, NixtlaTimeGptClient>();
             builder.Services.AddHttpClient<ILangFlowOrchestratorClient, LangFlowOrchestratorClient>();
+            builder.Services.AddHttpClient<IScenarioLangFlowOrchestratorClient, ScenarioLangFlowOrchestratorClient>();
 
             // App services
             builder.Services.AddScoped<ITokenService, TokenService>();
@@ -185,6 +187,12 @@ namespace BackEnd
             builder.Services.AddScoped<IForecastRepository, ForecastRepository>();
             builder.Services.AddScoped<IAlertRepository, AlertRepository>();
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+            // Scenario Simulator services
+            builder.Services.AddScoped<IScenarioTransactionGenerator, ScenarioTransactionGenerator>();
+            builder.Services.AddScoped<IScenarioForecastService, ScenarioForecastService>();
+            // IScenarioLangFlowOrchestratorClient is already registered above as an HttpClient
+
 
             var app = builder.Build();
 
