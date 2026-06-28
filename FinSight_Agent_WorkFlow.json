@@ -491,8 +491,8 @@
           "width": 192
         },
         "position": {
-          "x": 2038.9017718774678,
-          "y": -208.71993401890518
+          "x": 1944.2383406668378,
+          "y": -235.38568928950517
         },
         "selected": false,
         "type": "genericNode"
@@ -655,18 +655,18 @@
             },
             "tool_mode": false
           },
-          "showNode": false,
+          "showNode": true,
           "type": "Prompt Template"
         },
         "dragging": false,
         "id": "Prompt Template-JxkRv",
         "measured": {
-          "height": 52,
-          "width": 192
+          "height": 264,
+          "width": 320
         },
         "position": {
-          "x": 2024.8101994355504,
-          "y": -52.702160202280865
+          "x": 1509.6314489211513,
+          "y": -196.9817962514188
         },
         "selected": false,
         "type": "genericNode"
@@ -965,8 +965,8 @@
           "width": 192
         },
         "position": {
-          "x": 2739.5290453408497,
-          "y": -209.62790962235948
+          "x": 2706.235752509062,
+          "y": -6.358727960677314
         },
         "selected": false,
         "type": "genericNode"
@@ -1057,18 +1057,18 @@
             },
             "tool_mode": false
           },
-          "showNode": false,
+          "showNode": true,
           "type": "GetCompanyContextTool"
         },
         "dragging": false,
         "id": "GetCompanyContextTool-zyDIb",
         "measured": {
-          "height": 52,
-          "width": 192
+          "height": 140,
+          "width": 320
         },
         "position": {
-          "x": 1953.4200514045685,
-          "y": -604.3037334787767
+          "x": 1870.1646789717101,
+          "y": -837.6470095211843
         },
         "selected": false,
         "type": "genericNode"
@@ -1159,18 +1159,18 @@
             },
             "tool_mode": false
           },
-          "showNode": false,
+          "showNode": true,
           "type": "GetLatestForecastTool"
         },
         "dragging": false,
         "id": "GetLatestForecastTool-WvUY7",
         "measured": {
-          "height": 52,
-          "width": 192
+          "height": 140,
+          "width": 320
         },
         "position": {
-          "x": 1956.7891480219619,
-          "y": -524.1815714065833
+          "x": 1672.7863028488034,
+          "y": -677.2258287730634
         },
         "selected": false,
         "type": "genericNode"
@@ -1261,18 +1261,18 @@
             },
             "tool_mode": false
           },
-          "showNode": false,
+          "showNode": true,
           "type": "PostAlertsToWebhookTool"
         },
         "dragging": false,
         "id": "PostAlertsToWebhookTool-HHAwo",
         "measured": {
-          "height": 52,
-          "width": 192
+          "height": 140,
+          "width": 320
         },
         "position": {
-          "x": 1958.3032229512621,
-          "y": -437.8574187639345
+          "x": 1528.1952397102207,
+          "y": -478.85864513681486
         },
         "selected": false,
         "type": "genericNode"
@@ -1308,7 +1308,7 @@
             ],
             "frozen": false,
             "icon": "LangChain",
-            "last_updated": "2026-06-19T12:45:10.435Z",
+            "last_updated": "2026-06-28T19:13:08.823Z",
             "legacy": false,
             "lf_version": "1.9.2",
             "metadata": {
@@ -1378,7 +1378,7 @@
                 "value": "aacdaf81-7fe1-4e32-afba-cefed2135b57"
               },
               "_frontend_node_folder_id": {
-                "value": "cd42b43e-c380-4c14-8f66-02c59ec6b3ea"
+                "value": "f99f3c28-632b-4d55-a390-0f3f734aeb99"
               },
               "_type": "Component",
               "agent_description": {
@@ -1550,7 +1550,7 @@
                 "type": "str",
                 "value": ""
               },
-              "is_refresh": true,
+              "is_refresh": false,
               "max_iterations": {
                 "_input_type": "IntInput",
                 "advanced": true,
@@ -1607,7 +1607,7 @@
                 "trace_as_input": true,
                 "track_in_telemetry": false,
                 "type": "model",
-                "value": []
+                "value": ""
               },
               "project_id": {
                 "_input_type": "StrInput",
@@ -1746,7 +1746,7 @@
             ],
             "frozen": false,
             "icon": "Groq",
-            "last_updated": "2026-06-19T12:45:10.436Z",
+            "last_updated": "2026-06-28T19:13:08.823Z",
             "legacy": false,
             "lf_version": "1.9.2",
             "metadata": {
@@ -1820,7 +1820,7 @@
                 "value": "aacdaf81-7fe1-4e32-afba-cefed2135b57"
               },
               "_frontend_node_folder_id": {
-                "value": "cd42b43e-c380-4c14-8f66-02c59ec6b3ea"
+                "value": "f99f3c28-632b-4d55-a390-0f3f734aeb99"
               },
               "_type": "Component",
               "api_key": {
@@ -1944,16 +1944,16 @@
                 "info": "The name of the model to use. Add your Groq API key to access additional available models.",
                 "name": "model_name",
                 "options": [
-                  "meta-llama/llama-4-scout-17b-16e-instruct",
                   "openai/gpt-oss-20b",
-                  "groq/compound",
-                  "llama-3.3-70b-versatile",
-                  "groq/compound-mini",
-                  "qwen/qwen3-32b",
                   "llama-3.1-8b-instant",
-                  "allam-2-7b",
                   "openai/gpt-oss-120b",
-                  "qwen/qwen3.6-27b"
+                  "meta-llama/llama-4-scout-17b-16e-instruct",
+                  "groq/compound-mini",
+                  "allam-2-7b",
+                  "qwen/qwen3-32b",
+                  "groq/compound",
+                  "qwen/qwen3.6-27b",
+                  "llama-3.3-70b-versatile"
                 ],
                 "options_metadata": [],
                 "override_skip": false,
@@ -2103,17 +2103,17 @@
           "width": 192
         },
         "position": {
-          "x": 2036.0735218179498,
-          "y": -134.25467128133275
+          "x": 1895.090797606018,
+          "y": -153.5634568420569
         },
         "selected": false,
         "type": "genericNode"
       }
     ],
     "viewport": {
-      "x": -1408.3897610216954,
-      "y": 535.8324498501925,
-      "zoom": 0.8337404221380459
+      "x": -674.9624387084204,
+      "y": 591.9687547412111,
+      "zoom": 0.5283051595731924
     }
   },
   "description": "",
@@ -2122,6 +2122,6 @@
   "is_component": false,
   "last_tested_version": "1.9.2",
   "locked": false,
-  "name": "FinSight ",
+  "name": "FinSight_CashFlow_time_series_Nixtla",
   "tags": []
 }
