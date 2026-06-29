@@ -52,6 +52,8 @@ namespace BackEnd.Services
             // 4. Build Enriched Prompt
             var enrichedPrompt = $@"
 [COMPANY FINANCIAL CONTEXT]
+Company Name: {company?.Name}
+Industry: {company?.Industry}
 Cash Balance: {company?.CashBalance:C}
 Safety Threshold: {company?.CashThreshold:C}
 

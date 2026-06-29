@@ -197,6 +197,15 @@ namespace BackEnd
 
             var app = builder.Build();
 
+            // Ensure the database/schema exists BEFORE any seeding runs.
+            // (Role/user seeding below queries the DB, so on a fresh database it would
+            // otherwise fail with "Cannot open database" before EnsureCreated ran.)
+            using (var scope = app.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<FinSightContext>();
+                db.Database.EnsureCreated();
+            }
+
             // Seed roles
             SeedRolesAsync(app).Wait();
             SeedTestUserAsync(app).Wait();
