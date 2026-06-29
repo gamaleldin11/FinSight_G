@@ -1,0 +1,196 @@
+{
+  "id": "finsight-rag-chat-flow",
+  "name": "FinSight RAG Chat Assistant",
+  "description": "RAG-based financial AI assistant that reads context from the FinSight backend (forecasts + alerts) and answers user questions using Groq Llama 3.",
+  "data": {
+    "nodes": [
+      {
+        "id": "ChatInput-1",
+        "type": "ChatInput",
+        "data": {
+          "type": "ChatInput",
+          "node": {
+            "template": {
+              "input_value": {
+                "value": "",
+                "display_name": "User Question",
+                "info": "The question from the user"
+              },
+              "session_id": {
+                "value": "",
+                "display_name": "Session ID"
+              }
+            },
+            "display_name": "Chat Input",
+            "description": "Receives user message"
+          }
+        },
+        "position": { "x": 50, "y": 300 }
+      },
+      {
+        "id": "URLFetchForecast-1",
+        "type": "URLFetcherComponent",
+        "data": {
+          "type": "URLFetcherComponent",
+          "node": {
+            "template": {
+              "url": {
+                "value": "https://localhost:7124/api/context/company/{companyId}/forecasts/latest",
+                "display_name": "Forecast URL",
+                "info": "Replace {companyId} with the actual company ID, or pass it dynamically via a Set Variable node"
+              },
+              "method": { "value": "GET" },
+              "headers": {
+                "value": {
+                  "Authorization": "Bearer {jwt_token}"
+                }
+              }
+            },
+            "display_name": "Fetch Latest Forecast",
+            "description": "GET /api/context/company/{companyId}/forecasts/latest"
+          }
+        },
+        "position": { "x": 350, "y": 150 }
+      },
+      {
+        "id": "URLFetchAlerts-1",
+        "type": "URLFetcherComponent",
+        "data": {
+          "type": "URLFetcherComponent",
+          "node": {
+            "template": {
+              "url": {
+                "value": "https://localhost:7124/api/alerts?companyId={companyId}&pageSize=10",
+                "display_name": "Alerts URL",
+                "info": "Fetches the 10 most recent alerts for the company"
+              },
+              "method": { "value": "GET" },
+              "headers": {
+                "value": {
+                  "Authorization": "Bearer {jwt_token}"
+                }
+              }
+            },
+            "display_name": "Fetch Recent Alerts",
+            "description": "GET /api/alerts for the company"
+          }
+        },
+        "position": { "x": 350, "y": 450 }
+      },
+      {
+        "id": "PromptTemplate-1",
+        "type": "PromptTemplate",
+        "data": {
+          "type": "PromptTemplate",
+          "node": {
+            "template": {
+              "template": {
+                "value": "You are FinSight AI, a virtual CFO assistant for small and medium enterprises.\nYou answer questions about the company's financial health using only the data below.\nBe concise, specific, and actionable. Do not invent numbers not in the context.\n\n=== FINANCIAL CONTEXT ===\n\nLATEST FORECAST:\n{forecast_data}\n\nRECENT ALERTS:\n{alerts_data}\n\n=== END CONTEXT ===\n\nUser question: {user_question}\n\nAnswer:",
+                "display_name": "Prompt Template"
+              },
+              "forecast_data": {
+                "value": "",
+                "display_name": "Forecast Data",
+                "info": "JSON response from the forecast endpoint"
+              },
+              "alerts_data": {
+                "value": "",
+                "display_name": "Alerts Data",
+                "info": "JSON response from the alerts endpoint"
+              },
+              "user_question": {
+                "value": "",
+                "display_name": "User Question"
+              }
+            },
+            "display_name": "RAG Prompt",
+            "description": "Assembles the RAG prompt with injected financial context"
+          }
+        },
+        "position": { "x": 700, "y": 300 }
+      },
+      {
+        "id": "GroqLLM-1",
+        "type": "GroqModel",
+        "data": {
+          "type": "GroqModel",
+          "node": {
+            "template": {
+              "groq_api_key": {
+                "value": "",
+                "display_name": "Groq API Key",
+                "password": true,
+                "info": "Your Groq API key - same one used in the CFO analysis flow"
+              },
+              "model_name": {
+                "value": "llama3-70b-8192",
+                "display_name": "Model",
+                "options": ["llama3-70b-8192", "llama3-8b-8192", "mixtral-8x7b-32768"]
+              },
+              "temperature": { "value": 0.3 },
+              "max_tokens": { "value": 1024 }
+            },
+            "display_name": "Groq LLM (Llama 3)",
+            "description": "Generates the answer using the RAG-enriched prompt"
+          }
+        },
+        "position": { "x": 1050, "y": 300 }
+      },
+      {
+        "id": "ChatOutput-1",
+        "type": "ChatOutput",
+        "data": {
+          "type": "ChatOutput",
+          "node": {
+            "template": {
+              "input_value": {
+                "value": "",
+                "display_name": "AI Response"
+              }
+            },
+            "display_name": "Chat Output",
+            "description": "Returns the final answer to the caller"
+          }
+        },
+        "position": { "x": 1350, "y": 300 }
+      }
+    ],
+    "edges": [
+      {
+        "source": "ChatInput-1",
+        "sourceHandle": "message",
+        "target": "PromptTemplate-1",
+        "targetHandle": "user_question",
+        "id": "edge-input-to-prompt"
+      },
+      {
+        "source": "URLFetchForecast-1",
+        "sourceHandle": "response",
+        "target": "PromptTemplate-1",
+        "targetHandle": "forecast_data",
+        "id": "edge-forecast-to-prompt"
+      },
+      {
+        "source": "URLFetchAlerts-1",
+        "sourceHandle": "response",
+        "target": "PromptTemplate-1",
+        "targetHandle": "alerts_data",
+        "id": "edge-alerts-to-prompt"
+      },
+      {
+        "source": "PromptTemplate-1",
+        "sourceHandle": "prompt",
+        "target": "GroqLLM-1",
+        "targetHandle": "input",
+        "id": "edge-prompt-to-llm"
+      },
+      {
+        "source": "GroqLLM-1",
+        "sourceHandle": "text",
+        "target": "ChatOutput-1",
+        "targetHandle": "input_value",
+        "id": "edge-llm-to-output"
+      }
+    ]
+  }
+}

@@ -110,5 +110,18 @@ publish/
 *.dll
 *.exe
 *.cache
+
+# -------------------------
+# Python / local dev environment (local only)
+# -------------------------
+.venv/
 venv/
-*.bak
+.pip-cache/
+.pip-tmp/
+__pycache__/
+*.pyc
+
+# -------------------------
+# Langflow local runtime data
+# -------------------------
+.langflow/

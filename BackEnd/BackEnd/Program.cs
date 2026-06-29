@@ -181,6 +181,7 @@ namespace BackEnd
 
             builder.Services.AddScoped<ForecastingJob>();
             builder.Services.AddScoped<DatabaseSeeder>();
+            builder.Services.AddScoped<IChatService, ChatService>();
 
             // Repository layer & Unit of Work
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
