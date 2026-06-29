@@ -197,13 +197,13 @@ namespace BackEnd
 
             var app = builder.Build();
 
-            // Ensure the database/schema exists BEFORE any seeding runs.
-            // (Role/user seeding below queries the DB, so on a fresh database it would
-            // otherwise fail with "Cannot open database" before EnsureCreated ran.)
+            // Apply migrations BEFORE any seeding runs. This creates the database on a
+            // fresh machine and brings an existing one up to the current schema, so the
+            // role/user seeding below never hits a missing-table/column error.
             using (var scope = app.Services.CreateScope())
             {
                 var db = scope.ServiceProvider.GetRequiredService<FinSightContext>();
-                db.Database.EnsureCreated();
+                db.Database.Migrate();
             }
 
             // Seed roles

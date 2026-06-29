@@ -18,7 +18,10 @@ namespace BackEnd.Services
 
         public async Task SeedAsync()
         {
-            await _context.Database.EnsureCreatedAsync();
+            // Apply any pending migrations (creates the DB on first run and keeps the
+            // schema current after code pulls). Replaces EnsureCreated, which never
+            // updated an existing database when models changed.
+            await _context.Database.MigrateAsync();
 
             // Set all companies CashThreshold to 30000 (barely suitable number)
             var companies = await _context.Companies.ToListAsync();
@@ -43,12 +46,14 @@ namespace BackEnd.Services
             var count789 = await _context.Transactions.CountAsync(t => t.CompanyId == 789);
             if (count789 < 7000)
             {
-                // Clear existing transactions for ALL companies so they are all clean and smooth
-                await _context.Database.ExecuteSqlRawAsync("TRUNCATE TABLE Transactions;");
-
                 string datasetPath = @"E:\Grad\datasets\updated datasets\daily_totals_shifted (1).csv";
                 if (File.Exists(datasetPath))
                 {
+                    // Clear existing transactions for ALL companies so they are all clean and smooth.
+                    // Only truncate when the source CSV is present, otherwise a missing CSV would
+                    // wipe data seeded from a SQL dump (seed_data.sql) and leave the table empty.
+                    await _context.Database.ExecuteSqlRawAsync("TRUNCATE TABLE Transactions;");
+
                     var lines = await File.ReadAllLinesAsync(datasetPath);
                     var dataLines = lines.Skip(1).Where(l => !string.IsNullOrWhiteSpace(l)).ToList();
 
