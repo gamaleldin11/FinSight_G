@@ -33,6 +33,15 @@
     <div class="kpi-card">
       <div class="kpi-label">Safety Threshold</div>
       <div class="kpi-value">{{ state.userProfile()!.cashThreshold | currency:'USD':'symbol':'1.0-2' }}</div>
+      <div class="threshold-editor">
+        <label class="threshold-label" for="cash-threshold-input">Edit threshold</label>
+        <div class="threshold-input-row">
+          <input id="cash-threshold-input" type="number" min="0" step="100" [(ngModel)]="thresholdInput" (ngModelChange)="onThresholdInputChange()" />
+          <button class="secondary-button" type="button" (click)="saveThreshold()" [disabled]="state.isLoading() || isSavingThreshold">
+            Save
+          </button>
+        </div>
+      </div>
       <div class="text-muted-desc">Target safety reserves</div>
     </div>
     <div class="kpi-card">

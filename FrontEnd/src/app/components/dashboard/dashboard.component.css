@@ -1,3 +1,40 @@
+.threshold-editor {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.threshold-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
+.threshold-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.threshold-input-row input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-surface-2);
+  color: var(--text-primary);
+  padding: 8px 10px;
+  font-size: 0.95rem;
+}
+
+.threshold-input-row input:focus {
+  outline: 2px solid rgba(0, 217, 255, 0.28);
+  outline-offset: 1px;
+}
+
 /* Dashboard Grid Styles */
 .kpi-grid {
   display: grid;

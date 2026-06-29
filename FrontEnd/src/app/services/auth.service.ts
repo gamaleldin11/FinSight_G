@@ -24,6 +24,10 @@ export interface UserProfile {
   cashThreshold: number;
 }
 
+export interface UpdateCashThresholdRequest {
+  cashThreshold: number;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -59,5 +63,10 @@ export class AuthService {
 
   getProfile(): Observable<UserProfile> {
     return this.http.get<UserProfile>(`${environment.apiUrl}/Account/profile`);
+  }
+
+  updateCashThreshold(cashThreshold: number): Observable<{ message: string; cashThreshold: number }> {
+    const body: UpdateCashThresholdRequest = { cashThreshold };
+    return this.http.put<{ message: string; cashThreshold: number }>(`${environment.apiUrl}/Account/company/cash-threshold`, body);
   }
 }
