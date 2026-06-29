@@ -127,6 +127,7 @@ namespace BackEnd
 
             builder.Services.AddScoped<ForecastingJob>();
             builder.Services.AddScoped<DatabaseSeeder>();
+            builder.Services.AddScoped<IChatService, ChatService>();
 
             var app = builder.Build();
 

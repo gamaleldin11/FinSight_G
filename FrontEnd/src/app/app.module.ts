@@ -27,6 +27,7 @@ import { AssistantComponent } from "./Pages/assistant/assistant.component";
 // standalone components
 import { AlertListComponent } from "./components/alerts-list/alerts-list.component";
 import { AlertCardComponent } from "./components/alert-card/alert-card.component";
+import { ChatWidgetComponent } from "./components/chat-widget/chat-widget.component";
 
 @NgModule({
   declarations: [
@@ -56,6 +57,7 @@ import { AlertCardComponent } from "./components/alert-card/alert-card.component
     // standalone components go here
     AlertListComponent,
     AlertCardComponent,
+    ChatWidgetComponent,
   ],
   providers: [
     {
