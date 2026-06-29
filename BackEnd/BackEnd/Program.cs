@@ -197,6 +197,15 @@ namespace BackEnd
 
             var app = builder.Build();
 
+            // Apply migrations BEFORE any seeding runs. This creates the database on a
+            // fresh machine and brings an existing one up to the current schema, so the
+            // role/user seeding below never hits a missing-table/column error.
+            using (var scope = app.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<FinSightContext>();
+                db.Database.Migrate();
+            }
+
             // Seed roles
             SeedRolesAsync(app).Wait();
             SeedTestUserAsync(app).Wait();
