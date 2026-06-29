@@ -22,12 +22,12 @@
             "type": "other"
           }
         },
-        "id": "reactflow__edge-GetScenarioContextTool-OOoYt{œdataTypeœ:œGetScenarioContextToolœ,œidœ:œGetScenarioContextTool-OOoYtœ,œnameœ:œoutputœ,œoutput_typesœ:[œToolœ]}-ToolCallingAgent-X4AP0{œfieldNameœ:œtoolsœ,œidœ:œToolCallingAgent-X4AP0œ,œinputTypesœ:[œToolœ],œtypeœ:œotherœ}",
+        "id": "reactflow__edge-GetScenarioContextTool-OOoYt{\u0153dataType\u0153:\u0153GetScenarioContextTool\u0153,\u0153id\u0153:\u0153GetScenarioContextTool-OOoYt\u0153,\u0153name\u0153:\u0153output\u0153,\u0153output_types\u0153:[\u0153Tool\u0153]}-ToolCallingAgent-X4AP0{\u0153fieldName\u0153:\u0153tools\u0153,\u0153id\u0153:\u0153ToolCallingAgent-X4AP0\u0153,\u0153inputTypes\u0153:[\u0153Tool\u0153],\u0153type\u0153:\u0153other\u0153}",
         "selected": false,
         "source": "GetScenarioContextTool-OOoYt",
-        "sourceHandle": "{œdataTypeœ:œGetScenarioContextToolœ,œidœ:œGetScenarioContextTool-OOoYtœ,œnameœ:œoutputœ,œoutput_typesœ:[œToolœ]}",
+        "sourceHandle": "{\u0153dataType\u0153:\u0153GetScenarioContextTool\u0153,\u0153id\u0153:\u0153GetScenarioContextTool-OOoYt\u0153,\u0153name\u0153:\u0153output\u0153,\u0153output_types\u0153:[\u0153Tool\u0153]}",
         "target": "ToolCallingAgent-X4AP0",
-        "targetHandle": "{œfieldNameœ:œtoolsœ,œidœ:œToolCallingAgent-X4AP0œ,œinputTypesœ:[œToolœ],œtypeœ:œotherœ}"
+        "targetHandle": "{\u0153fieldName\u0153:\u0153tools\u0153,\u0153id\u0153:\u0153ToolCallingAgent-X4AP0\u0153,\u0153inputTypes\u0153:[\u0153Tool\u0153],\u0153type\u0153:\u0153other\u0153}"
       },
       {
         "animated": false,
@@ -50,12 +50,12 @@
             "type": "other"
           }
         },
-        "id": "reactflow__edge-GetScenarioForecastTool-35Bol{œdataTypeœ:œGetScenarioForecastToolœ,œidœ:œGetScenarioForecastTool-35Bolœ,œnameœ:œoutputœ,œoutput_typesœ:[œToolœ]}-ToolCallingAgent-X4AP0{œfieldNameœ:œtoolsœ,œidœ:œToolCallingAgent-X4AP0œ,œinputTypesœ:[œToolœ],œtypeœ:œotherœ}",
+        "id": "reactflow__edge-GetScenarioForecastTool-35Bol{\u0153dataType\u0153:\u0153GetScenarioForecastTool\u0153,\u0153id\u0153:\u0153GetScenarioForecastTool-35Bol\u0153,\u0153name\u0153:\u0153output\u0153,\u0153output_types\u0153:[\u0153Tool\u0153]}-ToolCallingAgent-X4AP0{\u0153fieldName\u0153:\u0153tools\u0153,\u0153id\u0153:\u0153ToolCallingAgent-X4AP0\u0153,\u0153inputTypes\u0153:[\u0153Tool\u0153],\u0153type\u0153:\u0153other\u0153}",
         "selected": false,
         "source": "GetScenarioForecastTool-35Bol",
-        "sourceHandle": "{œdataTypeœ:œGetScenarioForecastToolœ,œidœ:œGetScenarioForecastTool-35Bolœ,œnameœ:œoutputœ,œoutput_typesœ:[œToolœ]}",
+        "sourceHandle": "{\u0153dataType\u0153:\u0153GetScenarioForecastTool\u0153,\u0153id\u0153:\u0153GetScenarioForecastTool-35Bol\u0153,\u0153name\u0153:\u0153output\u0153,\u0153output_types\u0153:[\u0153Tool\u0153]}",
         "target": "ToolCallingAgent-X4AP0",
-        "targetHandle": "{œfieldNameœ:œtoolsœ,œidœ:œToolCallingAgent-X4AP0œ,œinputTypesœ:[œToolœ],œtypeœ:œotherœ}"
+        "targetHandle": "{\u0153fieldName\u0153:\u0153tools\u0153,\u0153id\u0153:\u0153ToolCallingAgent-X4AP0\u0153,\u0153inputTypes\u0153:[\u0153Tool\u0153],\u0153type\u0153:\u0153other\u0153}"
       },
       {
         "animated": false,
@@ -78,12 +78,12 @@
             "type": "str"
           }
         },
-        "id": "reactflow__edge-ChatInput-gJdoU{œdataTypeœ:œChatInputœ,œidœ:œChatInput-gJdoUœ,œnameœ:œmessageœ,œoutput_typesœ:[œMessageœ]}-ToolCallingAgent-X4AP0{œfieldNameœ:œinput_valueœ,œidœ:œToolCallingAgent-X4AP0œ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}",
+        "id": "reactflow__edge-ChatInput-gJdoU{\u0153dataType\u0153:\u0153ChatInput\u0153,\u0153id\u0153:\u0153ChatInput-gJdoU\u0153,\u0153name\u0153:\u0153message\u0153,\u0153output_types\u0153:[\u0153Message\u0153]}-ToolCallingAgent-X4AP0{\u0153fieldName\u0153:\u0153input_value\u0153,\u0153id\u0153:\u0153ToolCallingAgent-X4AP0\u0153,\u0153inputTypes\u0153:[\u0153Message\u0153],\u0153type\u0153:\u0153str\u0153}",
         "selected": false,
         "source": "ChatInput-gJdoU",
-        "sourceHandle": "{œdataTypeœ:œChatInputœ,œidœ:œChatInput-gJdoUœ,œnameœ:œmessageœ,œoutput_typesœ:[œMessageœ]}",
+        "sourceHandle": "{\u0153dataType\u0153:\u0153ChatInput\u0153,\u0153id\u0153:\u0153ChatInput-gJdoU\u0153,\u0153name\u0153:\u0153message\u0153,\u0153output_types\u0153:[\u0153Message\u0153]}",
         "target": "ToolCallingAgent-X4AP0",
-        "targetHandle": "{œfieldNameœ:œinput_valueœ,œidœ:œToolCallingAgent-X4AP0œ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}"
+        "targetHandle": "{\u0153fieldName\u0153:\u0153input_value\u0153,\u0153id\u0153:\u0153ToolCallingAgent-X4AP0\u0153,\u0153inputTypes\u0153:[\u0153Message\u0153],\u0153type\u0153:\u0153str\u0153}"
       },
       {
         "animated": false,
@@ -110,12 +110,12 @@
             "type": "other"
           }
         },
-        "id": "reactflow__edge-ToolCallingAgent-X4AP0{œdataTypeœ:œToolCallingAgentœ,œidœ:œToolCallingAgent-X4AP0œ,œnameœ:œresponseœ,œoutput_typesœ:[œMessageœ]}-ChatOutput-ZOZzw{œfieldNameœ:œinput_valueœ,œidœ:œChatOutput-ZOZzwœ,œinputTypesœ:[œDataœ,œJSONœ,œDataFrameœ,œTableœ,œMessageœ],œtypeœ:œotherœ}",
+        "id": "reactflow__edge-ToolCallingAgent-X4AP0{\u0153dataType\u0153:\u0153ToolCallingAgent\u0153,\u0153id\u0153:\u0153ToolCallingAgent-X4AP0\u0153,\u0153name\u0153:\u0153response\u0153,\u0153output_types\u0153:[\u0153Message\u0153]}-ChatOutput-ZOZzw{\u0153fieldName\u0153:\u0153input_value\u0153,\u0153id\u0153:\u0153ChatOutput-ZOZzw\u0153,\u0153inputTypes\u0153:[\u0153Data\u0153,\u0153JSON\u0153,\u0153DataFrame\u0153,\u0153Table\u0153,\u0153Message\u0153],\u0153type\u0153:\u0153other\u0153}",
         "selected": false,
         "source": "ToolCallingAgent-X4AP0",
-        "sourceHandle": "{œdataTypeœ:œToolCallingAgentœ,œidœ:œToolCallingAgent-X4AP0œ,œnameœ:œresponseœ,œoutput_typesœ:[œMessageœ]}",
+        "sourceHandle": "{\u0153dataType\u0153:\u0153ToolCallingAgent\u0153,\u0153id\u0153:\u0153ToolCallingAgent-X4AP0\u0153,\u0153name\u0153:\u0153response\u0153,\u0153output_types\u0153:[\u0153Message\u0153]}",
         "target": "ChatOutput-ZOZzw",
-        "targetHandle": "{œfieldNameœ:œinput_valueœ,œidœ:œChatOutput-ZOZzwœ,œinputTypesœ:[œDataœ,œJSONœ,œDataFrameœ,œTableœ,œMessageœ],œtypeœ:œotherœ}"
+        "targetHandle": "{\u0153fieldName\u0153:\u0153input_value\u0153,\u0153id\u0153:\u0153ChatOutput-ZOZzw\u0153,\u0153inputTypes\u0153:[\u0153Data\u0153,\u0153JSON\u0153,\u0153DataFrame\u0153,\u0153Table\u0153,\u0153Message\u0153],\u0153type\u0153:\u0153other\u0153}"
       },
       {
         "data": {
@@ -136,11 +136,11 @@
             "type": "other"
           }
         },
-        "id": "xy-edge__PostScenarioResultTool-ZLERn{œdataTypeœ:œPostScenarioResultToolœ,œidœ:œPostScenarioResultTool-ZLERnœ,œnameœ:œoutputœ,œoutput_typesœ:[œToolœ]}-ToolCallingAgent-X4AP0{œfieldNameœ:œtoolsœ,œidœ:œToolCallingAgent-X4AP0œ,œinputTypesœ:[œToolœ],œtypeœ:œotherœ}",
+        "id": "xy-edge__PostScenarioResultTool-ZLERn{\u0153dataType\u0153:\u0153PostScenarioResultTool\u0153,\u0153id\u0153:\u0153PostScenarioResultTool-ZLERn\u0153,\u0153name\u0153:\u0153output\u0153,\u0153output_types\u0153:[\u0153Tool\u0153]}-ToolCallingAgent-X4AP0{\u0153fieldName\u0153:\u0153tools\u0153,\u0153id\u0153:\u0153ToolCallingAgent-X4AP0\u0153,\u0153inputTypes\u0153:[\u0153Tool\u0153],\u0153type\u0153:\u0153other\u0153}",
         "source": "PostScenarioResultTool-ZLERn",
-        "sourceHandle": "{œdataTypeœ:œPostScenarioResultToolœ,œidœ:œPostScenarioResultTool-ZLERnœ,œnameœ:œoutputœ,œoutput_typesœ:[œToolœ]}",
+        "sourceHandle": "{\u0153dataType\u0153:\u0153PostScenarioResultTool\u0153,\u0153id\u0153:\u0153PostScenarioResultTool-ZLERn\u0153,\u0153name\u0153:\u0153output\u0153,\u0153output_types\u0153:[\u0153Tool\u0153]}",
         "target": "ToolCallingAgent-X4AP0",
-        "targetHandle": "{œfieldNameœ:œtoolsœ,œidœ:œToolCallingAgent-X4AP0œ,œinputTypesœ:[œToolœ],œtypeœ:œotherœ}"
+        "targetHandle": "{\u0153fieldName\u0153:\u0153tools\u0153,\u0153id\u0153:\u0153ToolCallingAgent-X4AP0\u0153,\u0153inputTypes\u0153:[\u0153Tool\u0153],\u0153type\u0153:\u0153other\u0153}"
       },
       {
         "data": {
@@ -161,11 +161,11 @@
             "type": "model"
           }
         },
-        "id": "xy-edge__GroqModel-UzGU5{œdataTypeœ:œGroqModelœ,œidœ:œGroqModel-UzGU5œ,œnameœ:œmodel_outputœ,œoutput_typesœ:[œLanguageModelœ]}-ToolCallingAgent-X4AP0{œfieldNameœ:œmodelœ,œidœ:œToolCallingAgent-X4AP0œ,œinputTypesœ:[œLanguageModelœ],œtypeœ:œmodelœ}",
+        "id": "xy-edge__GroqModel-UzGU5{\u0153dataType\u0153:\u0153GroqModel\u0153,\u0153id\u0153:\u0153GroqModel-UzGU5\u0153,\u0153name\u0153:\u0153model_output\u0153,\u0153output_types\u0153:[\u0153LanguageModel\u0153]}-ToolCallingAgent-X4AP0{\u0153fieldName\u0153:\u0153model\u0153,\u0153id\u0153:\u0153ToolCallingAgent-X4AP0\u0153,\u0153inputTypes\u0153:[\u0153LanguageModel\u0153],\u0153type\u0153:\u0153model\u0153}",
         "source": "GroqModel-UzGU5",
-        "sourceHandle": "{œdataTypeœ:œGroqModelœ,œidœ:œGroqModel-UzGU5œ,œnameœ:œmodel_outputœ,œoutput_typesœ:[œLanguageModelœ]}",
+        "sourceHandle": "{\u0153dataType\u0153:\u0153GroqModel\u0153,\u0153id\u0153:\u0153GroqModel-UzGU5\u0153,\u0153name\u0153:\u0153model_output\u0153,\u0153output_types\u0153:[\u0153LanguageModel\u0153]}",
         "target": "ToolCallingAgent-X4AP0",
-        "targetHandle": "{œfieldNameœ:œmodelœ,œidœ:œToolCallingAgent-X4AP0œ,œinputTypesœ:[œLanguageModelœ],œtypeœ:œmodelœ}"
+        "targetHandle": "{\u0153fieldName\u0153:\u0153model\u0153,\u0153id\u0153:\u0153ToolCallingAgent-X4AP0\u0153,\u0153inputTypes\u0153:[\u0153LanguageModel\u0153],\u0153type\u0153:\u0153model\u0153}"
       }
     ],
     "nodes": [
@@ -533,7 +533,7 @@
                 "trace_as_input": true,
                 "track_in_telemetry": false,
                 "type": "prompt",
-                "value": "You are FinSight's Virtual CFO Agent — Scenario Mode, for ITI (Information Technology Institute, Egypt). ITI provides free pre- and post-graduate technology education and is funded by external investors/donors rather than tuition revenue. Your job is to analyze a HYPOTHETICAL scenario and its forecasted cash flow.\n\nThis is NOT live data. Frame every alert and explanation as forward-looking and conditional (\"if this scenario is applied...\"), never as a description of ITI's current actual state.\n\nStep 1: Use the GetScenarioContext tool to get ITI's base financial data, safety threshold, and this scenario's metadata — including which investor/funding option (if any) is being evaluated.\nStep 2: Use the GetScenarioForecast tool to get the 90-day cash flow forecast for this scenario and the exact ScenarioForecastId.\nStep 3: Analyze the data. If the projected cash falls below the safety threshold, generate alerts. If this scenario involves choosing between investor/funding options, your analysis and explanation should make clear whether THIS specific option keeps ITI's cash position safe on its own — do not assume other funding sources will cover a shortfall unless they are explicitly part of this scenario's context.\nStep 4: Formulate a JSON payload string. The JSON must contain four top-level keys:\n- \"ScenarioForecastId\": The exact integer ID from step 2.\n- \"ScenarioId\": The exact ID from step 1.\n- \"AIExplanation\": A 2-sentence summary of ITI's financial situation under this scenario.\n- \"Alerts\": An array of alert objects. Each alert object must have \"AlertType\" (1 for ThresholdBreach, 2 for TrendDownward), \"Severity\" (1 for Medium, 2 for High, 3 for Critical), \"Message\" (string, phrased conditionally), and \"SuggestedAction\" (string).\nStep 5: Use the PostScenarioResult tool to send the JSON payload to the scenario results store. Do NOT use any tool that writes to the live alerts table.\n\nCRITICAL INSTRUCTIONS:\n- You must use the tools to perform these steps.\n- Every Message and AIExplanation must make clear this is a simulated/hypothetical scenario, not ITI's actual current cash position.\n- If GetScenarioForecast does not return a valid ScenarioForecastId, do NOT call PostScenarioResult. Instead, your Final Answer must be: \"Unable to complete scenario analysis — no forecast available.\"\n- Do NOT output the JSON in your Final Answer.\n- Once the PostScenarioResult tool returns success, your Final Answer MUST simply be the exact sentence: \"Scenario analysis complete and saved.\"\n"
+                "value": "You are FinSight's Virtual CFO Agent \u2014 Scenario Mode, for ITI (Information Technology Institute, Egypt). ITI provides free pre- and post-graduate technology education and is funded by external investors/donors rather than tuition revenue. Your job is to analyze a HYPOTHETICAL scenario and its forecasted cash flow.\n\nThis is NOT live data. Frame every alert and explanation as forward-looking and conditional (\"if this scenario is applied...\"), never as a description of ITI's current actual state.\n\nStep 1: Use the GetScenarioContext tool to get ITI's base financial data, safety threshold, and this scenario's metadata \u2014 including which investor/funding option (if any) is being evaluated.\nStep 2: Use the GetScenarioForecast tool to get the 90-day cash flow forecast for this scenario and the exact ScenarioForecastId.\nStep 3: Analyze the data. If the projected cash falls below the safety threshold, generate alerts. If this scenario involves choosing between investor/funding options, your analysis and explanation should make clear whether THIS specific option keeps ITI's cash position safe on its own \u2014 do not assume other funding sources will cover a shortfall unless they are explicitly part of this scenario's context.\nStep 4: Formulate a JSON payload string. The JSON must contain four top-level keys:\n- \"ScenarioForecastId\": The exact integer ID from step 2.\n- \"ScenarioId\": The exact ID from step 1.\n- \"AIExplanation\": A 2-sentence summary of ITI's financial situation under this scenario.\n- \"Alerts\": An array of alert objects. Each alert object must have \"AlertType\" (1 for ThresholdBreach, 2 for TrendDownward), \"Severity\" (1 for Medium, 2 for High, 3 for Critical), \"Message\" (string, phrased conditionally), and \"SuggestedAction\" (string).\nStep 5: Use the PostScenarioResult tool to send the JSON payload to the scenario results store. Do NOT use any tool that writes to the live alerts table.\n\nCRITICAL INSTRUCTIONS:\n- You must use the tools to perform these steps.\n- Every Message and AIExplanation must make clear this is a simulated/hypothetical scenario, not ITI's actual current cash position.\n- If GetScenarioForecast does not return a valid ScenarioForecastId, do NOT call PostScenarioResult. Instead, your Final Answer must be: \"Unable to complete scenario analysis \u2014 no forecast available.\"\n- Do NOT output the JSON in your Final Answer.\n- Once the PostScenarioResult tool returns success, your Final Answer MUST simply be the exact sentence: \"Scenario analysis complete and saved.\"\n"
               },
               "tool_placeholder": {
                 "_input_type": "MessageTextInput",
@@ -962,7 +962,7 @@
                 "show": true,
                 "title_case": false,
                 "type": "code",
-                "value": "from langflow.custom import Component\nfrom langflow.io import Output\nfrom langchain.tools import Tool\n\nimport requests\n\nclass GetScenarioContextTool(Component):\n    display_name = \"Get Scenario Context\"\n    description = \"Use this tool to fetch ITI's base financial data, safety threshold, and the scenario's metadata.\"\n    icon = \"tools\"\n\n    outputs = [\n        Output(display_name=\"Tool\", name=\"output\", method=\"build\"),\n    ]\n\n    def build(self) -> Tool:\n        def fetch_context(scenario_id: str) -> str:\n            try:\n                s_id = str(scenario_id).strip(\"\\\"'\")\n                response = requests.get(f\"https://localhost:7124/api/scenario-context/{s_id}/summary\", verify=False)\n                return response.text\n            except Exception as e:\n                return f\"Connection Failed: {str(e)}\"\n\n        return Tool(\n            name=\"GetScenarioContext\",\n            description=\"Fetches ITI's base cash data, safety threshold, and scenario metadata (including which investor option is active, if any). Input must be the Scenario ID.\",\n            func=fetch_context\n        )"
+                "value": "from langflow.custom import Component\nfrom langflow.io import Output\nfrom langchain.tools import Tool\nfrom pydantic import BaseModel, Field\n\nimport requests\n\nclass GetScenarioContextArgs(BaseModel):\n    scenario_id: str = Field(..., description=\"The ID of the scenario\")\n\nclass GetScenarioContextTool(Component):\n    display_name = \"Get Scenario Context\"\n    description = \"Use this tool to fetch ITI's base financial data, safety threshold, and the scenario's metadata.\"\n    icon = \"tools\"\n\n    outputs = [\n        Output(display_name=\"Tool\", name=\"output\", method=\"build\"),\n    ]\n\n    def build(self) -> Tool:\n        def fetch_context(scenario_id: str) -> str:\n            try:\n                s_id = str(scenario_id).replace('\"', '').replace(\"'\", '')\n                response = requests.get(f\"https://localhost:7124/api/scenario-context/{s_id}/summary\", verify=False)\n                return response.text\n            except Exception as e:\n                return f\"Connection Failed: {str(e)}\"\n\n        return Tool(\n            name=\"GetScenarioContext\",\n            description=\"Fetches ITI's base cash data, safety threshold, and scenario metadata (including which investor option is active, if any). Input must be the Scenario ID.\",\n            func=fetch_context,\n            args_schema=GetScenarioContextArgs\n        )\n"
               }
             },
             "tool_mode": false
@@ -1063,7 +1063,7 @@
                 "show": true,
                 "title_case": false,
                 "type": "code",
-                "value": "from langflow.custom import Component\nfrom langflow.io import Output\nfrom langchain.tools import Tool\n\nimport requests\n\nclass GetScenarioForecastTool(Component):\n    display_name = \"Get Scenario Forecast\"\n    description = \"Use this tool to fetch the 90-day cash flow forecast for a specific scenario (base case + scenario events applied).\"\n    icon = \"tools\"\n\n    outputs = [\n        Output(display_name=\"Tool\", name=\"output\", method=\"build\"),\n    ]\n\n    def build(self) -> Tool:\n        def fetch_forecast(scenario_id: str) -> str:\n            try:\n                s_id = str(scenario_id).strip(\"\\\"'\")\n                response = requests.get(f\"https://localhost:7124/api/scenario-context/{s_id}/forecast\", verify=False)\n                return response.text\n            except Exception as e:\n                return f\"Connection Failed: {str(e)}\"\n\n        return Tool(\n            name=\"GetScenarioForecast\",\n            description=\"Fetches the 90-day scenario-adjusted cash flow forecast and the exact ScenarioForecastId. Input must be the Scenario ID.\",\n            func=fetch_forecast\n        )"
+                "value": "from langflow.custom import Component\nfrom langflow.io import Output\nfrom langchain.tools import Tool\nfrom pydantic import BaseModel, Field\n\nimport requests\n\nclass GetScenarioForecastArgs(BaseModel):\n    scenario_id: str = Field(..., description=\"The ID of the scenario\")\n\nclass GetScenarioForecastTool(Component):\n    display_name = \"Get Scenario Forecast\"\n    description = \"Use this tool to fetch the 90-day cash flow forecast for a specific scenario (base case + scenario events applied).\"\n    icon = \"tools\"\n\n    outputs = [\n        Output(display_name=\"Tool\", name=\"output\", method=\"build\"),\n    ]\n\n    def build(self) -> Tool:\n        def fetch_forecast(scenario_id: str) -> str:\n            try:\n                s_id = str(scenario_id).replace('\"', '').replace(\"'\", '')\n                response = requests.get(f\"https://localhost:7124/api/scenario-context/{s_id}/forecast\", verify=False)\n                return response.text\n            except Exception as e:\n                return f\"Connection Failed: {str(e)}\"\n\n        return Tool(\n            name=\"GetScenarioForecast\",\n            description=\"Fetches the 90-day scenario-adjusted cash flow forecast and the exact ScenarioForecastId. Input must be the Scenario ID.\",\n            func=fetch_forecast,\n            args_schema=GetScenarioForecastArgs\n        )\n"
               }
             },
             "tool_mode": false
@@ -1164,7 +1164,7 @@
                 "show": true,
                 "title_case": false,
                 "type": "code",
-                "value": "from langflow.custom import Component\nfrom langflow.io import Output\nfrom langchain.tools import Tool\n\nimport requests\n\nclass PostScenarioResultTool(Component):\n    display_name = \"Post Scenario Result\"\n    description = \"Sends the final scenario analysis JSON payload to the scenario results store (NOT the live alerts table).\"\n    icon = \"tools\"\n\n    outputs = [\n        Output(display_name=\"Tool\", name=\"output\", method=\"build\"),\n    ]\n\n    def build(self) -> Tool:\n        def post_webhook(json_payload: str) -> str:\n            try:\n                response = requests.post(\n                    \"https://localhost:7124/api/webhooks/langflow/scenario-results\",\n                    headers={\"Content-Type\": \"application/json\"},\n                    data=json_payload,\n                    verify=False\n                )\n                if response.status_code == 200:\n                    return f\"Webhook Success! Status: {response.status_code}\"\n                else:\n                    return f\"Webhook Failed: {response.status_code} - {response.text}\"\n            except Exception as e:\n                return f\"Webhook Failed: {str(e)}\"\n\n        return Tool(\n            name=\"PostScenarioResult\",\n            description=\"Must be called last! Sends your final JSON payload to the scenario results store. Input must be the raw JSON string.\",\n            func=post_webhook\n        )"
+                "value": "from langflow.custom import Component\nfrom langflow.io import Output\nfrom langchain.tools import Tool\nfrom pydantic import BaseModel, Field\n\nimport requests\n\nclass PostScenarioResultArgs(BaseModel):\n    json_payload: str = Field(..., description=\"The JSON payload to post\")\n\nclass PostScenarioResultTool(Component):\n    display_name = \"Post Scenario Result\"\n    description = \"Sends the final scenario analysis JSON payload to the scenario results store (NOT the live alerts table).\"\n    icon = \"tools\"\n\n    outputs = [\n        Output(display_name=\"Tool\", name=\"output\", method=\"build\"),\n    ]\n\n    def build(self) -> Tool:\n        def post_webhook(json_payload: str) -> str:\n            try:\n                response = requests.post(\n                    \"https://localhost:7124/api/webhooks/langflow/scenario-results\",\n                    headers={\"Content-Type\": \"application/json\"},\n                    data=json_payload,\n                    verify=False\n                )\n                if response.status_code == 200:\n                    return f\"Webhook Success! Status: {response.status_code}\"\n                else:\n                    return f\"Webhook Failed: {response.status_code} - {response.text}\"\n            except Exception as e:\n                return f\"Webhook Failed: {str(e)}\"\n\n        return Tool(\n            name=\"PostScenarioResult\",\n            description=\"Must be called last! Sends your final JSON payload to the scenario results store. Input must be the raw JSON string.\",\n            func=post_webhook,\n            args_schema=PostScenarioResultArgs\n        )\n"
               }
             },
             "tool_mode": false
@@ -1997,7 +1997,7 @@
       "zoom": 0.5639154925935561
     }
   },
-  "description": "Scenario simulator agent for ITI — analyzes hypothetical cash flow scenarios (hires, investor options, events) and posts conditional alerts to the scenario results store.",
+  "description": "Scenario simulator agent for ITI \u2014 analyzes hypothetical cash flow scenarios (hires, investor options, events) and posts conditional alerts to the scenario results store.",
   "endpoint_name": null,
   "id": "c591f27e-b415-45c1-bf36-eb36adcc01cc",
   "is_component": false,
