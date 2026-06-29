@@ -39,19 +39,47 @@ namespace BackEnd.Controllers
             if (pageSize < 1) pageSize = 100;
             if (pageSize > 1000) pageSize = 1000;
 
-            var totalRecords = await _context.DailyAggregatedTransactions.CountAsync();
-            var records = await _context.DailyAggregatedTransactions
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var user = await _context.Users.FindAsync(userId);
+            if (user?.CompanyId == null)
+            {
+                return Ok(new
+                {
+                    TotalRecords = 0,
+                    PageNumber = pageNumber,
+                    PageSize = pageSize,
+                    TotalPages = 0,
+                    Data = Array.Empty<DailyAggregatedTransaction>()
+                });
+            }
+
+            var transactionsQuery = await _context.Transactions
+     .Where(t => t.CompanyId == user.CompanyId && !t.IsDeleted)
+     .GroupBy(t => new { t.Date.Year, t.Date.Month })
+     .Select(g => new DailyAggregatedTransaction
+     {
+         Date = new DateTime(g.Key.Year, g.Key.Month, 1),
+         NetCashFlow = g.Sum(t => t.Type == TransactionType.Revenue ? t.Amount : -t.Amount),
+         TotalRevenue = g.Sum(t => t.Type == TransactionType.Revenue ? t.Amount : 0),
+         TotalExpense = g.Sum(t => t.Type == TransactionType.Expense ? -t.Amount : 0)
+     }).ToListAsync();
+
+            var totalRecords = transactionsQuery.Count();
+            var records = transactionsQuery
                 .OrderByDescending(t => t.Date)
-                .Skip((pageNumber - 1) * pageSize)
-                .Take(pageSize)
-                .AsNoTracking()
-                .ToListAsync();
+                .Skip(Math.Max(0, (pageNumber - 1) * pageSize))
+                .Take(pageSize);
 
             return Ok(new
             {
                 TotalRecords = totalRecords,
                 PageNumber = pageNumber,
-                PageSize = pageSize,
+                PageSize = Math.Min(pageSize,records.Count()),
                 TotalPages = (int)Math.Ceiling(totalRecords / (double)pageSize),
                 Data = records
             });
@@ -206,8 +234,9 @@ namespace BackEnd.Controllers
 
             await _context.Database.ExecuteSqlRawAsync(sql);
 
-            return Ok(new { 
-                Message = "Dataset compressed and time-shifted successfully.", 
+            return Ok(new
+            {
+                Message = "Dataset compressed and time-shifted successfully.",
                 TotalDaysCompressed = totalDays,
                 PivotDateOriginal = pivotDate,
                 DaysShifted = timeOffsetDays
