@@ -20,65 +20,110 @@ namespace BackEnd.Services
         {
             await _context.Database.EnsureCreatedAsync();
 
-            if (!_context.Companies.Any(c => c.CompanyId == 789))
+            // Set all companies CashThreshold to 30000 (barely suitable number)
+            var companies = await _context.Companies.ToListAsync();
+            foreach (var c in companies)
             {
-                // Safely insert Company with specific ID (bypassing auto-increment)
+                c.CashThreshold = 30000m;
+            }
+            await _context.SaveChangesAsync();
+
+            // Check if company 789 exists, if not create it
+            if (!await _context.Companies.AnyAsync(c => c.CompanyId == 789))
+            {
                 await _context.Database.ExecuteSqlRawAsync(
                     "SET IDENTITY_INSERT Companies ON; " +
                     "INSERT INTO Companies (CompanyId, Name, Industry, EmployeeCount, Description, CashBalance, CashThreshold, CreatedBy, CreatedAt, IsDeleted) " +
-                    "VALUES (789, 'LangFlow Target Corp', 'Retail', 100, 'Agent Test Company', 15000.00, 20000.00, 'System', GETUTCDATE(), 0); " +
+                    "VALUES (789, 'LangFlow Target Corp', 'Retail', 100, 'Agent Test Company', 244830.23, 30000.00, 'System', GETUTCDATE(), 0); " +
                     "SET IDENTITY_INSERT Companies OFF;"
                 );
             }
 
-            // Seed Transactions
-            if (!_context.Transactions.Any(t => t.CompanyId == 789))
+            // Always ensure the transactions are seeded from the daily aggregated csv to make the chart smooth
+            var count789 = await _context.Transactions.CountAsync(t => t.CompanyId == 789);
+            if (count789 < 7000)
             {
-                string datasetPath = @"E:\Grad\datasets\transactions_data.csv";
+                // Clear existing transactions for ALL companies so they are all clean and smooth
+                await _context.Database.ExecuteSqlRawAsync("TRUNCATE TABLE Transactions;");
+
+                string datasetPath = @"E:\Grad\datasets\updated datasets\daily_totals_shifted (1).csv";
                 if (File.Exists(datasetPath))
                 {
-                    using var stream = new FileStream(datasetPath, FileMode.Open, FileAccess.Read);
-                    using var reader = new StreamReader(stream);
-                    await reader.ReadLineAsync(); // Skip header
-                    
-                    var toInject = new System.Collections.Generic.List<Transaction>();
-                    int count = 0;
-                    
-                    while (!reader.EndOfStream && count < 5000)
+                    var lines = await File.ReadAllLinesAsync(datasetPath);
+                    var dataLines = lines.Skip(1).Where(l => !string.IsNullOrWhiteSpace(l)).ToList();
+
+                    // Re-fetch all companies
+                    var allCompanies = await _context.Companies.ToListAsync();
+
+                    var toInject = new List<Transaction>();
+                    var random = new Random();
+
+                    foreach (var company in allCompanies)
                     {
-                        var line = await reader.ReadLineAsync();
-                        if (string.IsNullOrWhiteSpace(line)) continue;
-                        
-                        var values = line.Split(',');
-                        // Format: id,date,client_id,card_id,amount,use_chip,merchant_id,merchant_city,merchant_state,zip,mcc,errors
-                        
-                        string amtStr = values[4].Replace("$", "").Replace("\"", "");
-                        if(decimal.TryParse(amtStr, out decimal amount))
+                        foreach (var line in dataLines)
                         {
-                            toInject.Add(new Transaction
+                            var values = line.Split(',');
+                            var date = DateTime.Parse(values[0]);
+                            var expenses = decimal.Parse(values[1]);
+                            var revenue = decimal.Parse(values[2]);
+
+                            // Add Revenue transaction
+                            if (revenue > 0)
                             {
-                                CompanyId = 789,
-                                Date = DateTime.Parse(values[1]),
-                                Amount = Math.Abs(amount),
-                                Type = amount < 0 ? TransactionType.Expense : TransactionType.Revenue,
-                                Category = "Category MCC: " + values[10],
-                                Description = "Transaction at " + values[7] + ", " + values[8],
-                                VendorCustomer = "Merchant " + values[6],
-                                Balance = 15000m,
-                                CostBehavior = CostBehavior.Fixed,
-                                CreatedAt = DateTime.UtcNow
-                            });
-                            count++;
+                                var variation = company.CompanyId == 789 ? 1.0m : (decimal)(0.85 + random.NextDouble() * 0.3);
+                                toInject.Add(new Transaction
+                                {
+                                    CompanyId = company.CompanyId,
+                                    Date = date,
+                                    Amount = Math.Round(revenue * variation, 2),
+                                    Type = TransactionType.Revenue,
+                                    Category = "Revenue",
+                                    Description = "Daily Aggregated Revenue",
+                                    VendorCustomer = "Customers",
+                                    Balance = 0m,
+                                    CostBehavior = CostBehavior.Fixed,
+                                    CreatedAt = DateTime.UtcNow,
+                                    IsDeleted = false,
+                                    CreatedBy = "System"
+                                });
+                            }
+
+                            // Add Expense transaction
+                            if (expenses != 0)
+                            {
+                                var variation = company.CompanyId == 789 ? 1.0m : (decimal)(0.85 + random.NextDouble() * 0.3);
+                                toInject.Add(new Transaction
+                                {
+                                    CompanyId = company.CompanyId,
+                                    Date = date,
+                                    Amount = Math.Round(Math.Abs(expenses) * variation, 2),
+                                    Type = TransactionType.Expense,
+                                    Category = "Expense",
+                                    Description = "Daily Aggregated Expense",
+                                    VendorCustomer = "Vendors",
+                                    Balance = 0m,
+                                    CostBehavior = CostBehavior.Variable,
+                                    CreatedAt = DateTime.UtcNow,
+                                    IsDeleted = false,
+                                    CreatedBy = "System"
+                                });
+                            }
                         }
                     }
 
-                    _context.Transactions.AddRange(toInject);
-                    await _context.SaveChangesAsync();
+                    // Bulk insert in batches of 5000
+                    int batchSize = 5000;
+                    for (int i = 0; i < toInject.Count; i += batchSize)
+                    {
+                        var batch = toInject.Skip(i).Take(batchSize).ToList();
+                        _context.Transactions.AddRange(batch);
+                        await _context.SaveChangesAsync();
+                    }
                 }
             }
 
             // Seed Forecast
-            if (!_context.Forecasts.Any(f => f.CompanyId == 789))
+            if (!await _context.Forecasts.AnyAsync(f => f.CompanyId == 789))
             {
                 var forecast = new Forecast
                 {

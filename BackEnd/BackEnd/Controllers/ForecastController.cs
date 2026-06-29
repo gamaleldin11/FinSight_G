@@ -114,7 +114,7 @@ namespace BackEnd.Controllers
                 EmployeeCount = 1,
                 Description = "Default company profile",
                 CashBalance = 10000,
-                CashThreshold = 3000,
+                CashThreshold = 30000,
                 CreatedBy = user.UserName ?? user.Email ?? "System",
                 CreatedAt = DateTime.UtcNow,
                 IsDeleted = false

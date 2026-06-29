@@ -141,8 +141,9 @@ namespace BackEnd.Controllers
                 return BadRequest(ModelState);
             }
 
-            //var user = await UserManager.FindByNameAsync(inputUser.UserName);
-            var user = await UserManager.FindByEmailAsync(inputUser.UserName);
+            // Find user by Email first, fallback to Username
+            var user = await UserManager.FindByEmailAsync(inputUser.UserName) 
+                       ?? await UserManager.FindByNameAsync(inputUser.UserName);
             
             if (user != null)
             {
