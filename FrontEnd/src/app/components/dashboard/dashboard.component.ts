@@ -11,6 +11,8 @@ import { DashboardStateService } from "../../services/dashboard-state.service";
 export class DashboardComponent implements OnInit {
   thresholdInput = "";
   isSavingThreshold = false;
+  isEditingThreshold = false;
+  thresholdFeedback = "";
 
   constructor(
     public state: DashboardStateService,
@@ -20,7 +22,10 @@ export class DashboardComponent implements OnInit {
     effect(() => {
       const profile = this.state.userProfile();
       if (profile) {
-        this.thresholdInput = profile.cashThreshold.toString();
+        const nextValue = profile.cashThreshold.toString();
+        if (!this.isEditingThreshold || this.thresholdInput === "") {
+          this.thresholdInput = nextValue;
+        }
       }
     });
   }
@@ -34,6 +39,18 @@ export class DashboardComponent implements OnInit {
     if (profile) {
       this.thresholdInput = profile.cashThreshold.toString();
     }
+  }
+
+  startEditingThreshold(): void {
+    this.thresholdFeedback = "";
+    this.syncThresholdInput();
+    this.isEditingThreshold = true;
+  }
+
+  cancelThresholdEdit(): void {
+    this.syncThresholdInput();
+    this.isEditingThreshold = false;
+    this.thresholdFeedback = "";
   }
 
   onThresholdInputChange(): void {
@@ -56,9 +73,21 @@ export class DashboardComponent implements OnInit {
     }
 
     this.isSavingThreshold = true;
-    this.state.updateCashThreshold(value);
-    this.isSavingThreshold = false;
-    this.syncThresholdInput();
+    this.thresholdFeedback = "";
+
+    this.state.updateCashThreshold(value).subscribe({
+      next: () => {
+        this.isEditingThreshold = false;
+        this.thresholdFeedback = "Threshold updated successfully.";
+      },
+      error: () => {
+        this.thresholdFeedback = "Unable to update the threshold right now.";
+        this.syncThresholdInput();
+      },
+      complete: () => {
+        this.isSavingThreshold = false;
+      },
+    });
   }
 
   generateForecast(): void {

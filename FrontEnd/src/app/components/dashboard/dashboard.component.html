@@ -3,18 +3,37 @@
     <div>
       <p class="eyebrow">Virtual CFO</p>
       <h1>Financial dashboard</h1>
-      <p class="text-muted-desc" style="margin-top: 4px;" *ngIf="state.forecast()">
-        Simulated Date: <strong>{{ state.forecast()!.forecastDate | date:'longDate' }}</strong>
+      <p
+        class="text-muted-desc"
+        style="margin-top: 4px"
+        *ngIf="state.forecast()"
+      >
+        Simulated Date:
+        <strong>{{ state.forecast()!.forecastDate | date: "longDate" }}</strong>
       </p>
     </div>
-    <div style="display: flex; gap: 12px; align-items: center;">
-      <button class="primary-button" type="button" (click)="advanceTime()" [disabled]="state.isLoading()" style="padding: 8px 16px; font-size: 14px;">
+    <div style="display: flex; gap: 12px; align-items: center">
+      <button
+        class="primary-button"
+        type="button"
+        (click)="advanceTime()"
+        [disabled]="state.isLoading()"
+        style="padding: 8px 16px; font-size: 14px"
+      >
         ⏱️ Simulate Next Day
       </button>
-      <button class="secondary-button" routerLink="/app/upload" style="padding: 8px 16px; font-size: 14px;">
+      <button
+        class="secondary-button"
+        routerLink="/app/upload"
+        style="padding: 8px 16px; font-size: 14px"
+      >
         Import data
       </button>
-      <button class="primary-button" routerLink="/app/assistant" style="padding: 8px 16px; font-size: 14px;">
+      <button
+        class="primary-button"
+        routerLink="/app/assistant"
+        style="padding: 8px 16px; font-size: 14px"
+      >
         Ask AI CFO
       </button>
       <button class="secondary-button" type="button" (click)="logout()">
@@ -27,41 +46,108 @@
   <div class="kpi-grid" *ngIf="state.userProfile() && state.forecast()">
     <div class="kpi-card">
       <div class="kpi-label">Current Cash Balance</div>
-      <div class="kpi-value">{{ state.userProfile()!.cashBalance | currency:'USD':'symbol':'1.0-2' }}</div>
+      <div class="kpi-value">
+        {{
+          state.userProfile()!.cashBalance
+            | currency: "USD" : "symbol" : "1.0-2"
+        }}
+      </div>
       <div class="text-muted-desc">Live bank sync balance</div>
     </div>
-    <div class="kpi-card">
+    <div class="kpi-card threshold-card">
       <div class="kpi-label">Safety Threshold</div>
-      <div class="kpi-value">{{ state.userProfile()!.cashThreshold | currency:'USD':'symbol':'1.0-2' }}</div>
-      <div class="threshold-editor">
-        <label class="threshold-label" for="cash-threshold-input">Edit threshold</label>
+      <div class="kpi-value">
+        {{
+          state.userProfile()!.cashThreshold
+            | currency: "USD" : "symbol" : "1.0-2"
+        }}
+      </div>
+      <div class="threshold-meta">
+        <span class="threshold-pill">Recommended reserve target</span>
+        <span class="text-muted-desc"
+          >Set the minimum cash cushion for this company.</span
+        >
+      </div>
+
+      <div class="threshold-editor" *ngIf="!isEditingThreshold">
+        <button
+          class="threshold-action-btn"
+          type="button"
+          (click)="startEditingThreshold()"
+        >
+          Adjust threshold
+        </button>
+      </div>
+
+      <div
+        class="threshold-editor threshold-editor-active"
+        *ngIf="isEditingThreshold"
+      >
+        <label class="threshold-label" for="cash-threshold-input"
+          >New threshold</label
+        >
         <div class="threshold-input-row">
-          <input id="cash-threshold-input" type="number" min="0" step="100" [(ngModel)]="thresholdInput" (ngModelChange)="onThresholdInputChange()" />
-          <button class="secondary-button" type="button" (click)="saveThreshold()" [disabled]="state.isLoading() || isSavingThreshold">
-            Save
+          <input
+            id="cash-threshold-input"
+            type="number"
+            min="0"
+            step="100"
+            inputmode="numeric"
+            [(ngModel)]="thresholdInput"
+            (ngModelChange)="onThresholdInputChange()"
+          />
+          <button
+            class="primary-button"
+            type="button"
+            (click)="saveThreshold()"
+            [disabled]="state.isLoading() || isSavingThreshold"
+          >
+            {{ isSavingThreshold ? "Saving..." : "Save" }}
+          </button>
+        </div>
+        <div class="threshold-actions">
+          <button
+            class="link-button"
+            type="button"
+            (click)="cancelThresholdEdit()"
+          >
+            Cancel
           </button>
         </div>
       </div>
-      <div class="text-muted-desc">Target safety reserves</div>
+
+      <div class="threshold-feedback" *ngIf="thresholdFeedback">
+        {{ thresholdFeedback }}
+      </div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">90-Day Outlook</div>
-      <div class="kpi-value risk-indicator" 
-           [class.low]="state.forecast()!.riskLevel.toLowerCase() === 'low'"
-           [class.medium]="state.forecast()!.riskLevel.toLowerCase() === 'medium'"
-           [class.high]="state.forecast()!.riskLevel.toLowerCase() === 'high'">
+      <div
+        class="kpi-value risk-indicator"
+        [class.low]="state.forecast()!.riskLevel.toLowerCase() === 'low'"
+        [class.medium]="state.forecast()!.riskLevel.toLowerCase() === 'medium'"
+        [class.high]="state.forecast()!.riskLevel.toLowerCase() === 'high'"
+      >
         {{ state.forecast()!.riskLevel }}
       </div>
       <div class="text-muted-desc">Projected liquidity risk</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">30-Day Revenue</div>
-      <div class="kpi-value">{{ state.forecast()!.revenue30Days | currency:'USD':'symbol':'1.0-2' }}</div>
+      <div class="kpi-value">
+        {{
+          state.forecast()!.revenue30Days | currency: "USD" : "symbol" : "1.0-2"
+        }}
+      </div>
       <div class="text-muted-desc">Historical sales (30d)</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">30-Day Expenses</div>
-      <div class="kpi-value">{{ state.forecast()!.expense30Days | currency:'USD':'symbol':'1.0-2' }}</div>
+      <div class="kpi-value">
+        {{
+          state.forecast()!.expense30Days | currency: "USD" : "symbol" : "1.0-2"
+        }}
+      </div>
       <div class="text-muted-desc">Historical spend (30d)</div>
     </div>
   </div>
@@ -70,19 +156,27 @@
 
   <section *ngIf="state.error()" class="panel muted-panel">
     <p>{{ state.error() }}</p>
-    <button class="secondary-button" type="button" (click)="generateForecast()" [disabled]="state.isLoading()">
-      {{ state.isLoading() ? 'Generating...' : 'Generate forecast' }}
+    <button
+      class="secondary-button"
+      type="button"
+      (click)="generateForecast()"
+      [disabled]="state.isLoading()"
+    >
+      {{ state.isLoading() ? "Generating..." : "Generate forecast" }}
     </button>
   </section>
 
   <ng-container *ngIf="state.forecast()">
-    <app-cash-flow-chart [forecast]="state.forecast()!" [safetyThreshold]="state.userProfile()?.cashThreshold || 0"></app-cash-flow-chart>
+    <app-cash-flow-chart
+      [forecast]="state.forecast()!"
+      [safetyThreshold]="state.userProfile()?.cashThreshold || 0"
+    ></app-cash-flow-chart>
 
     <!-- Upcoming Cash Movements -->
     <section class="movements-panel">
       <p class="eyebrow">Upcoming Cash Movements</p>
       <h2>Receivables & Payables Ledger</h2>
-      
+
       <div class="table-responsive" *ngIf="state.invoices().length > 0">
         <table class="movements-table">
           <thead>
@@ -98,25 +192,55 @@
           <tbody>
             <tr *ngFor="let item of state.invoices()">
               <td>
-                <span class="direction-badge" 
-                      [class.inflow]="item.type.toLowerCase() === 'receivable' || item.type.toLowerCase() === 'ar'"
-                      [class.outflow]="item.type.toLowerCase() === 'payable' || item.type.toLowerCase() === 'ap'">
-                  {{ (item.type.toLowerCase() === 'receivable' || item.type.toLowerCase() === 'ar') ? 'Inflow' : 'Outflow' }}
+                <span
+                  class="direction-badge"
+                  [class.inflow]="
+                    item.type.toLowerCase() === 'receivable' ||
+                    item.type.toLowerCase() === 'ar'
+                  "
+                  [class.outflow]="
+                    item.type.toLowerCase() === 'payable' ||
+                    item.type.toLowerCase() === 'ap'
+                  "
+                >
+                  {{
+                    item.type.toLowerCase() === "receivable" ||
+                    item.type.toLowerCase() === "ar"
+                      ? "Inflow"
+                      : "Outflow"
+                  }}
                 </span>
               </td>
               <td>{{ item.vendorCustomer }}</td>
-              <td><code>{{ item.invoiceNumber }}</code></td>
-              <td>{{ item.dueDate | date:'mediumDate' }}</td>
               <td>
-                <span class="status-badge" 
-                      [class.paid]="item.status.toLowerCase() === 'paid'"
-                      [class.pending]="item.status.toLowerCase() === 'pending'"
-                      [class.overdue]="item.status.toLowerCase() === 'overdue'">
+                <code>{{ item.invoiceNumber }}</code>
+              </td>
+              <td>{{ item.dueDate | date: "mediumDate" }}</td>
+              <td>
+                <span
+                  class="status-badge"
+                  [class.paid]="item.status.toLowerCase() === 'paid'"
+                  [class.pending]="item.status.toLowerCase() === 'pending'"
+                  [class.overdue]="item.status.toLowerCase() === 'overdue'"
+                >
                   {{ item.status }}
                 </span>
               </td>
-              <td [style.color]="(item.type.toLowerCase() === 'receivable' || item.type.toLowerCase() === 'ar') ? 'var(--success)' : 'var(--danger)'" style="font-weight: 700;">
-                {{ (item.type.toLowerCase() === 'receivable' || item.type.toLowerCase() === 'ar') ? '+' : '-' }}{{ item.amount | currency:'USD':'symbol':'1.0-2' }}
+              <td
+                [style.color]="
+                  item.type.toLowerCase() === 'receivable' ||
+                  item.type.toLowerCase() === 'ar'
+                    ? 'var(--success)'
+                    : 'var(--danger)'
+                "
+                style="font-weight: 700"
+              >
+                {{
+                  item.type.toLowerCase() === "receivable" ||
+                  item.type.toLowerCase() === "ar"
+                    ? "+"
+                    : "-"
+                }}{{ item.amount | currency: "USD" : "symbol" : "1.0-2" }}
               </td>
             </tr>
           </tbody>
@@ -126,8 +250,18 @@
       <!-- Empty State -->
       <div class="empty-state" *ngIf="state.invoices().length === 0">
         <div class="empty-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width: 48px; height: 48px;">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            style="width: 48px; height: 48px"
+          >
+            <path
+              d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+            ></path>
             <polyline points="14 2 14 8 20 8"></polyline>
             <line x1="16" y1="13" x2="8" y2="13"></line>
             <line x1="16" y1="17" x2="8" y2="17"></line>
@@ -135,13 +269,18 @@
           </svg>
         </div>
         <p class="empty-title">No upcoming transactions</p>
-        <p class="empty-desc">Upload your AR/AP invoices in the Data Upload center to populate the cashflow ledger.</p>
+        <p class="empty-desc">
+          Upload your AR/AP invoices in the Data Upload center to populate the
+          cashflow ledger.
+        </p>
       </div>
     </section>
 
     <section class="panel">
       <p class="eyebrow">CFO explanation</p>
-      <app-cfo-explanation [text]="state.forecast()!.aiExplanation"></app-cfo-explanation>
+      <app-cfo-explanation
+        [text]="state.forecast()!.aiExplanation"
+      ></app-cfo-explanation>
     </section>
   </ng-container>
 </main>
