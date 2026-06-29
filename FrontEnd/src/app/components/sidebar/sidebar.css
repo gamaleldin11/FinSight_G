@@ -98,12 +98,12 @@
   transition: opacity 0.25s ease;
 }
 
-.nav-link:hover {
+.nav-link:not(.active-link):hover {
   color: var(--text-primary);
   background: var(--pill-bg);
 }
 
-.nav-link:hover::before {
+.nav-link:not(.active-link):hover::before {
   opacity: 0.08;
 }
 

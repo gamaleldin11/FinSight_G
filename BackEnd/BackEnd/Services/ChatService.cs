@@ -23,11 +23,53 @@ namespace BackEnd.Services
 
         public async Task<string> AskAsync(int companyId, string userId, string sessionId, string question)
         {
-            // Call LangFlow RAG chat flow — it fetches forecasts + alerts itself via API Request nodes
+            // 1. Fetch Company Context
+            var company = await _context.Companies
+                .AsNoTracking()
+                .FirstOrDefaultAsync(c => c.CompanyId == companyId);
+
+            // 2. Fetch Top 10 Active Alerts (Limiting to prevent token bloat)
+            var unreadAlerts = await _context.Alerts
+                .AsNoTracking()
+                .Where(a => a.CompanyId == companyId && !a.IsDeleted && !a.IsRead)
+                .OrderByDescending(a => a.CreatedAt)
+                .Take(10)
+                .Select(a => new { a.Severity, a.Message, a.SuggestedAction })
+                .ToListAsync();
+
+            var alertsJson = System.Text.Json.JsonSerializer.Serialize(unreadAlerts);
+
+            // 3. Fetch the most recent Forecast (Limiting to prevent token bloat)
+            var latestForecast = await _context.Forecasts
+                .AsNoTracking()
+                .Where(f => f.CompanyId == companyId && !f.IsDeleted)
+                .OrderByDescending(f => f.CreatedAt)
+                .Select(f => new { f.Cash30Days, f.Cash60Days, f.Cash90Days, RiskLevel = f.RiskLevel.ToString() })
+                .FirstOrDefaultAsync();
+                
+            var forecastData = latestForecast != null ? System.Text.Json.JsonSerializer.Serialize(latestForecast) : "No active forecast available.";
+
+            // 4. Build Enriched Prompt
+            var enrichedPrompt = $@"
+[COMPANY FINANCIAL CONTEXT]
+Cash Balance: {company?.CashBalance:C}
+Safety Threshold: {company?.CashThreshold:C}
+
+[ACTIVE UNREAD ALERTS (Latest 10)]
+{alertsJson}
+
+[90-DAY FORECAST DATA]
+{forecastData}
+
+[USER QUESTION]
+{question}
+";
+
             string aiResponse;
             try
             {
-                aiResponse = await _langFlow.AskRagChatAsync(question, sessionId);
+                // Send the enriched prompt to LangFlow
+                aiResponse = await _langFlow.AskRagChatAsync(enrichedPrompt, sessionId);
             }
             catch (Exception ex)
             {
