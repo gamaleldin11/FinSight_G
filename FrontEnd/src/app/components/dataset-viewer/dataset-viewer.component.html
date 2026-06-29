@@ -2,50 +2,112 @@
   <header class="dashboard-header">
     <div>
       <p class="eyebrow">Dataset Analysis</p>
-      <h1>Daily Transactions</h1>
+      <h1>Transactions</h1>
     </div>
   </header>
 
-  <section class="panel">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-      <p>Showing Page {{ pageNumber }} of {{ totalPages }} ({{ totalRecords | number }} total records)</p>
-      
-      <div style="display: flex; gap: 8px;">
-        <button class="secondary-button" [disabled]="isLoading" (click)="loadData()">Refresh Data</button>
-        <button class="secondary-button" [disabled]="pageNumber <= 1 || isLoading" (click)="prevPage()">Previous</button>
-        <button class="secondary-button" [disabled]="pageNumber >= totalPages || isLoading" (click)="nextPage()">Next</button>
+  <section class="panel dataset-viewer-shell">
+    <div class="dataset-viewer-toolbar">
+      <div class="toolbar-copy">
+        <h2>Monthly Performance</h2>
+        <p>
+          Showing page {{ pageNumber }} of {{ totalPages || 1 }} ·
+          {{ totalRecords | number }} total records
+        </p>
+      </div>
+
+      <div class="pagination-controls">
+        <button
+          class="secondary-button"
+          [disabled]="isLoading"
+          (click)="loadData()"
+        >
+          Refresh
+        </button>
+        <button
+          class="secondary-button"
+          [disabled]="pageNumber <= 1 || isLoading"
+          (click)="prevPage()"
+        >
+          Previous
+        </button>
+        <button
+          class="secondary-button"
+          [disabled]="pageNumber >= totalPages || isLoading"
+          (click)="nextPage()"
+        >
+          Next
+        </button>
       </div>
     </div>
 
-    <div *ngIf="isLoading" style="text-align: center; padding: 40px;">
-      Loading data...
+    <div class="dataset-viewer-summary" *ngIf="!isLoading">
+      <div class="summary-card">
+        <span class="summary-label">Current Page</span>
+        <strong>{{ pageNumber }}</strong>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Total Records</span>
+        <strong>{{ totalRecords | number }}</strong>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Page Size</span>
+        <strong>{{ pageSize }}</strong>
+      </div>
     </div>
 
-    <div class="table-responsive" *ngIf="!isLoading && data.length > 0">
-      <table class="movements-table">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Date</th>
-            <th>Net Cash Flow</th>
-            <th>Total Revenue</th>
-            <th>Total Expense</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let row of data">
-            <td>{{ row.id }}</td>
-            <td>{{ row.date | date:'longDate' }}</td>
-            <td [ngStyle]="{'color': row.netCashFlow >= 0 ? '#4ade80' : '#f87171', 'font-weight': 'bold'}">{{ row.netCashFlow | currency }}</td>
-            <td style="color: #4ade80;">{{ row.totalRevenue | currency }}</td>
-            <td style="color: #f87171;">{{ row.totalExpense | currency }}</td>
-          </tr>
-        </tbody>
-      </table>
+    <div *ngIf="isLoading" class="loading-state">
+      <div class="spinner"></div>
+      <p>Loading monthly data...</p>
     </div>
 
-    <div *ngIf="!isLoading && data.length === 0" style="text-align: center; padding: 40px;">
-      No records found. You may need to run the ingestion pipeline.
+    <div class="card-grid" *ngIf="!isLoading && data.length > 0">
+      <article class="data-card" *ngFor="let row of data">
+        <div class="card-header">
+          <span class="month-pill">{{ row.date | date: "MMM yyyy" }}</span>
+          <span
+            class="card-badge"
+            [ngClass]="
+              row.netCashFlow >= 0 ? 'badge-positive' : 'badge-negative'
+            "
+          >
+            {{ row.netCashFlow >= 0 ? "Positive" : "Negative" }} Cash Flow
+          </span>
+        </div>
+
+        <div class="card-values">
+          <div class="metric-block">
+            <span class="metric-label">Net Cash Flow</span>
+            <span
+              class="metric-value"
+              [ngClass]="
+                row.netCashFlow >= 0 ? 'amount-positive' : 'amount-negative'
+              "
+            >
+              {{ row.netCashFlow | currency }}
+            </span>
+          </div>
+
+          <div class="metric-block">
+            <span class="metric-label">Revenue</span>
+            <span class="metric-value amount-positive">{{
+              row.totalRevenue | currency
+            }}</span>
+          </div>
+
+          <div class="metric-block">
+            <span class="metric-label">Expenses</span>
+            <span class="metric-value amount-negative">{{
+              row.totalExpense | currency
+            }}</span>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div *ngIf="!isLoading && data.length === 0" class="empty-state">
+      <h3>No monthly records found</h3>
+      <p>You may need to run the ingestion pipeline first.</p>
     </div>
   </section>
 </main>
