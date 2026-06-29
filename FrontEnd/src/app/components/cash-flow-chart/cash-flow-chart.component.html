@@ -1,15 +1,23 @@
 <section class="panel chart-panel">
   <div class="panel-heading">
     <div>
-      <p class="eyebrow">90-day forecast</p>
-      <h2>Cash flow outlook</h2>
+      <h3 class="chart-title">90-Day Cash Flow Forecast</h3>
+      <p class="chart-subtitle">Historical balance - TimeGPT projection - Safety threshold</p>
     </div>
-    <span class="risk-badge"
-          [class.risk-low]="forecast?.riskLevel?.toLowerCase() === 'low'"
-          [class.risk-medium]="forecast?.riskLevel?.toLowerCase() === 'medium'"
-          [class.risk-high]="forecast?.riskLevel?.toLowerCase() === 'high'">
-      {{ forecast?.riskLevel }}
-    </span>
+    <div class="custom-legend">
+      <span class="legend-item">
+        <span class="legend-dot historical-dot"></span>
+        Historical
+      </span>
+      <span class="legend-item">
+        <span class="legend-dot forecast-dot"></span>
+        Forecast
+      </span>
+      <span class="legend-item">
+        <span class="legend-line safety-line"></span>
+        Safety
+      </span>
+    </div>
   </div>
 
   <div class="chart-frame">

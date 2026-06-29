@@ -9,7 +9,7 @@ Chart.register(CategoryScale, LinearScale, PointElement, LineElement, LineContro
 @Component({
   selector: 'app-cash-flow-chart',
   templateUrl: './cash-flow-chart.component.html',
-  styleUrls: []
+  styleUrls: ['./cash-flow-chart.component.css']
 })
 export class CashFlowChartComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
   @Input() forecast: ForecastSummary | null = null;
@@ -19,10 +19,10 @@ export class CashFlowChartComponent implements OnInit, OnChanges, AfterViewInit,
   public chart?: Chart<'line'>;
   public chartOptions: ChartConfiguration<'line'>['options'] = {};
   public riskLevel = 'LOW';
-  
+
   private themeSub?: Subscription;
 
-  constructor(private themeService: ThemeService) {}
+  constructor(private themeService: ThemeService) { }
 
   /**
    * Initializes component subscriptions. Listens to theme changes.
@@ -53,62 +53,103 @@ export class CashFlowChartComponent implements OnInit, OnChanges, AfterViewInit,
   }
 
   /**
-   * Adapts chart typography, gridlines, and legend text colors according to dark/light theme state.
+   * Adapts chart typography, gridlines, and legend text colors.
+   * Forced to dark theme parameters to match the dashboard reference image.
    */
   private updateChartTheme(theme: AppTheme): void {
-    const isDark = theme === 'dark';
-    const textColor = isDark ? '#94a3b8' : '#475569';
-    const gridColor = isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(15, 23, 42, 0.05)';
+    const textColor = '#94a3b8';
+    const gridColor = 'rgba(255, 255, 255, 0.04)';
 
     this.chartOptions = {
       responsive: true,
       maintainAspectRatio: false,
+      interaction: {
+        mode: 'index',
+        intersect: false
+      },
       plugins: {
         legend: {
-          display: true,
-          position: 'top',
-          labels: {
-            color: textColor,
-            boxWidth: 12,
-            font: {
-              family: 'Inter, system-ui, sans-serif',
-              size: 12,
-              weight: 'bold'
-            }
-          }
+          display: false // Custom HTML legend is used instead
         },
         tooltip: {
-          backgroundColor: isDark ? '#0b1b29' : '#ffffff',
-          titleColor: isDark ? '#f8fafc' : '#0f172a',
-          bodyColor: isDark ? '#94a3b8' : '#475569',
-          borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.08)',
-          borderWidth: 1
+          enabled: true,
+          backgroundColor: '#111827',
+          titleColor: '#ffffff',
+          titleFont: {
+            family: 'Inter, system-ui, sans-serif',
+            size: 12,
+            weight: 'bold'
+          },
+          bodyColor: '#e2e8f0',
+          bodyFont: {
+            family: 'Inter, system-ui, sans-serif',
+            size: 11
+          },
+          borderColor: 'rgba(255, 255, 255, 0.1)',
+          borderWidth: 1,
+          padding: 10,
+          displayColors: true,
+          boxWidth: 8,
+          boxHeight: 8,
+          boxPadding: 4,
+          usePointStyle: true,
+          callbacks: {
+            label: (context: any) => {
+              let label = context.dataset.label || '';
+              if (label) {
+                label = label.replace(' Cash Balance', '').replace(' Projected', 'Forecast');
+                label += ': ';
+              }
+              if (context.parsed.y !== null) {
+                label += new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(context.parsed.y);
+              }
+              return label;
+            }
+          }
         }
       },
       scales: {
         y: {
-          ticks: {
-            color: textColor,
-            font: {
-              family: 'Inter, system-ui, sans-serif',
-              size: 11
-            },
-            callback: (value: string | number) => `$${Number(value).toLocaleString()}`
+          border: {
+            display: false
           },
-          grid: {
-            color: gridColor
-          }
-        },
-        x: {
           ticks: {
             color: textColor,
             font: {
               family: 'Inter, system-ui, sans-serif',
-              size: 11
+              size: 11,
+              weight: 500
+            },
+            callback: (value: string | number) => {
+              const val = Number(value);
+              if (val >= 1000) {
+                return `$${(val / 1000).toFixed(0)}k`;
+              }
+              return `$${val}`;
             }
           },
           grid: {
-            color: gridColor
+            color: gridColor,
+            drawTicks: false
+          }
+        },
+        x: {
+          border: {
+            display: false
+          },
+          ticks: {
+            color: textColor,
+            font: {
+              family: 'Inter, system-ui, sans-serif',
+              size: 11,
+              weight: 500
+            },
+            maxRotation: 0,
+            autoSkip: true,
+            maxTicksLimit: 8
+          },
+          grid: {
+            display: false // No vertical grid lines
           }
         }
       }
@@ -127,12 +168,22 @@ export class CashFlowChartComponent implements OnInit, OnChanges, AfterViewInit,
       return;
     }
 
-    const historical = this.forecast?.historicalPoints || [];
+    let historical = this.forecast?.historicalPoints || [];
     const predicted = this.forecast?.predictedPoints || [];
 
+    // Enforce 1/4 historical data and 3/4 forecasted data layout
+    // Since forecast is 90 days, we take the last 30 historical points to achieve exactly a 1:3 ratio (30:90).
+    if (predicted.length > 0) {
+      const targetHistoricalCount = Math.round(predicted.length / 3);
+      if (historical.length > targetHistoricalCount) {
+        historical = historical.slice(-targetHistoricalCount);
+      }
+    }
+
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const allDates = [...historical, ...predicted].map(p => {
       const d = new Date(p.date);
-      return `${d.getMonth() + 1}/${d.getDate()}`;
+      return `${monthNames[d.getMonth()]} ${d.getDate()}`;
     });
 
     // Historical line: null for future dates
@@ -149,53 +200,124 @@ export class CashFlowChartComponent implements OnInit, OnChanges, AfterViewInit,
 
     const safetyData = allDates.map(() => this.safetyThreshold);
 
+    // Setup canvas 2d context for gradients
+    const ctx = this.chartCanvas.nativeElement.getContext('2d');
+    let historicalGradient = 'rgba(0, 242, 254, 0.12)';
+    let forecastGradient = 'rgba(139, 92, 246, 0.12)';
+
+    if (ctx) {
+      // Historical Gradient: Cyan
+      const hGrad = ctx.createLinearGradient(0, 0, 0, 300);
+      hGrad.addColorStop(0, 'rgba(0, 242, 254, 0.25)');
+      hGrad.addColorStop(1, 'rgba(0, 242, 254, 0.0)');
+      historicalGradient = hGrad as any;
+
+      // Forecast Gradient: Purple
+      const fGrad = ctx.createLinearGradient(0, 0, 0, 300);
+      fGrad.addColorStop(0, 'rgba(139, 92, 246, 0.2)');
+      fGrad.addColorStop(1, 'rgba(139, 92, 246, 0.0)');
+      forecastGradient = fGrad as any;
+    }
+
     const data = {
       labels: allDates,
       datasets: [
         {
-          label: 'Historical Cash Balance',
+          label: 'Historical',
           data: historicalData,
-          borderColor: '#2563eb', // Solid blue
-          backgroundColor: 'rgba(37, 99, 235, 0.12)',
+          borderColor: '#00f2fe',
+          borderWidth: 3,
+          backgroundColor: historicalGradient,
           fill: true,
           tension: 0.35,
-          pointRadius: 0
+          pointRadius: 0,
+          pointHitRadius: 10,
+          pointHoverRadius: 6,
+          pointHoverBackgroundColor: '#ffffff',
+          pointHoverBorderColor: '#00f2fe',
+          pointHoverBorderWidth: 3
         },
         {
-          label: 'Projected Cash Balance',
+          label: 'Forecast',
           data: predictedData,
-          borderColor: '#8b5cf6', // Purple for AI forecast
+          borderColor: '#8b5cf6',
+          borderWidth: 3,
+          backgroundColor: forecastGradient,
+          fill: true,
+          tension: 0.35,
+          pointRadius: 0,
+          pointHitRadius: 10,
+          pointHoverRadius: 6,
+          pointHoverBackgroundColor: '#ffffff',
+          pointHoverBorderColor: '#8b5cf6',
+          pointHoverBorderWidth: 3
+        },
+        {
+          label: 'Safety',
+          data: safetyData,
+          borderColor: '#ffb703',
           borderDash: [5, 5],
           backgroundColor: 'transparent',
           fill: false,
-          tension: 0.35,
-          pointRadius: 0
-        },
-        {
-          label: 'Safety Threshold',
-          data: safetyData,
-          borderColor: '#ef4444',
-          borderDash: [6, 6],
-          backgroundColor: 'transparent',
-          fill: false,
           pointRadius: 0,
+          pointHoverRadius: 0,
           tension: 0,
           borderWidth: 1.8
         }
       ]
     };
 
+    // Custom plugin to draw the "Safety" label directly on/above the safety threshold line
+    const safetyLabelPlugin = {
+      id: 'safetyLabel',
+      afterDraw: (chart: any) => {
+        const { ctx, scales: { y, x } } = chart;
+        const yVal = y.getPixelForValue(this.safetyThreshold);
+        const xVal = x.right;
+
+        ctx.save();
+        ctx.fillStyle = '#ffb703';
+        ctx.font = 'bold 11px Inter, system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('Safety', xVal - 8, yVal - 4);
+        ctx.restore();
+      }
+    };
+
+    // Custom plugin to draw a vertical hover line passing through the active tooltip index
+    const hoverLinePlugin = {
+      id: 'hoverLine',
+      afterDraw: (chart: any) => {
+        if (chart.tooltip?._active?.length) {
+          const activePoint = chart.tooltip._active[0];
+          const { ctx } = chart;
+          const { x } = activePoint.element;
+          const topY = chart.scales.y.top;
+          const bottomY = chart.scales.y.bottom;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(x, topY);
+          ctx.lineTo(x, bottomY);
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+    };
+
     if (this.chart) {
-      this.chart.data = data;
-      this.chart.options = this.chartOptions as any;
-      this.chart.update();
-      return;
+      this.chart.destroy();
     }
 
     this.chart = new Chart(this.chartCanvas.nativeElement, {
       type: 'line',
       data,
-      options: this.chartOptions as any
+      options: this.chartOptions as any,
+      plugins: [safetyLabelPlugin, hoverLinePlugin]
     });
   }
 }
+

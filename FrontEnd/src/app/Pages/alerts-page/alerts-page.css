@@ -3,9 +3,7 @@
 }
 
 .alerts-page {
-  padding: 24px;
-  min-height: 100vh;
-  background: var(--bg-app);
+  padding: 0;
   color: var(--text-primary);
 }
 

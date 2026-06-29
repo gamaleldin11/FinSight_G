@@ -1,4 +1,4 @@
-﻿using BackEnd.Context;
+using BackEnd.Context;
 using BackEnd.DTOs.Commands;
 using BackEnd.Models;
 using Microsoft.EntityFrameworkCore;
@@ -36,8 +36,8 @@ namespace BackEnd.Services
                 Type = record.Type,
                 Category = record.Category,
                 Description = record.Description,
-                VendorCustomer = record.VendorCustomer,
-                Balance = record.Balance,
+                //VendorCustomer = record.VendorCustomer,
+                //Balance = record.Balance,
                 CreatedBy = username,
                 CreatedAt = DateTime.UtcNow
             }).ToList();

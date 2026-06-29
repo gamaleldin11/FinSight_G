@@ -1,4 +1,4 @@
-﻿using CsvHelper.Configuration;
+using CsvHelper.Configuration;
 
 namespace BackEnd.DTOs.Commands
 {
@@ -11,8 +11,8 @@ namespace BackEnd.DTOs.Commands
             Map(x => x.Type).Name("Type", "transaction_type");
             Map(x => x.Category).Name("Category");
             Map(x => x.Description).Name("Description");
-            Map(x => x.VendorCustomer).Name("VendorCustomer", "vendor_customer", "client", "customer", "vendor");
-            Map(x => x.Balance).Name("Balance", "Current Balance");
+            //Map(x => x.VendorCustomer).Name("VendorCustomer", "vendor_customer", "client", "customer", "vendor");
+            //Map(x => x.Balance).Name("Balance", "Current Balance");
         }
     }
 }

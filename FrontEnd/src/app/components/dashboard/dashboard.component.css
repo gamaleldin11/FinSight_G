@@ -379,3 +379,58 @@
   margin-right: 8px;
   stroke-width: 2.2;
 }
+
+/* Skeleton Loading Animation */
+.skeleton-value {
+  height: 2.2rem;
+  width: 70%;
+  background: var(--bg-surface-2);
+  border-radius: var(--border-radius-sm);
+  margin-bottom: 8px;
+}
+
+.skeleton-text {
+  height: 1rem;
+  width: 50%;
+  background: var(--bg-surface-2);
+  border-radius: 4px;
+}
+
+.skeleton-pulse {
+  background: linear-gradient(90deg, var(--bg-surface-2) 25%, var(--bg-surface-3) 50%, var(--bg-surface-2) 75%);
+  background-size: 200% 100%;
+  animation: skeletonPulseLoad 1.5s infinite ease-in-out;
+}
+
+@keyframes skeletonPulseLoad {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Forecast Offline Warning Card */
+.forecast-offline-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-xl) var(--spacing-lg);
+  text-align: center;
+  border-left: 4px solid var(--warning);
+}
+
+.offline-icon {
+  font-size: 2.5rem;
+  margin-bottom: var(--spacing-xs);
+}
+
+.offline-desc {
+  max-width: 500px;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+  margin: var(--spacing-xs) 0 0;
+}

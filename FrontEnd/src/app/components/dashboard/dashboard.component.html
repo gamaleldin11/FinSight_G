@@ -1,8 +1,8 @@
-<main class="dashboard-layout">
+<div class="dashboard-page-wrapper">
   <header class="dashboard-header">
     <div>
       <p class="eyebrow">Virtual CFO</p>
-      <h1>Financial dashboard</h1>
+      <h1>Financial Dashboard</h1>
       <p
         class="text-muted-desc"
         style="margin-top: 4px"
@@ -27,7 +27,7 @@
         routerLink="/app/upload"
         style="padding: 8px 16px; font-size: 14px"
       >
-        Import data
+        Import Data
       </button>
       <button
         class="primary-button"
@@ -37,13 +37,14 @@
         Ask AI CFO
       </button>
       <button class="secondary-button" type="button" (click)="logout()">
-        Log out
+        Log Out
       </button>
     </div>
   </header>
 
-  <!-- KPI Metrics Grid -->
-  <div class="kpi-grid" *ngIf="state.userProfile() && state.forecast()">
+  <!-- KPI Metrics Grid (Renders as long as profile is loaded) -->
+  <div class="kpi-grid" *ngIf="state.userProfile()">
+    <!-- Card 1: Current Cash Balance -->
     <div class="kpi-card">
       <div class="kpi-label">Current Cash Balance</div>
       <div class="kpi-value">
@@ -54,6 +55,8 @@
       </div>
       <div class="text-muted-desc">Live bank sync balance</div>
     </div>
+
+    <!-- Card 2: Safety Threshold Editor -->
     <div class="kpi-card threshold-card">
       <div class="kpi-label">Safety Threshold</div>
       <div class="kpi-value">
@@ -120,167 +123,199 @@
         {{ thresholdFeedback }}
       </div>
     </div>
+
+    <!-- Card 3: 90-Day Outlook (Skeletons when missing) -->
     <div class="kpi-card">
       <div class="kpi-label">90-Day Outlook</div>
-      <div
-        class="kpi-value risk-indicator"
-        [class.low]="state.forecast()!.riskLevel.toLowerCase() === 'low'"
-        [class.medium]="state.forecast()!.riskLevel.toLowerCase() === 'medium'"
-        [class.high]="state.forecast()!.riskLevel.toLowerCase() === 'high'"
-      >
-        {{ state.forecast()!.riskLevel }}
-      </div>
-      <div class="text-muted-desc">Projected liquidity risk</div>
+      <ng-container *ngIf="state.forecast(); else skeletonOutlook">
+        <div
+          class="kpi-value risk-indicator"
+          [class.low]="state.forecast()!.riskLevel.toLowerCase() === 'low'"
+          [class.medium]="state.forecast()!.riskLevel.toLowerCase() === 'medium'"
+          [class.high]="state.forecast()!.riskLevel.toLowerCase() === 'high'"
+        >
+          {{ state.forecast()!.riskLevel }}
+        </div>
+        <div class="text-muted-desc">Projected liquidity risk</div>
+      </ng-container>
+      <ng-template #skeletonOutlook>
+        <div class="skeleton-value skeleton-pulse"></div>
+        <div class="skeleton-text skeleton-pulse"></div>
+      </ng-template>
     </div>
+
+    <!-- Card 4: 30-Day Revenue (Skeletons when missing) -->
     <div class="kpi-card">
       <div class="kpi-label">30-Day Revenue</div>
-      <div class="kpi-value">
-        {{
-          state.forecast()!.revenue30Days | currency: "USD" : "symbol" : "1.0-2"
-        }}
-      </div>
-      <div class="text-muted-desc">Historical sales (30d)</div>
+      <ng-container *ngIf="state.forecast(); else skeletonRevenue">
+        <div class="kpi-value">
+          {{
+            state.forecast()!.revenue30Days | currency: "USD" : "symbol" : "1.0-2"
+          }}
+        </div>
+        <div class="text-muted-desc">Historical sales (30d)</div>
+      </ng-container>
+      <ng-template #skeletonRevenue>
+        <div class="skeleton-value skeleton-pulse"></div>
+        <div class="skeleton-text skeleton-pulse"></div>
+      </ng-template>
     </div>
+
+    <!-- Card 5: 30-Day Expenses (Skeletons when missing) -->
     <div class="kpi-card">
       <div class="kpi-label">30-Day Expenses</div>
-      <div class="kpi-value">
-        {{
-          state.forecast()!.expense30Days | currency: "USD" : "symbol" : "1.0-2"
-        }}
-      </div>
-      <div class="text-muted-desc">Historical spend (30d)</div>
+      <ng-container *ngIf="state.forecast(); else skeletonExpenses">
+        <div class="kpi-value">
+          {{
+            state.forecast()!.expense30Days | currency: "USD" : "symbol" : "1.0-2"
+          }}
+        </div>
+        <div class="text-muted-desc">Historical spend (30d)</div>
+      </ng-container>
+      <ng-template #skeletonExpenses>
+        <div class="skeleton-value skeleton-pulse"></div>
+        <div class="skeleton-text skeleton-pulse"></div>
+      </ng-template>
     </div>
   </div>
 
-  <section *ngIf="state.isLoading()" class="panel">Loading forecast...</section>
+  <section *ngIf="state.isLoading()" class="panel muted-panel">
+    <div class="spinner" style="margin: 0 auto var(--spacing-sm);"></div>
+    <p>Calculating forecast data and simulating charts...</p>
+  </section>
 
-  <section *ngIf="state.error()" class="panel muted-panel">
-    <p>{{ state.error() }}</p>
+  <!-- If forecast fails or is offline (but loading is complete) -->
+  <div *ngIf="!state.forecast() && !state.isLoading()" class="panel muted-panel forecast-offline-card">
+    <div class="offline-icon">⚡</div>
+    <h3>Forecasting Service Offline</h3>
+    <p class="offline-desc">The AI forecasting engine is currently offline or company financial data is empty. You can still adjust reserve thresholds and import transactions ledger below.</p>
     <button
-      class="secondary-button"
+      class="primary-button"
+      style="margin-top: 16px;"
       type="button"
       (click)="generateForecast()"
       [disabled]="state.isLoading()"
     >
-      {{ state.isLoading() ? "Generating..." : "Generate forecast" }}
+      {{ state.isLoading() ? "Generating..." : "Generate AI Forecast" }}
     </button>
-  </section>
+  </div>
 
   <ng-container *ngIf="state.forecast()">
     <app-cash-flow-chart
       [forecast]="state.forecast()!"
       [safetyThreshold]="state.userProfile()?.cashThreshold || 0"
     ></app-cash-flow-chart>
+  </ng-container>
 
-    <!-- Upcoming Cash Movements -->
-    <section class="movements-panel">
-      <p class="eyebrow">Upcoming Cash Movements</p>
-      <h2>Receivables & Payables Ledger</h2>
+  <!-- Upcoming Cash Movements (Resilient, independent of forecast!) -->
+  <section class="movements-panel" *ngIf="state.userProfile()">
+    <p class="eyebrow">Upcoming Cash Movements</p>
+    <h2>Receivables & Payables Ledger</h2>
 
-      <div class="table-responsive" *ngIf="state.invoices().length > 0">
-        <table class="movements-table">
-          <thead>
-            <tr>
-              <th>Direction</th>
-              <th>Vendor / Customer</th>
-              <th>Invoice #</th>
-              <th>Due Date</th>
-              <th>Status</th>
-              <th>Amount</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let item of state.invoices()">
-              <td>
-                <span
-                  class="direction-badge"
-                  [class.inflow]="
-                    item.type.toLowerCase() === 'receivable' ||
-                    item.type.toLowerCase() === 'ar'
-                  "
-                  [class.outflow]="
-                    item.type.toLowerCase() === 'payable' ||
-                    item.type.toLowerCase() === 'ap'
-                  "
-                >
-                  {{
-                    item.type.toLowerCase() === "receivable" ||
-                    item.type.toLowerCase() === "ar"
-                      ? "Inflow"
-                      : "Outflow"
-                  }}
-                </span>
-              </td>
-              <td>{{ item.vendorCustomer }}</td>
-              <td>
-                <code>{{ item.invoiceNumber }}</code>
-              </td>
-              <td>{{ item.dueDate | date: "mediumDate" }}</td>
-              <td>
-                <span
-                  class="status-badge"
-                  [class.paid]="item.status.toLowerCase() === 'paid'"
-                  [class.pending]="item.status.toLowerCase() === 'pending'"
-                  [class.overdue]="item.status.toLowerCase() === 'overdue'"
-                >
-                  {{ item.status }}
-                </span>
-              </td>
-              <td
-                [style.color]="
+    <div class="table-responsive" *ngIf="state.invoices().length > 0">
+      <table class="movements-table">
+        <thead>
+          <tr>
+            <th>Direction</th>
+            <th>Vendor / Customer</th>
+            <th>Invoice #</th>
+            <th>Due Date</th>
+            <th>Status</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of state.invoices()">
+            <td>
+              <span
+                class="direction-badge"
+                [class.inflow]="
                   item.type.toLowerCase() === 'receivable' ||
                   item.type.toLowerCase() === 'ar'
-                    ? 'var(--success)'
-                    : 'var(--danger)'
                 "
-                style="font-weight: 700"
+                [class.outflow]="
+                  item.type.toLowerCase() === 'payable' ||
+                  item.type.toLowerCase() === 'ap'
+                "
               >
                 {{
                   item.type.toLowerCase() === "receivable" ||
                   item.type.toLowerCase() === "ar"
-                    ? "+"
-                    : "-"
-                }}{{ item.amount | currency: "USD" : "symbol" : "1.0-2" }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+                    ? "Inflow"
+                    : "Outflow"
+                }}
+              </span>
+            </td>
+            <td>{{ item.vendorCustomer }}</td>
+            <td>
+              <code>{{ item.invoiceNumber }}</code>
+            </td>
+            <td>{{ item.dueDate | date: "mediumDate" }}</td>
+            <td>
+              <span
+                class="status-badge"
+                [class.paid]="item.status.toLowerCase() === 'paid'"
+                [class.pending]="item.status.toLowerCase() === 'pending'"
+                [class.overdue]="item.status.toLowerCase() === 'overdue'"
+              >
+                {{ item.status }}
+              </span>
+            </td>
+            <td
+              [style.color]="
+                item.type.toLowerCase() === 'receivable' ||
+                item.type.toLowerCase() === 'ar'
+                  ? 'var(--success)'
+                  : 'var(--danger)'
+              "
+              style="font-weight: 700"
+            >
+              {{
+                item.type.toLowerCase() === "receivable" ||
+                item.type.toLowerCase() === "ar"
+                  ? "+"
+                  : "-"
+              }}{{ item.amount | currency: "USD" : "symbol" : "1.0-2" }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
-      <!-- Empty State -->
-      <div class="empty-state" *ngIf="state.invoices().length === 0">
-        <div class="empty-icon">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            style="width: 48px; height: 48px"
-          >
-            <path
-              d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
-            ></path>
-            <polyline points="14 2 14 8 20 8"></polyline>
-            <line x1="16" y1="13" x2="8" y2="13"></line>
-            <line x1="16" y1="17" x2="8" y2="17"></line>
-            <polyline points="10 9 9 9 8 9"></polyline>
-          </svg>
-        </div>
-        <p class="empty-title">No upcoming transactions</p>
-        <p class="empty-desc">
-          Upload your AR/AP invoices in the Data Upload center to populate the
-          cashflow ledger.
-        </p>
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="state.invoices().length === 0">
+      <div class="empty-icon">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          style="width: 48px; height: 48px"
+        >
+          <path
+            d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+          ></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+          <polyline points="10 9 9 9 8 9"></polyline>
+        </svg>
       </div>
-    </section>
+      <p class="empty-title">No upcoming transactions</p>
+      <p class="empty-desc">
+        Upload your AR/AP invoices in the Data Upload center to populate the
+        cashflow ledger.
+      </p>
+    </div>
+  </section>
 
-    <section class="panel">
-      <p class="eyebrow">CFO explanation</p>
-      <app-cfo-explanation
-        [text]="state.forecast()!.aiExplanation"
-      ></app-cfo-explanation>
-    </section>
-  </ng-container>
-</main>
+  <!-- AI CFO Explanation section -->
+  <section class="panel" *ngIf="state.forecast()">
+    <p class="eyebrow">CFO Explanation</p>
+    <app-cfo-explanation
+      [text]="state.forecast()!.aiExplanation"
+    ></app-cfo-explanation>
+  </section>
+</div>

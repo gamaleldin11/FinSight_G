@@ -18,7 +18,7 @@ namespace BackEnd.DTOs.Commands
 
         public string Description { get; set; }
 
-        public string VendorCustomer { get; set; }
-        public decimal Balance { get; set; }
+        // public string VendorCustomer { get; set; }
+        // public decimal Balance { get; set; }
     }
 }
