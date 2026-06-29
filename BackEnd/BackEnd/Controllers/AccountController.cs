@@ -1,6 +1,5 @@
 using System.Security.Claims;
 using BackEnd.Context;
-using BackEnd.DTOs;
 using BackEnd.DTOs.Commands;
 using BackEnd.DTOs.Queries;
 using BackEnd.Models;
@@ -64,7 +63,7 @@ namespace BackEnd.Controllers
             {
                 return BadRequest(ModelState);
             }
-             var user = new ApplicationUser
+            var user = new ApplicationUser
             {
                 FullName = inputUser.FullName,
                 UserName = inputUser.UserName,
@@ -121,15 +120,15 @@ namespace BackEnd.Controllers
                     await Context.SaveChangesAsync();
                 }
             }
-           
-           
+
+
             var result = await UserManager.CreateAsync(user, inputUser.Password);
             if (result.Succeeded)
             {
                 await UserManager.AddToRoleAsync(user, inputUser.Role);
                 return Created();
             }
-        
+
             return BadRequest(result.Errors.Select(e => e.Description).ToArray());
         }
 
@@ -142,9 +141,9 @@ namespace BackEnd.Controllers
             }
 
             // Find user by Email first, fallback to Username
-            var user = await UserManager.FindByEmailAsync(inputUser.UserName) 
+            var user = await UserManager.FindByEmailAsync(inputUser.UserName)
                        ?? await UserManager.FindByNameAsync(inputUser.UserName);
-            
+
             if (user != null)
             {
                 var exists = await UserManager.CheckPasswordAsync(user, inputUser.Password);
@@ -200,6 +199,44 @@ namespace BackEnd.Controllers
             return Ok(result);
         }
 
+        [Authorize]
+        [HttpPut("company/cash-threshold")]
+        public async Task<IActionResult> UpdateCashThreshold([FromBody] UpdateCashThresholdRequest request)
+        {
+            if (request == null || request.CashThreshold < 0)
+            {
+                return BadRequest("A valid cash threshold is required.");
+            }
+
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var user = await Context.Users
+                .Include(u => u.Company)
+                .FirstOrDefaultAsync(u => u.Id == userId);
+
+            if (user?.CompanyId == null)
+            {
+                return BadRequest("The current user is not associated with a company.");
+            }
+
+            var company = await Context.Companies.FirstOrDefaultAsync(c => c.CompanyId == user.CompanyId.Value);
+            if (company == null)
+            {
+                return NotFound("Company not found.");
+            }
+
+            company.CashThreshold = request.CashThreshold;
+            company.ModifiedAt = DateTime.UtcNow;
+            company.ModifiedBy = user.UserName ?? "System";
+            await Context.SaveChangesAsync();
+
+            return Ok(new { Message = "Cash threshold updated successfully.", CashThreshold = company.CashThreshold });
+        }
+
         [HttpPost("ResetPassword")]
         public async Task<IActionResult> ResetPassword(string username)
         {
@@ -210,7 +247,7 @@ namespace BackEnd.Controllers
             var result = await UserManager.ResetPasswordAsync(user, token, "Gamal123!");
 
             if (result.Succeeded) return Ok("Password successfully reset to: Gamal123!");
-            
+
             return BadRequest(result.Errors);
         }
     }
