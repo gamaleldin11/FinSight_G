@@ -110,6 +110,7 @@ publish/
 *.dll
 *.exe
 *.cache
+*.bak
 
 # -------------------------
 # Python / local dev environment (local only)
