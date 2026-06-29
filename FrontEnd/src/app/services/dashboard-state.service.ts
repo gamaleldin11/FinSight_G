@@ -75,4 +75,19 @@ export class DashboardStateService {
         error: (err) => this.error.set('Failed to advance time.')
       });
   }
+
+  public updateCashThreshold(cashThreshold: number): void {
+    this.isLoading.set(true);
+    this.authService.updateCashThreshold(cashThreshold).subscribe({
+      next: (res) => {
+        const currentProfile = this.userProfile();
+        if (currentProfile) {
+          this.userProfile.set({ ...currentProfile, cashThreshold: res.cashThreshold });
+        }
+        this.error.set(null);
+      },
+      error: () => this.error.set('Failed to update cash threshold.'),
+      complete: () => this.isLoading.set(false)
+    });
+  }
 }
