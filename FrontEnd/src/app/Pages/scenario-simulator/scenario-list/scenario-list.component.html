@@ -1,0 +1,63 @@
+<main class="dashboard-layout scenario-page">
+  <header class="dashboard-header">
+    <div class="header-content">
+      <div>
+        <p class="eyebrow">Scenario Simulator</p>
+        <h1>Your Scenarios</h1>
+        <p class="header-sub">Build and analyze hypothetical financial decisions before committing.</p>
+      </div>
+      <button class="btn-primary" (click)="createNew()">
+        <span class="btn-icon">＋</span> New Scenario
+      </button>
+    </div>
+  </header>
+
+  <section class="panel">
+    <div *ngIf="loading" class="state-center">
+      <div class="spinner"></div>
+      <p>Loading scenarios…</p>
+    </div>
+
+    <div *ngIf="error" class="state-center error-msg">{{ error }}</div>
+
+    <div *ngIf="!loading && !error && scenarios.length === 0" class="empty-state">
+      <div class="empty-icon">📊</div>
+      <h3>No scenarios yet</h3>
+      <p>Create your first scenario to start modeling financial decisions.</p>
+      <button class="btn-primary" (click)="createNew()">Create Scenario</button>
+    </div>
+
+    <table *ngIf="!loading && scenarios.length > 0" class="scenario-table">
+      <thead>
+        <tr>
+          <th>Scenario Name</th>
+          <th>Type</th>
+          <th>Status</th>
+          <th>Events</th>
+          <th>Created</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let s of scenarios" (click)="viewResults(s)" class="table-row">
+          <td class="col-name">
+            <span class="scenario-name">{{ s.name }}</span>
+          </td>
+          <td>
+            <span class="type-chip">{{ s.scenarioType }}</span>
+          </td>
+          <td>
+            <span class="badge" [ngClass]="badgeClass(s.status)">{{ s.status }}</span>
+          </td>
+          <td class="col-events">{{ s.events ? s.events.length : 0 }} event(s)</td>
+          <td class="col-date">{{ formatDate(s.createdAt) }}</td>
+          <td>
+            <button class="btn-ghost" (click)="viewResults(s); $event.stopPropagation()">
+              {{ s.status === 'Simulated' || s.status === 'Applied' || s.status === 'Rejected' ? 'View Results' : 'Open' }}
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</main>

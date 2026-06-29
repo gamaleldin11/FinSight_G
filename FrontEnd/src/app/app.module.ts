@@ -24,6 +24,14 @@ import { NotificationOverlayComponent } from "./components/notification-overlay/
 import { DatasetViewerComponent } from "./components/dataset-viewer/dataset-viewer.component";
 import { UploadComponent } from "./Pages/upload/upload.component";
 import { AssistantComponent } from "./Pages/assistant/assistant.component";
+
+import { ScenarioListComponent } from "./Pages/scenario-simulator/scenario-list/scenario-list.component";
+import { ScenarioBuilderComponent } from "./Pages/scenario-simulator/scenario-builder/scenario-builder.component";
+import { HireFormComponent } from "./Pages/scenario-simulator/hire-form/hire-form.component";
+import { InvestorFormComponent } from "./Pages/scenario-simulator/investor-form/investor-form.component";
+import { EventFormComponent } from "./Pages/scenario-simulator/event-form/event-form.component";
+import { ScenarioResultsComponent } from "./Pages/scenario-simulator/scenario-results/scenario-results.component";
+import { InvestorComparisonComponent } from "./Pages/scenario-simulator/investor-comparison/investor-comparison.component";
 // standalone components
 import { AlertListComponent } from "./components/alerts-list/alerts-list.component";
 import { AlertCardComponent } from "./components/alert-card/alert-card.component";
@@ -45,7 +53,14 @@ import { AlertCardComponent } from "./components/alert-card/alert-card.component
     NotificationOverlayComponent,
     DatasetViewerComponent,
     UploadComponent,
-    AssistantComponent
+    AssistantComponent,
+    ScenarioListComponent,
+    ScenarioBuilderComponent,
+    HireFormComponent,
+    InvestorFormComponent,
+    EventFormComponent,
+    ScenarioResultsComponent,
+    InvestorComparisonComponent
   ],
   imports: [
     BrowserModule,

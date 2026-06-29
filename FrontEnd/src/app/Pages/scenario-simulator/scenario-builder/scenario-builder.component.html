@@ -1,0 +1,139 @@
+<main class="dashboard-layout scenario-builder-page">
+  <header class="dashboard-header">
+    <div class="header-nav">
+      <button class="btn-back" (click)="goBack()">← Back</button>
+    </div>
+    <h1>Create New Scenario</h1>
+    <div class="steps-indicator">
+      <div class="step" [class.active]="step === 1" [class.completed]="step > 1">
+        <span class="step-num">1</span>
+        <span class="step-label">Basic Info</span>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step" [class.active]="step === 2" [class.completed]="step > 2">
+        <span class="step-num">2</span>
+        <span class="step-label">Configure Events</span>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step" [class.active]="step === 3">
+        <span class="step-num">3</span>
+        <span class="step-label">Review & Run</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="panel main-panel">
+    <!-- Step 1: Scenario Basic Metadata -->
+    <div *ngIf="step === 1" [formGroup]="scenarioForm" class="step-content">
+      <div class="form-field">
+        <label for="scenarioName">Scenario Name</label>
+        <input id="scenarioName" formControlName="name" placeholder="e.g. Hire Senior Developer or Q3 Series A comparison" />
+        <small *ngIf="scenarioForm.get('name')?.invalid && scenarioForm.get('name')?.touched" class="err">Scenario name is required.</small>
+      </div>
+
+      <div class="form-field">
+        <label for="horizonDays">Simulation Horizon (Days)</label>
+        <input id="horizonDays" type="number" formControlName="horizonDays" placeholder="90" />
+        <small *ngIf="scenarioForm.get('horizonDays')?.invalid && scenarioForm.get('horizonDays')?.touched" class="err">Please select a horizon between 30 and 365 days.</small>
+        <span class="hint">Specifies how far out to calculate the forecasted cash impact.</span>
+      </div>
+
+      <div class="type-selectors">
+        <label class="section-label">Select Scenario Type</label>
+        <div class="type-grid">
+          <div *ngFor="let option of scenarioTypes" 
+               class="type-card" 
+               [class.selected]="scenarioForm.get('scenarioType')?.value === option.value"
+               (click)="scenarioForm.get('scenarioType')?.setValue(option.value)">
+            <div class="type-header">
+              <span class="type-icon" *ngIf="option.value === 'Hire'">👤</span>
+              <span class="type-icon" *ngIf="option.value === 'Investor'">💼</span>
+              <span class="type-icon" *ngIf="option.value === 'Event'">📅</span>
+              <h3>{{ option.label }}</h3>
+            </div>
+            <p>{{ option.helper }}</p>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-primary" (click)="goToStep2()">Next: Configure Events →</button>
+    </div>
+
+    <!-- Step 2: Configure Scenario Type Events -->
+    <div *ngIf="step === 2" class="step-content">
+      <h2 class="step-subtitle">Configure Details for {{ scenarioType }}</h2>
+      
+      <app-hire-form *ngIf="scenarioType === 'Hire'" (eventsReady)="onEventsReady($event)"></app-hire-form>
+      <app-investor-form *ngIf="scenarioType === 'Investor'" [scenarioId]="'new'" (eventsReady)="onEventsReady($event)"></app-investor-form>
+      <app-event-form *ngIf="scenarioType === 'Event'" (eventsReady)="onEventsReady($event)"></app-event-form>
+    </div>
+
+    <!-- Step 3: Review events and execute -->
+    <div *ngIf="step === 3" class="step-content review-step">
+      <h2>Review Scenario Configuration</h2>
+      <p class="review-desc">Please review the details below before starting the AI agent simulation.</p>
+
+      <div class="review-summary-card">
+        <div class="summary-item">
+          <span>Scenario Name:</span>
+          <strong>{{ scenarioForm.value.name }}</strong>
+        </div>
+        <div class="summary-item">
+          <span>Type:</span>
+          <strong>{{ scenarioForm.value.scenarioType }}</strong>
+        </div>
+        <div class="summary-item">
+          <span>Simulation Horizon:</span>
+          <strong>{{ scenarioForm.value.horizonDays }} Days</strong>
+        </div>
+      </div>
+
+      <h3 class="events-heading">Hypothetical Events to Create:</h3>
+      <div class="events-list">
+        <div *ngFor="let ev of tempEvents; let idx = index" class="event-review-card">
+          <div class="event-review-header">
+            <h4>{{ ev.label || 'Event ' + (idx + 1) }}</h4>
+            <span class="type-badge">{{ ev.eventType }}</span>
+          </div>
+          <div class="event-details-grid">
+            <div>
+              <span>Start Date:</span>
+              <strong>{{ ev.startDate }}</strong>
+            </div>
+            <div *ngIf="ev.endDate">
+              <span>End Date:</span>
+              <strong>{{ ev.endDate }}</strong>
+            </div>
+            <div *ngIf="ev.oneTimeAmount">
+              <span>One-Time Amount:</span>
+              <strong>{{ ev.oneTimeAmount | currency:'EGP ' }}</strong>
+            </div>
+            <div *ngIf="ev.recurringAmount">
+              <span>Monthly Recurring:</span>
+              <strong>{{ ev.recurringAmount | currency:'EGP ' }}</strong>
+            </div>
+            <div *ngIf="ev.recurringGrowthPct">
+              <span>Growth Rate:</span>
+              <strong>{{ ev.recurringGrowthPct }}% / month</strong>
+            </div>
+            <div *ngIf="ev.groupKey">
+              <span>Option Setting:</span>
+              <strong>{{ ev.isActive ? 'Lean Option (Active)' : 'Alternative option' }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-actions">
+        <button class="btn-ghost" (click)="goBack()" [disabled]="loading">← Back to Inputs</button>
+        <button class="btn-primary" (click)="runSimulation()" [disabled]="loading">
+          <span *ngIf="!loading">🚀 Run Simulation</span>
+          <span *ngIf="loading" class="spinner-inline"></span>
+          <span *ngIf="loading">Creating & Launching simulation...</span>
+        </button>
+      </div>
+
+      <p class="field-error" *ngIf="errorMessage">{{ errorMessage }}</p>
+    </div>
+  </section>
+</main>
