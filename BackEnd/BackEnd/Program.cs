@@ -222,7 +222,7 @@ namespace BackEnd
                 var recurringJobManager = scope.ServiceProvider.GetRequiredService<IRecurringJobManager>();
                 recurringJobManager.AddOrUpdate<ForecastingJob>(
                     "nightly-forecasting-job",
-                    job => job.ExecuteAsync(),
+                    job => job.ExecuteAsync(null),
                     Cron.Daily);
             }
 

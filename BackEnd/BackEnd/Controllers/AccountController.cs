@@ -91,6 +91,35 @@ namespace BackEnd.Controllers
                 await Context.Companies.AddAsync(company);
                 await Context.SaveChangesAsync();
                 user.CompanyId = company.CompanyId;
+
+                // Seed own unique, non-overlapping transaction history based on the template (Company 789)
+                var templateTransactions = await Context.Transactions
+                    .Where(t => t.CompanyId == 789 && !t.IsDeleted)
+                    .ToListAsync();
+
+                if (templateTransactions.Any())
+                {
+                    var random = new Random();
+                    var companyTransactions = templateTransactions.Select(t => new Transaction
+                    {
+                        CompanyId = company.CompanyId,
+                        Date = t.Date,
+                        Amount = Math.Round(t.Amount * (decimal)(0.85 + random.NextDouble() * 0.3), 2), // Unique +/- 15% variation
+                        Type = t.Type,
+                        Category = t.Category,
+                        Description = t.Description,
+                        VendorCustomer = t.VendorCustomer,
+                        Balance = t.Balance,
+                        CostBehavior = t.CostBehavior,
+                        AccountNumber = t.AccountNumber,
+                        CreatedBy = inputUser.UserName ?? "System",
+                        CreatedAt = DateTime.UtcNow,
+                        IsDeleted = false
+                    }).ToList();
+
+                    await Context.Transactions.AddRangeAsync(companyTransactions);
+                    await Context.SaveChangesAsync();
+                }
             }
            
            

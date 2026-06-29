@@ -61,7 +61,6 @@ namespace BackEnd.Controllers
 
                 // Update the forecast with the final LLM explanation
                 forecast.AIExplanation = payload.AIExplanation ?? "No explanation provided.";
-                _context.Forecasts.Update(forecast);
 
                 var alertsToSend = new List<Alert>();
 

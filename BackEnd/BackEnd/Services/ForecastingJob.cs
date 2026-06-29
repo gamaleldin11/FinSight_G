@@ -6,6 +6,7 @@ using BackEnd.Models;
 using BackEnd.Repositories;
 using BackEnd.Context;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace BackEnd.Services
 {
@@ -15,13 +16,15 @@ namespace BackEnd.Services
         private readonly IForecastingService _forecastingService;
         private readonly ILangFlowOrchestratorClient _langFlowClient;
         private readonly FinSightContext _context;
+        private readonly ILogger<ForecastingJob> _logger;
 
-        public ForecastingJob(IUnitOfWork unitOfWork, IForecastingService forecastingService, ILangFlowOrchestratorClient langFlowClient, FinSightContext context)
+        public ForecastingJob(IUnitOfWork unitOfWork, IForecastingService forecastingService, ILangFlowOrchestratorClient langFlowClient, FinSightContext context, ILogger<ForecastingJob> logger)
         {
             _unitOfWork = unitOfWork;
             _forecastingService = forecastingService;
             _langFlowClient = langFlowClient;
             _context = context;
+            _logger = logger;
         }
 
         public async Task ExecuteAsync(int? companyId = null)
@@ -33,8 +36,16 @@ namespace BackEnd.Services
                 var simulatedToday = company.SimulatedToday ?? DateTime.Today;
 
                 // 1. Fetch Distilled Time-Series History
-                var aggregatedData = await _context.DailyAggregatedTransactions
-                    .Where(t => t.Date <= simulatedToday)
+                var aggregatedData = await _context.Transactions
+                    .Where(t => t.CompanyId == company.CompanyId && !t.IsDeleted && t.Date <= simulatedToday)
+                    .GroupBy(t => t.Date.Date)
+                    .Select(g => new DailyAggregatedTransaction
+                    {
+                        Date = g.Key,
+                        NetCashFlow = g.Sum(t => t.Type == TransactionType.Revenue ? t.Amount : -t.Amount),
+                        TotalRevenue = g.Sum(t => t.Type == TransactionType.Revenue ? t.Amount : 0),
+                        TotalExpense = g.Sum(t => t.Type == TransactionType.Expense ? -t.Amount : 0)
+                    })
                     .OrderBy(t => t.Date)
                     .ToListAsync();
 
@@ -54,7 +65,6 @@ namespace BackEnd.Services
 
                 // Sync the company's real cash balance to match the dataset!
                 company.CashBalance = currentBalance;
-                _context.Companies.Update(company);
                 await _context.SaveChangesAsync();
 
                 // 3. Generate forecast
@@ -71,8 +81,9 @@ namespace BackEnd.Services
                 {
                     forecastPoints = await _forecastingService.GenerateForecastAsync(request);
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
+                    _logger.LogError(ex, "Failed to generate forecast via forecasting service for Company {CompanyId}", company.CompanyId);
                     continue;
                 }
 

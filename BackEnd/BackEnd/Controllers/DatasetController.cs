@@ -225,7 +225,6 @@ namespace BackEnd.Controllers
 
             // Advance the time
             company.SimulatedToday = (company.SimulatedToday ?? DateTime.Today).AddDays(1);
-            _context.Companies.Update(company);
             await _context.SaveChangesAsync();
 
             // Run the forecasting job synchronously for the demo so the frontend immediately gets the new forecast
