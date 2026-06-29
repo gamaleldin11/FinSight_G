@@ -177,7 +177,7 @@ namespace BackEnd.Controllers
 
             var user = await Context.Users
                 .Include(u => u.Company)
-                .FirstOrDefaultAsync(u => u.Id == userId);
+                .FirstOrDefaultAsync(u => u.Id == userId && !u.IsDeleted);
 
             if (user == null)
             {
