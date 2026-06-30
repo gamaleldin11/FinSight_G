@@ -16,6 +16,7 @@ namespace BackEnd.Repositories
         private IAlertRepository? _alerts;
         private IGenericRepository<Company>? _companies;
         private IGenericRepository<Transaction>? _transactions;
+        private IGenericRepository<InvoiceBill>? _invoiceBills;
 
         public UnitOfWork(FinSightContext context)
         {
@@ -33,6 +34,9 @@ namespace BackEnd.Repositories
 
         public IGenericRepository<Transaction> Transactions
             => _transactions ??= new GenericRepository<Transaction>(_context);
+
+        public IGenericRepository<InvoiceBill> InvoiceBills
+            => _invoiceBills ??= new GenericRepository<InvoiceBill>(_context);
 
         public async Task<int> SaveChangesAsync()
             => await _context.SaveChangesAsync();

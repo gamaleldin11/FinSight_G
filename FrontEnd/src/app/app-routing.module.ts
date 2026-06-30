@@ -15,6 +15,7 @@ import { InvestorComparisonComponent } from './Pages/scenario-simulator/investor
 import { DatasetViewerComponent } from './components/dataset-viewer/dataset-viewer.component';
 import { UploadComponent } from './Pages/upload/upload.component';
 import { AssistantComponent } from './Pages/assistant/assistant.component';
+import { InvoicesComponent } from './Pages/invoices/invoices.component';
 
 const routes: Routes = [
   // first page
@@ -42,6 +43,7 @@ const routes: Routes = [
       { path: 'dataset', component: DatasetViewerComponent },
       { path: 'upload', component: UploadComponent },
       { path: 'assistant', component: AssistantComponent },
+      { path: 'invoices', component: InvoicesComponent },
 
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
     ]

@@ -17,6 +17,11 @@ namespace BackEnd.Services
         /// <param name="companyId">The unique identifier of the company.</param>
         /// <returns>A list of InvoiceBillDTO records.</returns>
         Task<List<InvoiceBillDTO>> GetInvoicesByCompanyAsync(int companyId);
+
+        /// <summary>
+        /// Marks a pending or overdue invoice/bill as paid, creates a transaction, and triggers forecast updates.
+        /// </summary>
+        Task<InvoiceBillDTO> MarkAsPaidAsync(int invoiceId, int companyId, string username);
     }
 }
 

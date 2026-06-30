@@ -16,5 +16,7 @@ namespace BackEnd.DTOs.Queries
         public decimal Amount { get; set; }
         public string Type { get; set; } = string.Empty; // "Receivable" (AR) or "Payable" (AP)
         public string Status { get; set; } = string.Empty; // "Pending", "Paid", "Overdue"
+        public DateTime? PaymentDate { get; set; }
+        public int DaysLeft { get; set; }
     }
 }

@@ -14,6 +14,7 @@ using BackEnd.Services;
 namespace BackEnd.Controllers
 {
     [Authorize]
+    [Route("api/invoices")]
     [Route("api/[controller]")]
     [ApiController]
     public class InvoiceController : ControllerBase
@@ -99,6 +100,50 @@ namespace BackEnd.Controllers
             {
                 var invoices = await _invoiceService.GetInvoicesByCompanyAsync(user.CompanyId.Value);
                 return Ok(invoices);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new { Error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Marks the specified invoice or bill as paid, creates the transaction, and regenerates forecast metrics.
+        /// </summary>
+        /// <param name="id">The ID of the InvoiceBill to pay.</param>
+        /// <returns>The updated InvoiceBillDTO.</returns>
+        [HttpPost("{id}/mark-paid")]
+        public async Task<IActionResult> MarkAsPaid(int id)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+
+            if (user.CompanyId == null)
+            {
+                return BadRequest("The current user is not associated with any company.");
+            }
+
+            try
+            {
+                var result = await _invoiceService.MarkAsPaidAsync(id, user.CompanyId.Value, user.UserName ?? user.Email ?? "System");
+                return Ok(result);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(new { Error = ex.Message });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { Error = ex.Message });
             }
             catch (Exception ex)
             {

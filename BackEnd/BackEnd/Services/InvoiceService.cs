@@ -7,6 +7,7 @@ using BackEnd.Context;
 using BackEnd.DTOs.Commands;
 using BackEnd.DTOs.Queries;
 using BackEnd.Models;
+using BackEnd.Repositories;
 using Microsoft.EntityFrameworkCore;
 
 namespace BackEnd.Services
@@ -15,11 +16,22 @@ namespace BackEnd.Services
     {
         private readonly FinSightContext _context;
         private readonly ICsvParserService<InvoiceCsvRecord> _csvParser;
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly ITransactionCategorizer _categorizer;
+        private readonly ForecastingJob _forecastingJob;
 
-        public InvoiceService(FinSightContext context, ICsvParserService<InvoiceCsvRecord> csvParser)
+        public InvoiceService(
+            FinSightContext context, 
+            ICsvParserService<InvoiceCsvRecord> csvParser,
+            IUnitOfWork unitOfWork,
+            ITransactionCategorizer categorizer,
+            ForecastingJob forecastingJob)
         {
             _context = context;
             _csvParser = csvParser;
+            _unitOfWork = unitOfWork;
+            _categorizer = categorizer;
+            _forecastingJob = forecastingJob;
         }
 
         public async Task<int> UploadInvoicesAsync(UploadInvoicesCommand command, string username)
@@ -92,11 +104,28 @@ namespace BackEnd.Services
         /// <returns>A list of InvoiceBillDTO records.</returns>
         public async Task<List<InvoiceBillDTO>> GetInvoicesByCompanyAsync(int companyId)
         {
-            return await _context.InvoiceBills
+            var company = await _context.Companies
+                .AsNoTracking()
+                .FirstOrDefaultAsync(c => c.CompanyId == companyId);
+
+            var simulatedToday = company?.SimulatedToday ?? DateTime.Today;
+
+            var invoices = await _context.InvoiceBills
                 .AsNoTracking()
                 .Where(ib => ib.CompanyId == companyId && !ib.IsDeleted)
                 .OrderBy(ib => ib.DueDate)
-                .Select(ib => new InvoiceBillDTO
+                .ToListAsync();
+
+            var dtos = new List<InvoiceBillDTO>();
+            foreach (var ib in invoices)
+            {
+                var status = ib.Status;
+                if (status != InvoiceStatus.Paid && ib.DueDate.Date < simulatedToday.Date)
+                {
+                    status = InvoiceStatus.Overdue;
+                }
+
+                dtos.Add(new InvoiceBillDTO
                 {
                     InvoiceBillId = ib.InvoiceBillId,
                     InvoiceNumber = ib.InvoiceNumber,
@@ -105,9 +134,94 @@ namespace BackEnd.Services
                     DueDate = ib.DueDate,
                     Amount = ib.Amount,
                     Type = ib.Type.ToString(),
-                    Status = ib.Status.ToString()
-                })
-                .ToListAsync();
+                    Status = status.ToString(),
+                    PaymentDate = ib.PaymentDate,
+                    DaysLeft = (ib.DueDate.Date - simulatedToday.Date).Days
+                });
+            }
+            return dtos;
+        }
+
+        public async Task<InvoiceBillDTO> MarkAsPaidAsync(int invoiceId, int companyId, string username)
+        {
+            InvoiceBillDTO? resultDto = null;
+
+            await _unitOfWork.ExecuteTransactionAsync(async () =>
+            {
+                // 1. Fetch invoice
+                var invoice = await _context.InvoiceBills
+                    .FirstOrDefaultAsync(ib => ib.InvoiceBillId == invoiceId && ib.CompanyId == companyId && !ib.IsDeleted);
+
+                if (invoice == null)
+                {
+                    throw new KeyNotFoundException("Invoice not found.");
+                }
+
+                if (invoice.Status == InvoiceStatus.Paid)
+                {
+                    throw new InvalidOperationException("Invoice is already paid.");
+                }
+
+                // 2. Fetch company to get simulated today date
+                var company = await _context.Companies
+                    .FirstOrDefaultAsync(c => c.CompanyId == companyId && !c.IsDeleted);
+
+                if (company == null)
+                {
+                    throw new KeyNotFoundException("Company not found.");
+                }
+
+                var paymentDate = company.SimulatedToday ?? DateTime.Today;
+
+                // 3. Update invoice status
+                invoice.Status = InvoiceStatus.Paid;
+                invoice.PaymentDate = paymentDate;
+                invoice.ModifiedBy = username;
+                invoice.ModifiedAt = DateTime.UtcNow;
+
+                // 4. Create actual cash flow transaction
+                var transactionType = invoice.Type == InvoiceType.Receivable ? TransactionType.Revenue : TransactionType.Expense;
+                var description = $"Payment for Invoice {invoice.InvoiceNumber}";
+                var (category, costBehavior) = _categorizer.Categorize(transactionType, description, invoice.VendorCustomer, invoice.Amount);
+
+                var transaction = new Transaction
+                {
+                    CompanyId = companyId,
+                    Date = paymentDate,
+                    AccountNumber = "INV-" + invoice.InvoiceNumber,
+                    Type = transactionType,
+                    Amount = invoice.Amount,
+                    Category = category,
+                    Description = description,
+                    VendorCustomer = invoice.VendorCustomer,
+                    CreatedBy = username,
+                    CreatedAt = DateTime.UtcNow,
+                    CostBehavior = costBehavior,
+                    IsDeleted = false
+                };
+
+                await _context.Transactions.AddAsync(transaction);
+
+                // 5. Build output DTO inside the transaction block
+                resultDto = new InvoiceBillDTO
+                {
+                    InvoiceBillId = invoice.InvoiceBillId,
+                    InvoiceNumber = invoice.InvoiceNumber,
+                    VendorCustomer = invoice.VendorCustomer,
+                    IssueDate = invoice.IssueDate,
+                    DueDate = invoice.DueDate,
+                    Amount = invoice.Amount,
+                    Type = invoice.Type.ToString(),
+                    Status = "Paid",
+                    PaymentDate = paymentDate,
+                    DaysLeft = 0
+                };
+            });
+
+            // 6. Recalculate forecast service (updates forecast history & predicts cash balance, triggering alerts & Langflow)
+            await _forecastingJob.ExecuteAsync(companyId);
+
+            return resultDto!;
         }
     }
 }

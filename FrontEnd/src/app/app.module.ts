@@ -24,6 +24,7 @@ import { NotificationOverlayComponent } from "./components/notification-overlay/
 import { DatasetViewerComponent } from "./components/dataset-viewer/dataset-viewer.component";
 import { UploadComponent } from "./Pages/upload/upload.component";
 import { AssistantComponent } from "./Pages/assistant/assistant.component";
+import { InvoicesComponent } from "./Pages/invoices/invoices.component";
 
 import { ScenarioListComponent } from "./Pages/scenario-simulator/scenario-list/scenario-list.component";
 import { ScenarioBuilderComponent } from "./Pages/scenario-simulator/scenario-builder/scenario-builder.component";
@@ -55,6 +56,7 @@ import { ChatWidgetComponent } from "./components/chat-widget/chat-widget.compon
     DatasetViewerComponent,
     UploadComponent,
     AssistantComponent,
+    InvoicesComponent,
     ScenarioListComponent,
     ScenarioBuilderComponent,
     HireFormComponent,

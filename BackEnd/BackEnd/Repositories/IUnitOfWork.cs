@@ -18,6 +18,8 @@ namespace BackEnd.Repositories
 
         IGenericRepository<Transaction> Transactions { get; }
 
+        IGenericRepository<InvoiceBill> InvoiceBills { get; }
+
         /// <summary>Persists all staged changes in one batch.</summary>
         Task<int> SaveChangesAsync();
 

@@ -30,6 +30,8 @@ export interface InvoiceBill {
   amount: number;
   type: string; // "Receivable" (AR) or "Payable" (AP)
   status: string; // "Pending", "Paid", "Overdue"
+  paymentDate?: string;
+  daysLeft: number;
 }
 
 @Injectable({
@@ -59,7 +61,14 @@ export class ForecastService {
    * @returns Observable of InvoiceBill array
    */
   getInvoices(): Observable<InvoiceBill[]> {
-    return this.http.get<InvoiceBill[]>(`${environment.apiUrl}/Invoice`);
+    return this.http.get<InvoiceBill[]>(`${environment.apiUrl}/invoices`);
+  }
+
+  /**
+   * Marks a pending or overdue invoice/bill as paid.
+   */
+  markInvoiceAsPaid(id: number): Observable<InvoiceBill> {
+    return this.http.post<InvoiceBill>(`${environment.apiUrl}/invoices/${id}/mark-paid`, null);
   }
 
   /**
