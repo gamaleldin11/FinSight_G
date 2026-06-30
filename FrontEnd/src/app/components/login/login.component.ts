@@ -1,53 +1,68 @@
-import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { finalize } from 'rxjs/operators';
-import { AuthService } from '../../services/auth.service';
+import { Component, OnInit } from "@angular/core";
+import { Router } from "@angular/router";
+import { FormBuilder, FormGroup, Validators } from "@angular/forms";
+import { finalize } from "rxjs/operators";
+import { AuthService } from "../../services/auth.service";
+import { NotificationService } from "../../services/notification.service";
 
 @Component({
-  selector: 'app-login',
-  templateUrl: './login.component.html',
-  styleUrls: []
+  selector: "app-login",
+  templateUrl: "./login.component.html",
+  styleUrls: [],
 })
 export class LoginComponent implements OnInit {
   loginForm!: FormGroup;
-  error = '';
+  error = "";
   isSubmitting = false;
 
   constructor(
     private fb: FormBuilder,
     private auth: AuthService,
-    private router: Router
+    private router: Router,
+    private notificationService: NotificationService,
   ) {}
 
   ngOnInit(): void {
     this.loginForm = this.fb.group({
-      userName: ['', [Validators.required]],
-      password: ['', [Validators.required, Validators.minLength(6)]]
+      userName: ["", [Validators.required]],
+      password: ["", [Validators.required, Validators.minLength(6)]],
     });
   }
 
   submit(): void {
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
+      this.notificationService.warning(
+        "Please enter your username and password.",
+        "Login required",
+      );
       return;
     }
 
-    this.error = '';
+    this.error = "";
     this.isSubmitting = true;
+    this.notificationService.info("Signing you in...", "Login");
 
-    this.auth.login(this.loginForm.value)
-      .pipe(finalize(() => {
-        this.isSubmitting = false;
-      }))
+    this.auth
+      .login(this.loginForm.value)
+      .pipe(
+        finalize(() => {
+          this.isSubmitting = false;
+        }),
+      )
       .subscribe({
         next: () => {
-          this.router.navigate(['/app/dashboard']);
+          this.notificationService.success(
+            "Signed in successfully.",
+            "Login successful",
+          );
+          this.router.navigate(["/app/dashboard"]);
         },
         error: (err) => {
-          console.error('Login error:', err);
-          this.error = 'User name or password is invalid.';
-        }
+          console.error("Login error:", err);
+          this.error = "User name or password is invalid.";
+          this.notificationService.danger(this.error, "Login failed");
+        },
       });
   }
 

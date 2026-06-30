@@ -123,12 +123,26 @@ namespace BackEnd.Services
             {
                 if (Enum.TryParse<InvoiceStatus>(status, true, out var statusEnum))
                 {
+                    // Single source of truth for "is this row actually overdue right now"
+                    bool IsOverdueExpr(InvoiceBill ib) =>
+                        ib.Status != InvoiceStatus.Paid && ib.DueDate.Date < simulatedToday.Date;
+
                     if (statusEnum == InvoiceStatus.Overdue)
                     {
-                        query = query.Where(ib => ib.Status == InvoiceStatus.Overdue || (ib.Status != InvoiceStatus.Paid && ib.DueDate.Date < simulatedToday.Date));
+                        query = query.Where(ib =>
+                            ib.Status == InvoiceStatus.Overdue ||
+                            (ib.Status != InvoiceStatus.Paid && ib.DueDate.Date < simulatedToday.Date));
+                    }
+                    else if (statusEnum == InvoiceStatus.Pending)
+                    {
+                        // Pending means stored-as-Pending AND not actually past due
+                        query = query.Where(ib =>
+                            ib.Status == InvoiceStatus.Pending &&
+                            ib.DueDate.Date >= simulatedToday.Date);
                     }
                     else
                     {
+                        // Paid (and any other literal statuses) — flat equality is fine
                         query = query.Where(ib => ib.Status == statusEnum);
                     }
                 }
