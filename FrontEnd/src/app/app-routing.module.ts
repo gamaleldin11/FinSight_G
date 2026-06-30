@@ -19,7 +19,7 @@ import { InvoicesComponent } from './Pages/invoices/invoices.component';
 
 const routes: Routes = [
   // first page
-  { path: '', redirectTo: 'login', pathMatch: 'full' },
+  { path: '', redirectTo: 'app', pathMatch: 'full' , canActivate: [AuthGuard]},
 
   // public
   { path: 'login', component: LoginComponent },

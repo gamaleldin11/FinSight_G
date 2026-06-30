@@ -41,9 +41,9 @@ export class DashboardStateService {
           },
         });
 
-        // Load invoices
-        this.forecastService.getInvoices().subscribe({
-          next: (inv: InvoiceBill[]) => this.invoices.set(inv),
+        // Load invoices (first page)
+        this.forecastService.getInvoices(1, 20).subscribe({
+          next: (inv) => this.invoices.set(inv.data),
           error: (err: any) => console.error("Invoices error", err),
         });
       },

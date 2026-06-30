@@ -1,7 +1,7 @@
-import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { environment } from '../../environments/environment';
+import { Injectable } from "@angular/core";
+import { HttpClient } from "@angular/common/http";
+import { Observable } from "rxjs";
+import { environment } from "../../environments/environment";
 
 export interface ForecastDataPoint {
   date: string;
@@ -34,8 +34,16 @@ export interface InvoiceBill {
   daysLeft: number;
 }
 
+export interface PaginatedResponse<T> {
+  totalRecords: number;
+  pageNumber: number;
+  pageSize: number;
+  totalPages: number;
+  data: T[];
+}
+
 @Injectable({
-  providedIn: 'root'
+  providedIn: "root",
 })
 export class ForecastService {
   constructor(private http: HttpClient) {}
@@ -45,7 +53,9 @@ export class ForecastService {
    * @returns Observable of ForecastSummary
    */
   getLatestForecast(): Observable<ForecastSummary> {
-    return this.http.get<ForecastSummary>(`${environment.apiUrl}/Forecast/latest`);
+    return this.http.get<ForecastSummary>(
+      `${environment.apiUrl}/Forecast/latest`,
+    );
   }
 
   /**
@@ -53,28 +63,53 @@ export class ForecastService {
    * @returns Observable of the newly generated ForecastSummary
    */
   generateForecast(): Observable<ForecastSummary> {
-    return this.http.post<ForecastSummary>(`${environment.apiUrl}/Forecast/generate`, null);
+    return this.http.post<ForecastSummary>(
+      `${environment.apiUrl}/Forecast/generate`,
+      null,
+    );
   }
 
   /**
    * Fetches upcoming receivables and payables (invoices/bills) for the company.
-   * @returns Observable of InvoiceBill array
+   * Supports server-side paging with a max page size of 100.
    */
-  getInvoices(): Observable<InvoiceBill[]> {
-    return this.http.get<InvoiceBill[]>(`${environment.apiUrl}/invoices`);
+  getInvoices(
+    pageNumber: number = 1,
+    pageSize: number = 100,
+    status?: string,
+  ): Observable<PaginatedResponse<InvoiceBill>> {
+    let params: any = {
+      pageNumber: pageNumber.toString(),
+      pageSize: pageSize.toString(),
+    };
+
+    if (status && status !== "All") {
+      params.status = status;
+    }
+
+    return this.http.get<PaginatedResponse<InvoiceBill>>(
+      `${environment.apiUrl}/invoices`,
+      { params },
+    );
   }
 
   /**
    * Marks a pending or overdue invoice/bill as paid.
    */
   markInvoiceAsPaid(id: number): Observable<InvoiceBill> {
-    return this.http.post<InvoiceBill>(`${environment.apiUrl}/invoices/${id}/mark-paid`, null);
+    return this.http.post<InvoiceBill>(
+      `${environment.apiUrl}/invoices/${id}/mark-paid`,
+      null,
+    );
   }
 
   /**
    * Advances the simulated day by 1.
    */
   advanceTime(): Observable<any> {
-    return this.http.post<any>(`${environment.apiUrl}/Dataset/advance-time`, null);
+    return this.http.post<any>(
+      `${environment.apiUrl}/Dataset/advance-time`,
+      null,
+    );
   }
 }

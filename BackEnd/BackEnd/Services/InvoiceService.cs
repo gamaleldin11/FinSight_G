@@ -21,7 +21,7 @@ namespace BackEnd.Services
         private readonly ForecastingJob _forecastingJob;
 
         public InvoiceService(
-            FinSightContext context, 
+            FinSightContext context,
             ICsvParserService<InvoiceCsvRecord> csvParser,
             IUnitOfWork unitOfWork,
             ITransactionCategorizer categorizer,
@@ -97,32 +97,60 @@ namespace BackEnd.Services
 
         /// <summary>
         /// [Jira Task: KAN-162]
-        /// Retrieves all invoices and bills associated with a given company ID.
-        /// Projects them to DTOs for client consumption.
+        /// Retrieves invoices and bills associated with a given company ID using server-side paging.
         /// </summary>
         /// <param name="companyId">The unique identifier of the company.</param>
-        /// <returns>A list of InvoiceBillDTO records.</returns>
-        public async Task<List<InvoiceBillDTO>> GetInvoicesByCompanyAsync(int companyId)
+        /// <param name="pageNumber">The current page number (1-based).</param>
+        /// <param name="pageSize">The maximum number of records per page.</param>
+        /// <returns>A paginated response containing InvoiceBillDTO records.</returns>
+        public async Task<PaginatedResponse<InvoiceBillDTO>> GetInvoicesByCompanyAsync(int companyId, int pageNumber, int pageSize, string? status)
         {
+            if (pageNumber < 1) pageNumber = 1;
+            if (pageSize < 1) pageSize = 1;
+            pageSize = Math.Min(pageSize, 100);
+
             var company = await _context.Companies
                 .AsNoTracking()
                 .FirstOrDefaultAsync(c => c.CompanyId == companyId);
 
             var simulatedToday = company?.SimulatedToday ?? DateTime.Today;
 
-            var invoices = await _context.InvoiceBills
+            var query = _context.InvoiceBills
                 .AsNoTracking()
-                .Where(ib => ib.CompanyId == companyId && !ib.IsDeleted)
-                .OrderBy(ib => ib.DueDate)
+                .Where(ib => ib.CompanyId == companyId && !ib.IsDeleted);
+
+            if (!string.IsNullOrWhiteSpace(status))
+            {
+                if (Enum.TryParse<InvoiceStatus>(status, true, out var statusEnum))
+                {
+                    if (statusEnum == InvoiceStatus.Overdue)
+                    {
+                        query = query.Where(ib => ib.Status == InvoiceStatus.Overdue || (ib.Status != InvoiceStatus.Paid && ib.DueDate.Date < simulatedToday.Date));
+                    }
+                    else
+                    {
+                        query = query.Where(ib => ib.Status == statusEnum);
+                    }
+                }
+            }
+
+            query = query.OrderBy(ib => ib.DueDate);
+
+            var totalRecords = await query.CountAsync();
+            var totalPages = totalRecords == 0 ? 0 : (int)Math.Ceiling(totalRecords / (double)pageSize);
+
+            var invoices = await query
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
                 .ToListAsync();
 
             var dtos = new List<InvoiceBillDTO>();
             foreach (var ib in invoices)
             {
-                var status = ib.Status;
-                if (status != InvoiceStatus.Paid && ib.DueDate.Date < simulatedToday.Date)
+                var state = ib.Status;
+                if (state != InvoiceStatus.Paid && ib.DueDate.Date < simulatedToday.Date)
                 {
-                    status = InvoiceStatus.Overdue;
+                    state = InvoiceStatus.Overdue;
                 }
 
                 dtos.Add(new InvoiceBillDTO
@@ -134,12 +162,20 @@ namespace BackEnd.Services
                     DueDate = ib.DueDate,
                     Amount = ib.Amount,
                     Type = ib.Type.ToString(),
-                    Status = status.ToString(),
+                    Status = state.ToString(),
                     PaymentDate = ib.PaymentDate,
                     DaysLeft = (ib.DueDate.Date - simulatedToday.Date).Days
                 });
             }
-            return dtos;
+
+            return new PaginatedResponse<InvoiceBillDTO>
+            {
+                TotalRecords = totalRecords,
+                PageNumber = pageNumber,
+                PageSize = pageSize,
+                TotalPages = totalPages,
+                Data = dtos
+            };
         }
 
         public async Task<InvoiceBillDTO> MarkAsPaidAsync(int invoiceId, int companyId, string username)

@@ -73,11 +73,14 @@ namespace BackEnd.Controllers
         /// <summary>
         /// [Jira Task: KAN-162 / US-10.2]
         /// Retrieves the list of invoices and bills associated with the currently authenticated user's company.
-        /// Projects them to light-weight DTOs for visual representation in the FrontEnd dashboard.
+        /// Supports server-side paging with a maximum page size of 100.
         /// </summary>
-        /// <returns>A list of InvoiceBillDTO items.</returns>
+        /// <param name="pageNumber">The requested page number (1-based).</param>
+        /// <param name="pageSize">The requested page size (maximum 100).</param>
+        /// <param name="status">Optional invoice status filter: Pending, Overdue, or Paid.</param>
+        /// <returns>A paginated response containing InvoiceBillDTO items.</returns>
         [HttpGet]
-        public async Task<IActionResult> GetInvoices()
+        public async Task<IActionResult> GetInvoices([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 100, [FromQuery] string? status = null)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(userId))
@@ -96,9 +99,23 @@ namespace BackEnd.Controllers
                 return BadRequest("The current user is not associated with any company.");
             }
 
+            if (pageNumber < 1) pageNumber = 1;
+            pageSize = Math.Clamp(pageSize, 1, 100);
+
+            if (!string.IsNullOrWhiteSpace(status))
+            {
+                status = status.Trim();
+                if (!string.Equals(status, "Pending", StringComparison.OrdinalIgnoreCase) &&
+                    !string.Equals(status, "Overdue", StringComparison.OrdinalIgnoreCase) &&
+                    !string.Equals(status, "Paid", StringComparison.OrdinalIgnoreCase))
+                {
+                    return BadRequest(new { Error = "Invalid status filter. Use Pending, Overdue, or Paid." });
+                }
+            }
+
             try
             {
-                var invoices = await _invoiceService.GetInvoicesByCompanyAsync(user.CompanyId.Value);
+                var invoices = await _invoiceService.GetInvoicesByCompanyAsync(user.CompanyId.Value, pageNumber, pageSize, status);
                 return Ok(invoices);
             }
             catch (Exception ex)

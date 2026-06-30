@@ -3,6 +3,109 @@
   min-height: 100%;
 }
 
+/* .invoice-toolbar-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md) 0;
+  border-bottom: 1px solid var(--border-color);
+  margin-bottom: var(--spacing-lg);
+  flex-wrap: wrap; /* Ensures grace on tablet displays 
+} */
+
+/* 1. Filter Pills Container */
+.invoice-filter-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-xxs);
+  margin-bottom: var(--spacing-md);
+  /* border-radius: var(--border-radius-md);
+  border: 1px solid var(--border-color); */
+}
+
+/* Base Filter Pill Styling */
+.filter-pill {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  padding: 6px var(--spacing-md);
+  border-radius: calc(var(--border-radius-md) - 2px); /* Snug fit within container */
+  cursor: pointer;
+  transition: var(--transition-smooth);
+  white-space: nowrap;
+}
+
+.filter-pill:hover {
+  color: var(--text-primary);
+  background: var(--pill-bg);
+}
+
+/* Active State (Leveraging your premium dynamic theme accents) */
+.filter-pill.active {
+  color: #020617; /* Dark text contrast over bright accent gradients */
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+  font-weight: var(--font-weight-bold);
+  box-shadow: 0 4px 10px rgba(6, 182, 212, 0.15);
+}
+
+/* 2. List Pagination Summary */
+.invoice-list-summary {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  font-weight: var(--font-weight-medium);
+}
+
+/* 3. Actions / Pagination Buttons */
+.invoice-list-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+/* Target pagination buttons directly without adding extra classes */
+.invoice-list-actions .secondary-button {
+  min-height: 36px; /* Slightly more compact for control actions */
+  padding: 0 var(--spacing-md);
+}
+
+/* ===== RESPONSIVE DISPLAYS ===== */
+@media (max-width: 768px) {
+  .invoice-toolbar-container {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--spacing-md);
+  }
+
+  .invoice-filter-group {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr); /* Equal width on mobile viewports */
+    text-align: center;
+  }
+
+  .filter-pill {
+    padding: var(--spacing-xs) var(--spacing-xxs);
+    font-size: var(--font-size-xs);
+  }
+
+  .invoice-list-summary {
+    text-align: center;
+    order: 3; /* Shifts description below button actions on tiny screens */
+  }
+
+  .invoice-list-actions {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .invoice-list-actions .secondary-button {
+    flex: 1;
+  }
+}
 .invoices-page {
   padding: 32px 0;
   color: var(--text-primary);
@@ -39,7 +142,12 @@
   margin: 0;
   line-height: 1.6;
 }
-
+.invoice-list-actions{
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  padding: 10px ;
+}
 .action-btn {
   display: inline-flex;
   align-items: center;

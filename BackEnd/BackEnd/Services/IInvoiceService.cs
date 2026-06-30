@@ -11,12 +11,14 @@ namespace BackEnd.Services
 
         /// <summary>
         /// [Jira Task: KAN-162]
-        /// Retrieves all invoices and bills associated with a given company ID.
-        /// Projects them to DTOs for client consumption.
+        /// Retrieves invoices and bills for a given company using server-side paging.
         /// </summary>
         /// <param name="companyId">The unique identifier of the company.</param>
-        /// <returns>A list of InvoiceBillDTO records.</returns>
-        Task<List<InvoiceBillDTO>> GetInvoicesByCompanyAsync(int companyId);
+        /// <param name="pageNumber">The current page number (1-based).</param>
+        /// <param name="pageSize">The maximum number of records per page.</param>
+        /// <param name="status">Optional invoice status filter: Pending, Overdue, or Paid.</param>
+        /// <returns>A paginated response containing InvoiceBillDTO records.</returns>
+        Task<PaginatedResponse<InvoiceBillDTO>> GetInvoicesByCompanyAsync(int companyId, int pageNumber, int pageSize, string? status);
 
         /// <summary>
         /// Marks a pending or overdue invoice/bill as paid, creates a transaction, and triggers forecast updates.
