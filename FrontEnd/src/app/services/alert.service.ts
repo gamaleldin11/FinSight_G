@@ -43,6 +43,10 @@ export class AlertService {
     return this.http.post(`${this.apiUrl}/${alertId}/apply-recommendation`, {});
   }
 
+  sendAlertEmail(alertId: number): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.apiUrl}/${alertId}/send-email`, {});
+  }
+
   private mapAlert(apiAlert: AlertApiResponse): Alert {
     return {
       id: apiAlert.id,

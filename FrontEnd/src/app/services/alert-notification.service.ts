@@ -63,7 +63,7 @@ export class AlertNotificationService implements OnDestroy {
           this.seenAlertIds.add(alert.id);
           hasNew = true;
 
-          // Trigger a notification
+          // Trigger a toaster notification for all severities
           const title = alert.severity === 'critical' ? 'Critical CFO Alert' :
                         alert.severity === 'warning' ? 'CFO Warning' : 'CFO Information';
 
@@ -72,7 +72,16 @@ export class AlertNotificationService implements OnDestroy {
           } else if (alert.severity === 'warning') {
             this.notificationService.warning(alert.message, title);
           } else {
+            // Info: toaster only — no email
             this.notificationService.info(alert.message, title);
+          }
+
+          // Critical & Warning: also send an email to the user
+          if (alert.severity === 'critical' || alert.severity === 'warning') {
+            this.alertService.sendAlertEmail(alert.id).subscribe({
+              next: () => console.log(`[FinSight] Email sent for ${alert.severity} alert #${alert.id}`),
+              error: (err) => console.error(`[FinSight] Failed to send email for alert #${alert.id}`, err)
+            });
           }
         }
       });

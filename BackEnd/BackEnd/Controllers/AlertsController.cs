@@ -244,6 +244,106 @@ namespace BackEnd.Controllers
 
 
         // =========================================================
+        // POST: api/alerts/{id}/send-email
+        // Sends an alert notification email to the current user
+        // =========================================================
+        [HttpPost("{id}/send-email")]
+        public async Task<IActionResult> SendAlertEmail(int id)
+        {
+            var user = await GetCurrentUserAsync();
+            if (user == null)
+                return Unauthorized();
+
+            if (user.CompanyId == null)
+                return BadRequest("The current user is not associated with any company.");
+
+            if (string.IsNullOrWhiteSpace(user.Email))
+                return BadRequest("The current user does not have an email address configured.");
+
+            var alert = await _context.Alerts
+                .FirstOrDefaultAsync(a =>
+                    a.AlertId == id &&
+                    !a.IsDeleted &&
+                    a.CompanyId == user.CompanyId.Value);
+
+            if (alert == null)
+                return NotFound(new { message = "Alert not found." });
+
+            var severityLabel = alert.Severity.ToString();
+            var icon = alert.Severity == AlertSeverity.Critical ? "🚨" : "⚠️";
+            var borderColor = alert.Severity == AlertSeverity.Critical ? "#ef4444" : "#f59e0b";
+            var badgeBg = alert.Severity == AlertSeverity.Critical ? "#ef4444" : "#f59e0b";
+
+            var subject = $"{icon} FinSight {severityLabel} Alert";
+
+            var body = $@"
+<!DOCTYPE html>
+<html>
+<head><meta charset='utf-8'></head>
+<body style='margin:0;padding:0;background:#0f172a;font-family:Inter,sans-serif;'>
+  <table width='100%' cellpadding='0' cellspacing='0'>
+    <tr><td align='center' style='padding:40px 16px;'>
+      <table width='560' cellpadding='0' cellspacing='0' style='background:#1e293b;border-radius:16px;border:1px solid {borderColor};overflow:hidden;'>
+        <tr>
+          <td style='background:linear-gradient(135deg,#0f172a,#1e293b);padding:32px 32px 24px;border-bottom:1px solid #334155;'>
+            <p style='margin:0 0 8px;font-size:13px;color:#94a3b8;letter-spacing:1px;text-transform:uppercase;'>FinSight Financial Intelligence</p>
+            <h1 style='margin:0;font-size:22px;color:#f1f5f9;font-weight:700;'>{icon} {severityLabel} Alert</h1>
+          </td>
+        </tr>
+        <tr>
+          <td style='padding:28px 32px;'>
+            <table width='100%' cellpadding='0' cellspacing='0'>
+              <tr>
+                <td style='padding-bottom:20px;'>
+                  <span style='display:inline-block;background:{badgeBg};color:#fff;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:4px 12px;border-radius:20px;'>{severityLabel}</span>
+                </td>
+              </tr>
+              <tr>
+                <td style='padding-bottom:16px;'>
+                  <p style='margin:0 0 6px;font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:0.8px;font-weight:600;'>Alert Message</p>
+                  <p style='margin:0;font-size:15px;color:#e2e8f0;line-height:1.6;'>{alert.Message}</p>
+                </td>
+              </tr>
+              {(string.IsNullOrWhiteSpace(alert.SuggestedAction) ? "" : $@"
+              <tr>
+                <td style='padding-bottom:16px;'>
+                  <div style='background:#0f172a;border-left:3px solid #06b6d4;border-radius:0 8px 8px 0;padding:14px 16px;'>
+                    <p style='margin:0 0 6px;font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:0.8px;font-weight:600;'>Recommended Action</p>
+                    <p style='margin:0;font-size:14px;color:#cbd5e1;line-height:1.6;'>{alert.SuggestedAction}</p>
+                  </div>
+                </td>
+              </tr>")}
+              <tr>
+                <td>
+                  <p style='margin:0;font-size:12px;color:#475569;'>Detected: {GetDetectedAgo(alert.CreatedAt)} &nbsp;·&nbsp; {alert.CreatedAt:dd MMM yyyy, HH:mm} UTC</p>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td style='padding:16px 32px 28px;border-top:1px solid #334155;'>
+            <p style='margin:0;font-size:12px;color:#475569;'>This email was sent automatically by <strong style='color:#94a3b8;'>FinSight</strong> because you have a {severityLabel.ToLower()} alert that requires attention. Log in to your dashboard to take action.</p>
+          </td>
+        </tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>";
+
+            try
+            {
+                await _emailService.SendEmailAsync(user.Email, subject, body);
+                return Ok(new { message = "Alert email sent successfully." });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "Failed to send email.", detail = ex.Message });
+            }
+        }
+
+        // =========================================================
         // Helper: Get current logged-in user
         // =========================================================
         private async Task<ApplicationUser?> GetCurrentUserAsync()
