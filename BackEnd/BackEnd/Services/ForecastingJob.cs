@@ -40,16 +40,8 @@ namespace BackEnd.Services
                     var simulatedToday = company.SimulatedToday ?? DateTime.Today;
 
                 // 1. Fetch Distilled Time-Series History
-                var aggregatedData = await _context.Transactions
-                    .Where(t => t.CompanyId == company.CompanyId && !t.IsDeleted && t.Date <= simulatedToday)
-                    .GroupBy(t => t.Date.Date)
-                    .Select(g => new DailyAggregatedTransaction
-                    {
-                        Date = g.Key,
-                        NetCashFlow = g.Sum(t => t.Type == TransactionType.Revenue ? t.Amount : -t.Amount),
-                        TotalRevenue = g.Sum(t => t.Type == TransactionType.Revenue ? t.Amount : 0),
-                        TotalExpense = g.Sum(t => t.Type == TransactionType.Expense ? -t.Amount : 0)
-                    })
+                var aggregatedData = await _context.DailyAggregatedTransactions
+                    .Where(t => t.Date <= simulatedToday)
                     .OrderBy(t => t.Date)
                     .ToListAsync();
 
