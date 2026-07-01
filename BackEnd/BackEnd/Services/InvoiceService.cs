@@ -41,10 +41,15 @@ namespace BackEnd.Services
                 throw new ArgumentException("Uploaded file is null or empty.");
             }
 
+            var company = await _context.Companies
+                .FirstOrDefaultAsync(c => c.CompanyId == command.CompanyId && !c.IsDeleted);
+            var simulatedToday = company?.SimulatedToday ?? DateTime.Today;
+
             using var stream = command.File.OpenReadStream();
             var csvRecords = _csvParser.ParseCsv(stream);
 
             var invoices = new List<InvoiceBill>();
+            var newTransactions = new List<Transaction>();
 
             foreach (var record in csvRecords)
             {
@@ -59,9 +64,12 @@ namespace BackEnd.Services
 
                 // Parse Invoice Status
                 var invoiceStatus = InvoiceStatus.Pending;
+                DateTime? paymentDate = null;
+
                 if (record.Status.Equals("Paid", StringComparison.OrdinalIgnoreCase))
                 {
                     invoiceStatus = InvoiceStatus.Paid;
+                    paymentDate = simulatedToday;
                 }
                 else if (record.Status.Equals("Overdue", StringComparison.OrdinalIgnoreCase))
                 {
@@ -78,17 +86,87 @@ namespace BackEnd.Services
                     Amount = record.Amount,
                     Type = invoiceType,
                     Status = invoiceStatus,
+                    PaymentDate = paymentDate,
                     CreatedBy = username,
                     CreatedAt = DateTime.UtcNow,
                     IsDeleted = false
                 };
 
                 invoices.Add(invoice);
+
+                if (invoiceStatus == InvoiceStatus.Paid)
+                {
+                    var transactionType = invoiceType == InvoiceType.Receivable ? TransactionType.Revenue : TransactionType.Expense;
+                    var description = $"Payment for Invoice {invoice.InvoiceNumber}";
+                    var (category, costBehavior) = _categorizer.Categorize(transactionType, description, invoice.VendorCustomer, invoice.Amount);
+
+                    var transaction = new Transaction
+                    {
+                        CompanyId = command.CompanyId,
+                        Date = simulatedToday,
+                        AccountNumber = "INV-" + invoice.InvoiceNumber,
+                        Type = transactionType,
+                        Amount = invoice.Amount,
+                        Category = category,
+                        Description = description,
+                        VendorCustomer = invoice.VendorCustomer,
+                        CreatedBy = username,
+                        CreatedAt = DateTime.UtcNow,
+                        CostBehavior = costBehavior,
+                        IsDeleted = false
+                    };
+                    newTransactions.Add(transaction);
+                }
             }
 
             if (invoices.Count > 0)
             {
                 await _context.InvoiceBills.AddRangeAsync(invoices);
+            }
+
+            if (newTransactions.Count > 0)
+            {
+                await _context.Transactions.AddRangeAsync(newTransactions);
+
+                // Upsert DailyAggregatedTransactions based on new payment transactions
+                var transactionDates = newTransactions.Select(t => t.Date.Date).Distinct().ToList();
+                var existingAggregates = await _context.DailyAggregatedTransactions
+                    .Where(a => transactionDates.Contains(a.Date))
+                    .ToListAsync();
+
+                var aggregateMap = existingAggregates.ToDictionary(a => a.Date.Date);
+
+                foreach (var transaction in newTransactions)
+                {
+                    var dateKey = transaction.Date.Date;
+                    if (!aggregateMap.TryGetValue(dateKey, out var aggregate))
+                    {
+                        aggregate = new DailyAggregatedTransaction
+                        {
+                            Date = dateKey,
+                            TotalRevenue = 0,
+                            TotalExpense = 0,
+                            NetCashFlow = 0
+                        };
+                        await _context.DailyAggregatedTransactions.AddAsync(aggregate);
+                        aggregateMap[dateKey] = aggregate;
+                    }
+
+                    if (transaction.Type == TransactionType.Revenue)
+                    {
+                        aggregate.TotalRevenue += transaction.Amount;
+                        aggregate.NetCashFlow += transaction.Amount;
+                    }
+                    else if (transaction.Type == TransactionType.Expense)
+                    {
+                        aggregate.TotalExpense -= transaction.Amount;
+                        aggregate.NetCashFlow -= transaction.Amount;
+                    }
+                }
+            }
+
+            if (invoices.Count > 0 || newTransactions.Count > 0)
+            {
                 await _context.SaveChangesAsync();
             }
 
@@ -251,6 +329,36 @@ namespace BackEnd.Services
                 };
 
                 await _context.Transactions.AddAsync(transaction);
+
+                // Upsert DailyAggregatedTransactions
+                var targetDate = paymentDate.Date;
+                var aggregate = await _context.DailyAggregatedTransactions
+                    .FirstOrDefaultAsync(d => d.Date == targetDate);
+
+                if (aggregate == null)
+                {
+                    aggregate = new DailyAggregatedTransaction
+                    {
+                        Date = targetDate,
+                        TotalRevenue = transactionType == TransactionType.Revenue ? invoice.Amount : 0,
+                        TotalExpense = transactionType == TransactionType.Expense ? -invoice.Amount : 0,
+                        NetCashFlow = transactionType == TransactionType.Revenue ? invoice.Amount : -invoice.Amount
+                    };
+                    await _context.DailyAggregatedTransactions.AddAsync(aggregate);
+                }
+                else
+                {
+                    if (transactionType == TransactionType.Revenue)
+                    {
+                        aggregate.TotalRevenue += invoice.Amount;
+                        aggregate.NetCashFlow += invoice.Amount;
+                    }
+                    else
+                    {
+                        aggregate.TotalExpense -= invoice.Amount;
+                        aggregate.NetCashFlow -= invoice.Amount;
+                    }
+                }
 
                 // 5. Build output DTO inside the transaction block
                 resultDto = new InvoiceBillDTO

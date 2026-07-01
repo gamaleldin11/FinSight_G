@@ -58,15 +58,14 @@ namespace BackEnd.Controllers
                 });
             }
 
-            var transactionsQuery = await _context.Transactions
-     .Where(t => t.CompanyId == user.CompanyId && !t.IsDeleted)
+            var transactionsQuery = await _context.DailyAggregatedTransactions
      .GroupBy(t => new { t.Date.Year, t.Date.Month })
      .Select(g => new DailyAggregatedTransaction
      {
          Date = new DateTime(g.Key.Year, g.Key.Month, 1),
-         NetCashFlow = g.Sum(t => t.Type == TransactionType.Revenue ? t.Amount : -t.Amount),
-         TotalRevenue = g.Sum(t => t.Type == TransactionType.Revenue ? t.Amount : 0),
-         TotalExpense = g.Sum(t => t.Type == TransactionType.Expense ? -t.Amount : 0)
+         NetCashFlow = g.Sum(t => t.NetCashFlow),
+         TotalRevenue = g.Sum(t => t.TotalRevenue),
+         TotalExpense = g.Sum(t => t.TotalExpense)
      }).ToListAsync();
 
             var totalRecords = transactionsQuery.Count();

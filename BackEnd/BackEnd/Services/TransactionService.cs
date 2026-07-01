@@ -45,6 +45,43 @@ namespace BackEnd.Services
             if (transactions.Count > 0)
             {
                 await _context.Transactions.AddRangeAsync(transactions);
+
+                // Upsert DailyAggregatedTransactions based on uploaded transactions
+                var transactionDates = transactions.Select(t => t.Date.Date).Distinct().ToList();
+                var existingAggregates = await _context.DailyAggregatedTransactions
+                    .Where(a => transactionDates.Contains(a.Date))
+                    .ToListAsync();
+
+                var aggregateMap = existingAggregates.ToDictionary(a => a.Date.Date);
+
+                foreach (var transaction in transactions)
+                {
+                    var dateKey = transaction.Date.Date;
+                    if (!aggregateMap.TryGetValue(dateKey, out var aggregate))
+                    {
+                        aggregate = new DailyAggregatedTransaction
+                        {
+                            Date = dateKey,
+                            TotalRevenue = 0,
+                            TotalExpense = 0,
+                            NetCashFlow = 0
+                        };
+                        await _context.DailyAggregatedTransactions.AddAsync(aggregate);
+                        aggregateMap[dateKey] = aggregate;
+                    }
+
+                    if (transaction.Type == TransactionType.Revenue)
+                    {
+                        aggregate.TotalRevenue += transaction.Amount;
+                        aggregate.NetCashFlow += transaction.Amount;
+                    }
+                    else if (transaction.Type == TransactionType.Expense)
+                    {
+                        aggregate.TotalExpense -= transaction.Amount;
+                        aggregate.NetCashFlow -= transaction.Amount;
+                    }
+                }
+
                 await _context.SaveChangesAsync();
             }
 
