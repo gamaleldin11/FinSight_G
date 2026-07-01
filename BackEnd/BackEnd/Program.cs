@@ -92,7 +92,10 @@ namespace BackEnd
             builder.Services.AddSwaggerGen();
 
             // Controllers
-            builder.Services.AddControllers();
+            builder.Services.AddControllers().AddJsonOptions(options =>
+            {
+                options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
+            });
 
             // DB
             builder.Services.AddDbContext<FinSightContext>(opt =>
@@ -365,7 +368,10 @@ namespace BackEnd
             builder.Services.AddSwaggerGen();
             // Add services to the container.
 
-            builder.Services.AddControllers();
+            builder.Services.AddControllers().AddJsonOptions(options =>
+            {
+                options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
+            });
             //builder.Services.AddOpenApi();
             //DB
             builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
