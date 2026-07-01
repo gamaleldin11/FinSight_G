@@ -23,14 +23,6 @@ namespace BackEnd.Services
             // updated an existing database when models changed.
             await _context.Database.MigrateAsync();
 
-            // Set all companies CashThreshold to 30000 (barely suitable number)
-            var companies = await _context.Companies.ToListAsync();
-            foreach (var c in companies)
-            {
-                c.CashThreshold = 30000m;
-            }
-            await _context.SaveChangesAsync();
-
             // Check if company 789 exists, if not create it
             if (!await _context.Companies.AnyAsync(c => c.CompanyId == 789))
             {

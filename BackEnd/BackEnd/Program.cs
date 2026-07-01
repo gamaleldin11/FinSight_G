@@ -7,6 +7,7 @@ using BackEnd.Models;
 using BackEnd.Profilers;
 using BackEnd.Repositories;
 using BackEnd.Services;
+using BackEnd.Hubs;
 using Hangfire;
 using Hangfire.SqlServer;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -134,9 +135,12 @@ namespace BackEnd
             // CORS
             builder.Services.AddCors(options =>
                 options.AddPolicy("AllUsers", policy =>
-                    policy.AllowAnyOrigin()
+                    policy.SetIsOriginAllowed(origin => true) // allow any origin
                           .AllowAnyMethod()
-                          .AllowAnyHeader()));
+                          .AllowAnyHeader()
+                          .AllowCredentials()));
+
+            builder.Services.AddSignalR();
 
             // Config sections
             builder.Services.Configure<LLMSettings>(builder.Configuration.GetSection("LLMSettings"));
@@ -194,6 +198,8 @@ namespace BackEnd
             builder.Services.AddScoped<IScenarioForecastService, ScenarioForecastService>();
             // IScenarioLangFlowOrchestratorClient is already registered above as an HttpClient
 
+            // Health Checks
+            builder.Services.AddCustomHealthChecks(builder.Configuration);
 
             var app = builder.Build();
 
@@ -224,15 +230,35 @@ namespace BackEnd
                 app.UseSwaggerUI();
             //}
 
-            app.UseHttpsRedirection();
+            // app.UseHttpsRedirection();
             app.UseCors("AllUsers");
 
             app.UseAuthentication();   // IMPORTANT
             app.UseAuthorization();
 
+            app.MapHub<FinSightHub>("/hubs/finsight");
             app.MapControllers();
 
             app.UseHangfireDashboard();
+
+            app.MapHealthChecks("/api/health", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+            {
+                ResponseWriter = async (context, report) =>
+                {
+                    context.Response.ContentType = "application/json";
+                    var response = new
+                    {
+                        Status = report.Status.ToString(),
+                        Checks = report.Entries.Select(e => new
+                        {
+                            Component = e.Key,
+                            Status = e.Value.Status.ToString(),
+                            Description = e.Value.Description
+                        })
+                    };
+                    await context.Response.WriteAsJsonAsync(response);
+                }
+            });
 
             // Schedule recurring forecasting job
             using (var scope = app.Services.CreateScope())

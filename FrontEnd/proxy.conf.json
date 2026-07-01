@@ -1,7 +1,14 @@
 {
   "/api": {
-    "target": "https://localhost:7124",
+    "target": "http://localhost:5023",
     "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  },
+  "/hubs": {
+    "target": "http://localhost:5023",
+    "secure": false,
+    "ws": true,
     "changeOrigin": true,
     "logLevel": "warn"
   }

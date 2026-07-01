@@ -1,23 +1,27 @@
-import { Component, OnInit, effect } from "@angular/core";
+import { Component, OnInit, effect, OnDestroy } from "@angular/core";
 import { Router } from "@angular/router";
+import { Subscription } from "rxjs";
 import { AuthService } from "../../services/auth.service";
 import { DashboardStateService } from "../../services/dashboard-state.service";
+import { SignalrService } from "../../services/signalr.service";
 
 @Component({
   selector: "app-dashboard",
   templateUrl: "./dashboard.component.html",
   styleUrls: ["./dashboard.component.css"],
 })
-export class DashboardComponent implements OnInit {
+export class DashboardComponent implements OnInit, OnDestroy {
   thresholdInput = "";
   isSavingThreshold = false;
   isEditingThreshold = false;
   thresholdFeedback = "";
+  private signalRSub?: Subscription;
 
   constructor(
     public state: DashboardStateService,
     private auth: AuthService,
     private router: Router,
+    private signalR: SignalrService,
   ) {
     effect(() => {
       const profile = this.state.userProfile();
@@ -31,7 +35,18 @@ export class DashboardComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.signalR.startConnection();
+    this.signalRSub = this.signalR.forecastUpdate$.subscribe(() => {
+      // Whenever the AI completes or updates the forecast, we reload the dashboard state!
+      this.state.loadAll();
+    });
     this.state.loadAll();
+  }
+
+  ngOnDestroy(): void {
+    if (this.signalRSub) {
+      this.signalRSub.unsubscribe();
+    }
   }
 
   private syncThresholdInput(): void {

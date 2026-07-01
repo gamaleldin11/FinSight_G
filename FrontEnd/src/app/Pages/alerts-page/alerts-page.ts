@@ -10,6 +10,7 @@ import { Alert } from "../../Models/alert.model";
 import { AlertService } from "../../services/alert.service";
 import { NotificationService } from "../../services/notification.service";
 import { AlertNotificationService } from "../../services/alert-notification.service";
+import { SignalrService } from "../../services/signalr.service";
 
 @Component({
   selector: "app-alerts-page",
@@ -21,6 +22,7 @@ export class AlertsPageComponent implements OnInit, OnDestroy {
   alerts: Alert[] = [];
   loading = false;
   private refreshSub?: Subscription;
+  private signalRSub?: Subscription;
 
   // default
   theme: "dark" | "light" = "dark";
@@ -29,6 +31,7 @@ export class AlertsPageComponent implements OnInit, OnDestroy {
     private alertService: AlertService,
     private notificationService: NotificationService,
     private alertNotificationService: AlertNotificationService,
+    private signalR: SignalrService,
     private cdr: ChangeDetectorRef,
   ) {}
 
@@ -39,11 +42,19 @@ export class AlertsPageComponent implements OnInit, OnDestroy {
     this.refreshSub = this.alertNotificationService.refreshAlerts$.subscribe(() => {
       this.loadAlerts();
     });
+
+    this.signalR.startConnection();
+    this.signalRSub = this.signalR.alertUpdate$.subscribe(() => {
+      this.loadAlerts();
+    });
   }
 
   ngOnDestroy(): void {
     if (this.refreshSub) {
       this.refreshSub.unsubscribe();
+    }
+    if (this.signalRSub) {
+      this.signalRSub.unsubscribe();
     }
   }
 

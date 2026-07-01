@@ -166,6 +166,7 @@ namespace BackEnd.Controllers
         /// <returns>A UserProfileDTO with user and company details.</returns>
         [Authorize]
         [HttpGet("profile")]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public async Task<IActionResult> GetProfile()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using BackEnd.Models;
+using BackEnd.Models.ErrorModels;
 using BackEnd.Repositories;
 using BackEnd.Context;
 using Microsoft.EntityFrameworkCore;
@@ -29,11 +30,14 @@ namespace BackEnd.Services
 
         public async Task ExecuteAsync(int? companyId = null)
         {
+            var exceptions = new List<Exception>();
             var companies = await _unitOfWork.Companies.FindAsync(c => !c.IsDeleted && (!companyId.HasValue || c.CompanyId == companyId.Value));
 
             foreach (var company in companies)
             {
-                var simulatedToday = company.SimulatedToday ?? DateTime.Today;
+                try
+                {
+                    var simulatedToday = company.SimulatedToday ?? DateTime.Today;
 
                 // 1. Fetch Distilled Time-Series History
                 var aggregatedData = await _context.Transactions
@@ -84,6 +88,8 @@ namespace BackEnd.Services
                 catch (Exception ex)
                 {
                     _logger.LogError(ex, "Failed to generate forecast via forecasting service for Company {CompanyId}", company.CompanyId);
+                    Utilities.ErrorLogging(_context, ex, $"Failed to generate forecast via Nixtla for Company {company.CompanyId}", "SystemJob");
+                    exceptions.Add(ex);
                     continue;
                 }
 
@@ -146,6 +152,18 @@ namespace BackEnd.Services
 
                 // Trigger LangFlow asynchronously
                 await _langFlowClient.TriggerCfoAnalysisAsync(forecast.ForecastId, company, cash30, cash60, cash90, riskLevel);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Failed to process ForecastingJob for Company {CompanyId}", company.CompanyId);
+                    Utilities.ErrorLogging(_context, ex, $"Failed to process ForecastingJob for Company {company.CompanyId}", "SystemJob");
+                    exceptions.Add(ex);
+                }
+            }
+
+            if (exceptions.Any())
+            {
+                throw new AggregateException("One or more errors occurred during the ForecastingJob execution.", exceptions);
             }
         }
 

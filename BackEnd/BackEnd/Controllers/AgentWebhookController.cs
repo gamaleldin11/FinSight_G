@@ -8,8 +8,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Linq;
-using System.Security.Claims;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.SignalR;
+using BackEnd.Hubs;
 
 namespace BackEnd.Controllers
 {
@@ -22,14 +23,17 @@ namespace BackEnd.Controllers
         private readonly IConfiguration _configuration;
         private readonly IEmailService _emailService;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IHubContext<FinSightHub, IFinSightClient> _hubContext;
 
-        public AgentWebhookController(FinSightContext context, ILogger<AgentWebhookController> logger, IConfiguration configuration, UserManager<ApplicationUser> userManager, IEmailService emailService)
+        public AgentWebhookController(FinSightContext context, ILogger<AgentWebhookController> logger, IConfiguration configuration, UserManager<ApplicationUser> userManager, IEmailService emailService, IHubContext<FinSightHub, IFinSightClient> hubContext)
         {
             _context = context;
             _logger = logger;
             _configuration = configuration;
+            _configuration = configuration;
             _userManager = userManager;
             _emailService = emailService;
+            _hubContext = hubContext;
         }
 
         [HttpPost("cfo-alerts")]
@@ -88,6 +92,13 @@ namespace BackEnd.Controllers
 
                 await _context.SaveChangesAsync();
                 _logger.LogInformation($"Successfully processed LangFlow Webhook for Forecast {payload.ForecastId}");
+
+                await _hubContext.Clients.All.ReceiveForecastUpdate(payload.ForecastId, forecast.CompanyId.GetValueOrDefault());
+                
+                if (alertsToSend.Any())
+                {
+                    await _hubContext.Clients.All.ReceiveAlertUpdate(forecast.CompanyId.GetValueOrDefault());
+                }
 
                 var users = await _userManager.Users
                     .Where(u => u.CompanyId == forecast.CompanyId && u.Email != null && u.Email != "")

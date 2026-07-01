@@ -84,7 +84,7 @@ namespace BackEnd.Controllers
             }
 
             await EnsureUserCompanyAsync(user);
-            await _forecastingJob.ExecuteAsync();
+            await _forecastingJob.ExecuteAsync(user.CompanyId);
 
             return await GetLatestForecast();
         }

@@ -4,8 +4,11 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using BackEnd.Models;
+using BackEnd.Models.ErrorModels;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+
+using Microsoft.Extensions.DependencyInjection;
 
 namespace BackEnd.Services
 {
@@ -14,12 +17,18 @@ namespace BackEnd.Services
         private readonly HttpClient _httpClient;
         private readonly IConfiguration _configuration;
         private readonly ILogger<LangFlowOrchestratorClient> _logger;
+        private readonly IServiceScopeFactory _scopeFactory;
 
-        public LangFlowOrchestratorClient(HttpClient httpClient, IConfiguration configuration, ILogger<LangFlowOrchestratorClient> logger)
+        public LangFlowOrchestratorClient(
+            HttpClient httpClient, 
+            IConfiguration configuration, 
+            ILogger<LangFlowOrchestratorClient> logger,
+            IServiceScopeFactory scopeFactory)
         {
             _httpClient = httpClient;
             _configuration = configuration;
             _logger = logger;
+            _scopeFactory = scopeFactory;
         }
 
         // ── Existing: CFO analysis flow ───────────────────────────────────────────
@@ -34,6 +43,7 @@ namespace BackEnd.Services
                 if (string.IsNullOrEmpty(langFlowUrl))
                 {
                     _logger.LogWarning("LangFlow:WebhookUrl is not configured. Skipping async trigger.");
+                    await UpdateForecastErrorAsync(forecastId, "AI Assistant is not configured.");
                     return;
                 }
 
@@ -50,6 +60,32 @@ namespace BackEnd.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to trigger LangFlow CFO analysis");
+                using (var scope = _scopeFactory.CreateScope())
+                {
+                    var context = scope.ServiceProvider.GetRequiredService<BackEnd.Context.FinSightContext>();
+                    Utilities.ErrorLogging(context, ex, $"Failed to trigger LangFlow CFO analysis for Forecast {forecastId}", "SystemJob");
+                }
+                await UpdateForecastErrorAsync(forecastId, "The AI Assistant encountered an error (e.g., token rate limit exceeded). Please try again later.");
+                throw; // Rethrow to ensure Hangfire marks the job as failed
+            }
+        }
+
+        private async Task UpdateForecastErrorAsync(int forecastId, string errorMessage)
+        {
+            try
+            {
+                using var scope = _scopeFactory.CreateScope();
+                var context = scope.ServiceProvider.GetRequiredService<BackEnd.Context.FinSightContext>();
+                var forecast = await context.Forecasts.FindAsync(forecastId);
+                if (forecast != null)
+                {
+                    forecast.AIExplanation = errorMessage;
+                    await context.SaveChangesAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to update forecast with error message.");
             }
         }
 
@@ -82,6 +118,11 @@ namespace BackEnd.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to call LangFlow RAG chat");
+                using (var scope = _scopeFactory.CreateScope())
+                {
+                    var context = scope.ServiceProvider.GetRequiredService<BackEnd.Context.FinSightContext>();
+                    Utilities.ErrorLogging(context, ex, "Failed to call LangFlow RAG chat", "SystemJob");
+                }
                 return "I could not process your request at this time. Please try again.";
             }
         }
