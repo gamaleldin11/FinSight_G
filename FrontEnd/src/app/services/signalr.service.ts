@@ -1,27 +1,40 @@
-import { Injectable } from '@angular/core';
-import * as signalR from '@microsoft/signalr';
-import { Subject } from 'rxjs';
-import { environment } from '../../environments/environment';
+import { Injectable } from "@angular/core";
+import * as signalR from "@microsoft/signalr";
+import { Subject } from "rxjs";
+import { environment } from "../../environments/environment";
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: "root",
 })
 export class SignalrService {
   private hubConnection: signalR.HubConnection | undefined;
+  private isStarting = false;
+  private connectionStarted = false;
 
   // Observables for components to subscribe to
-  private forecastUpdateSource = new Subject<{ forecastId: number, companyId: number }>();
+  private forecastUpdateSource = new Subject<{
+    forecastId: number;
+    companyId: number;
+  }>();
   forecastUpdate$ = this.forecastUpdateSource.asObservable();
 
   private alertUpdateSource = new Subject<{ companyId: number }>();
   alertUpdate$ = this.alertUpdateSource.asObservable();
 
-  constructor() { }
+  constructor() {}
 
-  public startConnection = () => {
+  public startConnection(): void {
+    if (this.connectionStarted || this.isStarting) {
+      return;
+    }
+
+    this.isStarting = true;
+
     // Determine the base URL from the environment (defaulting to empty string for relative paths if proxy is used)
-    const baseUrl = environment.apiUrl ? environment.apiUrl.replace('/api', '') : '';
-    
+    const baseUrl = environment.apiUrl
+      ? environment.apiUrl.replace("/api", "")
+      : "";
+
     this.hubConnection = new signalR.HubConnectionBuilder()
       .withUrl(`${baseUrl}/hubs/finsight`, {
         // skipNegotiation: true,
@@ -30,23 +43,33 @@ export class SignalrService {
       .withAutomaticReconnect()
       .build();
 
+    this.addListeners();
+
     this.hubConnection
       .start()
-      .then(() => console.log('SignalR Connection started'))
-      .catch(err => console.log('Error while starting SignalR connection: ' + err));
-
-    this.addListeners();
+      .then(() => {
+        this.connectionStarted = true;
+        this.isStarting = false;
+        console.log("SignalR Connection started");
+      })
+      .catch((err) => {
+        this.isStarting = false;
+        console.log("Error while starting SignalR connection: " + err);
+      });
   }
 
-  private addListeners = () => {
+  private addListeners(): void {
     if (!this.hubConnection) return;
 
-    this.hubConnection.on('ReceiveForecastUpdate', (forecastId: number, companyId: number) => {
-      console.log(`Forecast updated via SignalR for company ${companyId}`);
-      this.forecastUpdateSource.next({ forecastId, companyId });
-    });
+    this.hubConnection.on(
+      "ReceiveForecastUpdate",
+      (forecastId: number, companyId: number) => {
+        console.log(`Forecast updated via SignalR for company ${companyId}`);
+        this.forecastUpdateSource.next({ forecastId, companyId });
+      },
+    );
 
-    this.hubConnection.on('ReceiveAlertUpdate', (companyId: number) => {
+    this.hubConnection.on("ReceiveAlertUpdate", (companyId: number) => {
       console.log(`Alerts updated via SignalR for company ${companyId}`);
       this.alertUpdateSource.next({ companyId });
     });
