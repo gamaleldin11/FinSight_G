@@ -194,6 +194,8 @@ namespace BackEnd
             builder.Services.AddScoped<IScenarioForecastService, ScenarioForecastService>();
             // IScenarioLangFlowOrchestratorClient is already registered above as an HttpClient
 
+            builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
+
 
             var app = builder.Build();
 

@@ -42,7 +42,21 @@ export class LoginComponent implements OnInit {
       }))
       .subscribe({
         next: () => {
-          this.router.navigate(['/app/dashboard']);
+
+          const role = this.auth.getRole();
+
+          console.log('Logged in role:', role);
+
+          if (role === 'Admin') {
+
+            this.router.navigate(['/app/admin-dashboard']);
+
+          } else {
+
+            this.router.navigate(['/app/dashboard']);
+
+          }
+
         },
         error: (err) => {
           console.error('Login error:', err);
