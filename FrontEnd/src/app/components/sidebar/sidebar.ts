@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { ThemeService, AppTheme } from '../../services/theme.service';
+import { AuthService } from '../../services/auth.service';
 
 interface SidebarItem {
   label: string;
@@ -12,18 +13,97 @@ interface SidebarItem {
   templateUrl: './sidebar.html',
   styleUrls: ['./sidebar.css']
 })
-export class SidebarComponent {
-  menuItems: SidebarItem[] = [
-    { label: 'CFO Dashboard', route: '/app/dashboard', icon: 'grid' },
-    { label: 'Alerts', route: '/app/alerts', icon: 'bell' },
-    { label: 'Invoices & Bills', route: '/app/invoices', icon: 'document' },
-    { label: 'Scenario Simulator', route: '/app/scenarios', icon: 'sparkles' },
-    { label: 'Dataset Viewer', route: '/app/dataset', icon: 'upload' },
-    { label: 'Data Upload', route: '/app/upload', icon: 'upload' },
-    { label: 'AI Assistant', route: '/app/assistant', icon: 'sparkles' }
+export class SidebarComponent implements OnInit {
+
+  role = '';
+
+  menuItems: SidebarItem[] = [];
+
+  constructor(
+    private themeService: ThemeService,
+    private authService: AuthService
+  ) {}
+
+  ngOnInit(): void {
+    this.role = this.authService.getRole();
+
+    if (this.role === 'Admin') {
+      this.menuItems = this.adminMenu;
+    } else {
+      this.menuItems = this.userMenu;
+    }
+  }
+
+  // =========================
+  // USER MENU
+  // =========================
+
+  userMenu: SidebarItem[] = [
+    {
+      label: 'CFO Dashboard',
+      route: '/app/dashboard',
+      icon: 'grid'
+    },
+    {
+      label: 'Alerts',
+      route: '/app/alerts',
+      icon: 'bell'
+    },
+    {
+      label: 'Invoices & Bills',
+      route: '/app/invoices',
+      icon: 'document'
+    },
+    {
+      label: 'Scenario Simulator',
+      route: '/app/scenarios',
+      icon: 'sparkles'
+    },
+    {
+      label: 'Dataset Viewer',
+      route: '/app/dataset',
+      icon: 'upload'
+    },
+    {
+      label: 'Data Upload',
+      route: '/app/upload',
+      icon: 'upload'
+    },
+    {
+      label: 'AI Assistant',
+      route: '/app/assistant',
+      icon: 'sparkles'
+    }
   ];
 
-  constructor(private themeService: ThemeService) {}
+  // =========================
+  // ADMIN MENU
+  // =========================
+
+  adminMenu: SidebarItem[] = [
+
+    {
+      label: 'Admin Dashboard',
+      route: '/app/admin-dashboard',
+      icon: 'grid'
+    },
+    {
+      label: 'Companies',
+      route: '/app/companies',
+      icon: 'upload'
+    },
+    {
+      label: 'Users',
+      route: '/app/users',
+      icon: 'upload'
+    },
+    {
+      label: 'Reports',
+      route: '/app/reports',
+      icon: 'grid'
+    }
+
+  ];
 
   get currentTheme(): AppTheme {
     return this.themeService.currentTheme;
@@ -32,4 +112,5 @@ export class SidebarComponent {
   toggleTheme(): void {
     this.themeService.toggleTheme();
   }
+
 }

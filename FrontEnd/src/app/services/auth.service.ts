@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { TokenService } from './token.service';
+import { JwtHelperService } from '@auth0/angular-jwt';
 
 export interface LoginRequest {
   userName: string;
@@ -32,6 +33,9 @@ export interface UpdateCashThresholdRequest {
   providedIn: 'root'
 })
 export class AuthService {
+
+  private jwtHelper = new JwtHelperService();
+
   constructor(private http: HttpClient, private tokenService: TokenService) {}
 
   login(request: LoginRequest): Observable<LoginResponse> {
@@ -69,4 +73,20 @@ export class AuthService {
     const body: UpdateCashThresholdRequest = { cashThreshold };
     return this.http.put<{ message: string; cashThreshold: number }>(`${environment.apiUrl}/Account/company/cash-threshold`, body);
   }
+
+  getRole(): string {
+
+    const token = this.tokenService.getToken();
+
+    if (!token) {
+        return '';
+    }
+
+    const decoded = this.jwtHelper.decodeToken(token);
+
+    console.log('Decoded JWT:', decoded);
+
+    return decoded['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] || '';
+}
+
 }

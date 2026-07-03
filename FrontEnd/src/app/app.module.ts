@@ -37,6 +37,9 @@ import { InvestorComparisonComponent } from "./Pages/scenario-simulator/investor
 import { AlertListComponent } from "./components/alerts-list/alerts-list.component";
 import { AlertCardComponent } from "./components/alert-card/alert-card.component";
 import { ChatWidgetComponent } from "./components/chat-widget/chat-widget.component";
+import { AdminDashboardComponent } from "./components/admin-dashboard/admin-dashboard";
+import { CompaniesComponent } from "./components/company/company";
+import { UsersComponent } from "./components/user/user";
 
 @NgModule({
   declarations: [
@@ -63,7 +66,10 @@ import { ChatWidgetComponent } from "./components/chat-widget/chat-widget.compon
     InvestorFormComponent,
     EventFormComponent,
     ScenarioResultsComponent,
-    InvestorComparisonComponent
+    InvestorComparisonComponent,
+    AdminDashboardComponent,
+    CompaniesComponent,
+    UsersComponent
   ],
   imports: [
     BrowserModule,
