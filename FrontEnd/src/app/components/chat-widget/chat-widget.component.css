@@ -109,6 +109,30 @@
   opacity: 0.85;
 }
 
+.chat-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.chat-expand-btn {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 6px;
+  opacity: 0.9;
+  transition: background 0.15s ease;
+  text-decoration: none;
+}
+
+.chat-expand-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
 .chat-close {
   background: transparent;
   border: none;
@@ -187,6 +211,11 @@
   color: var(--text-primary, #0f172a);
   border: 1px solid var(--border-color, rgba(15, 23, 42, 0.08));
   border-bottom-left-radius: 4px;
+}
+
+.message-bubble.error-bubble {
+  border-color: rgba(239, 68, 68, 0.4);
+  background: rgba(239, 68, 68, 0.06);
 }
 
 .message-text {

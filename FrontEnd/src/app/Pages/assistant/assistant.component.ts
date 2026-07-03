@@ -3,15 +3,15 @@ import {
   OnInit,
   ViewChild,
   ElementRef,
-  AfterViewChecked
+  AfterViewChecked,
+  inject,
+  signal
 } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ChatService } from '../../services/chat.service';
-
-interface ChatMessage {
-  sender: 'user' | 'cfo';
-  text: string;
-  timestamp: Date;
-}
+import { ChatSessionStore } from '../../services/chat-session.store';
+import { ChatSession } from '../../Models/chat-session.model';
 
 @Component({
   selector: 'app-assistant',
@@ -21,23 +21,17 @@ interface ChatMessage {
 export class AssistantComponent implements OnInit, AfterViewChecked {
   @ViewChild('messagesContainer') private messagesContainer?: ElementRef<HTMLDivElement>;
 
+  private chatService = inject(ChatService);
+  readonly store = inject(ChatSessionStore);
+
   userInput = '';
-  isTyping = false;
-  sessionId = '';
-  messages: ChatMessage[] = [
-    {
-      sender: 'cfo',
-      text: 'Hello! I am your virtual CFO. Ask me anything about your current cash position, safety thresholds, or expense optimization strategy.',
-      timestamp: new Date()
-    }
-  ];
+  isTyping = signal(false);
 
   private shouldScroll = false;
 
-  constructor(private chatService: ChatService) {}
-
   ngOnInit(): void {
-    this.sessionId = this.generateSessionId();
+    // Guarantee at least one session exists when the page loads
+    this.store.ensureDefaultSession();
   }
 
   ngAfterViewChecked(): void {
@@ -47,44 +41,51 @@ export class AssistantComponent implements OnInit, AfterViewChecked {
     }
   }
 
+  // ── Session management ───────────────────────────────────────────────
+
+  newChat(): void {
+    const label = `Session ${this.store.sessions().length + 1}`;
+    this.store.createSession(label);
+    this.shouldScroll = true;
+  }
+
+  selectSession(session: ChatSession): void {
+    this.store.setActiveSession(session.id);
+    this.shouldScroll = true;
+  }
+
+  // ── Messaging ────────────────────────────────────────────────────────
+
   sendMessage(): void {
     const text = this.userInput.trim();
-    if (!text || this.isTyping) {
-      return;
-    }
+    const sessionId = this.store.activeSessionId();
+    if (!text || this.isTyping() || !sessionId) return;
 
-    this.messages.push({
-      sender: 'user',
-      text,
-      timestamp: new Date()
-    });
-
+    this.store.appendMessage(sessionId, { sender: 'user', text, timestamp: new Date() });
     this.userInput = '';
-    this.isTyping = true;
+    this.isTyping.set(true);
     this.shouldScroll = true;
 
-    this.chatService.ask(text, this.sessionId).subscribe({
+    this.chatService.ask(text, sessionId).subscribe({
       next: (res) => {
-        if (res.sessionId) {
-          this.sessionId = res.sessionId;
-        }
-        this.isTyping = false;
-        this.messages.push({
-          sender: 'cfo',
+        this.store.appendMessage(sessionId, {
+          sender: 'ai',
           text: res.answer,
-          timestamp: new Date()
+          timestamp: new Date(),
         });
+        this.isTyping.set(false);
         this.shouldScroll = true;
       },
       error: () => {
-        this.isTyping = false;
-        this.messages.push({
-          sender: 'cfo',
-          text: 'Sorry, I am having trouble connecting to my cognitive services. Please try again.',
-          timestamp: new Date()
+        this.store.appendMessage(sessionId, {
+          sender: 'ai',
+          text: 'Sorry, I am having trouble reaching my cognitive services. Please try again.',
+          timestamp: new Date(),
+          isError: true,
         });
+        this.isTyping.set(false);
         this.shouldScroll = true;
-      }
+      },
     });
   }
 
@@ -93,19 +94,12 @@ export class AssistantComponent implements OnInit, AfterViewChecked {
     this.sendMessage();
   }
 
-  private generateSessionId(): string {
-    const cryptoObj = window.crypto as Crypto | undefined;
-    if (cryptoObj?.randomUUID) {
-      return cryptoObj.randomUUID();
-    }
-    return 'sess-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  trackById(_: number, item: { id: string }): string {
+    return item.id;
   }
 
   private scrollToBottom(): void {
     const el = this.messagesContainer?.nativeElement;
-    if (el) {
-      el.scrollTop = el.scrollHeight;
-    }
+    if (el) el.scrollTop = el.scrollHeight;
   }
 }
-

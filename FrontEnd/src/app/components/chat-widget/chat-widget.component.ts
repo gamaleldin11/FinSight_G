@@ -4,64 +4,64 @@ import {
   OnDestroy,
   ViewChild,
   ElementRef,
-  AfterViewChecked
+  AfterViewChecked,
+  inject,
+  signal
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, NavigationEnd } from '@angular/router';
+import { Router, NavigationEnd, RouterModule } from '@angular/router';
 import { Subscription, filter } from 'rxjs';
 import { ChatService } from '../../services/chat.service';
 import { AuthService } from '../../services/auth.service';
-
-interface ChatMessage {
-  sender: 'user' | 'ai';
-  text: string;
-  timestamp: Date;
-}
+import { ChatSessionStore } from '../../services/chat-session.store';
 
 @Component({
   selector: 'app-chat-widget',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './chat-widget.component.html',
   styleUrls: ['./chat-widget.component.css'],
 })
 export class ChatWidgetComponent implements OnInit, OnDestroy, AfterViewChecked {
   @ViewChild('messagesContainer') private messagesContainer?: ElementRef<HTMLDivElement>;
 
-  isLoggedIn = false;
-  isOpen = false;
-  isLoading = false;
-  userInput = '';
-  sessionId = '';
-  messages: ChatMessage[] = [];
+  // ── Dependencies ─────────────────────────────────────────────────────
+  private chatService = inject(ChatService);
+  private authService = inject(AuthService);
+  private router      = inject(Router);
+  readonly store      = inject(ChatSessionStore);
+
+  // ── Local UI state ───────────────────────────────────────────────────
+  isLoggedIn  = false;
+  isOpen      = signal(false);
+  /** True when on /app/assistant — hides the bubble entirely */
+  isHidden    = signal(false);
+  isLoading   = signal(false);
+  userInput   = '';
 
   private shouldScroll = false;
   private routerSub?: Subscription;
 
-  constructor(
-    private chatService: ChatService,
-    private authService: AuthService,
-    private router: Router
-  ) {}
-
   ngOnInit(): void {
-    this.sessionId = this.generateSessionId();
-    this.resetConversation();
-
-    // Evaluate auth state now and re-evaluate after every navigation
-    // (login redirects to the dashboard, logout redirects to /login).
+    this.store.ensureDefaultSession();
     this.isLoggedIn = this.authService.isAuthenticated;
+
+    // Set initial hidden state (handles deep-links to /assistant on load)
+    this.isHidden.set(this.router.url.includes('/app/assistant'));
+
     this.routerSub = this.router.events
-      .pipe(filter((e) => e instanceof NavigationEnd))
-      .subscribe(() => {
+      .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
+      .subscribe((e: NavigationEnd) => {
+        // Auth state tracking
         const loggedIn = this.authService.isAuthenticated;
         if (!loggedIn && this.isLoggedIn) {
-          // User just signed out — close the panel and clear the thread.
-          this.isOpen = false;
-          this.resetConversation();
+          this.isOpen.set(false);
         }
         this.isLoggedIn = loggedIn;
+
+        // Hide bubble on the dedicated assistant page (hash routing)
+        this.isHidden.set(e.urlAfterRedirects.includes('/app/assistant'));
       });
   }
 
@@ -77,76 +77,49 @@ export class ChatWidgetComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   toggle(): void {
-    this.isOpen = !this.isOpen;
-    if (this.isOpen) {
-      this.shouldScroll = true;
-    }
+    this.isOpen.update(v => !v);
+    if (this.isOpen()) this.shouldScroll = true;
   }
 
   sendMessage(): void {
-    const text = this.userInput.trim();
-    if (!text || this.isLoading) {
-      return;
-    }
+    const text      = this.userInput.trim();
+    const sessionId = this.store.activeSessionId();
+    if (!text || this.isLoading() || !sessionId) return;
 
-    this.messages.push({ sender: 'user', text, timestamp: new Date() });
+    this.store.appendMessage(sessionId, { sender: 'user', text, timestamp: new Date() });
     this.userInput = '';
-    this.isLoading = true;
+    this.isLoading.set(true);
     this.shouldScroll = true;
 
-    this.chatService.ask(text, this.sessionId).subscribe({
+    this.chatService.ask(text, sessionId).subscribe({
       next: (res) => {
-        // Keep reusing the session the backend confirms for this conversation.
-        if (res.sessionId) {
-          this.sessionId = res.sessionId;
-        }
-        this.messages.push({
+        this.store.appendMessage(sessionId, {
           sender: 'ai',
           text: res.answer,
           timestamp: new Date(),
         });
-        this.isLoading = false;
+        this.isLoading.set(false);
         this.shouldScroll = true;
       },
       error: () => {
-        this.messages.push({
+        this.store.appendMessage(sessionId, {
           sender: 'ai',
           text: 'Sorry, something went wrong while reaching the assistant. Please try again.',
           timestamp: new Date(),
+          isError: true,
         });
-        this.isLoading = false;
+        this.isLoading.set(false);
         this.shouldScroll = true;
       },
     });
   }
 
-  trackByIndex(index: number): number {
-    return index;
-  }
-
-  private resetConversation(): void {
-    this.sessionId = this.generateSessionId();
-    this.messages = [
-      {
-        sender: 'ai',
-        text: 'Hi! I’m your FinSight assistant. Ask me anything about your finances.',
-        timestamp: new Date(),
-      },
-    ];
-  }
-
-  private generateSessionId(): string {
-    const cryptoObj = window.crypto as Crypto | undefined;
-    if (cryptoObj?.randomUUID) {
-      return cryptoObj.randomUUID();
-    }
-    return 'sess-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  trackById(_: number, item: { id: string }): string {
+    return item.id;
   }
 
   private scrollToBottom(): void {
     const el = this.messagesContainer?.nativeElement;
-    if (el) {
-      el.scrollTop = el.scrollHeight;
-    }
+    if (el) el.scrollTop = el.scrollHeight;
   }
 }

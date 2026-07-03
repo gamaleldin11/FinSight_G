@@ -4,7 +4,7 @@
 --              so that the 45% percentile date aligns exactly with Today.
 -- =======================================================================================
 
-USE [FinSight]; -- Change to your actual database name if different
+USE [db57832]; -- Change to your actual database name if different
 GO
 
 -- 1. Get Min and Max dates from the ALREADY aggregated table
