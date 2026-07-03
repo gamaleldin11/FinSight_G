@@ -13,19 +13,21 @@
     width:100%;
 }
 
-.dashboard{
+.admin-dashboard{
 
     width:100%;
     min-height:100vh;
 
     padding:32px;
 
-    background:#071722;
-
-    color:#fff;
+    background:var(--bg-app);
+    color:var(--text-primary);
 
     font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
 
+    transition:
+        background .3s ease,
+        color .3s ease;
 }
 
 /* ===================================================
@@ -54,21 +56,21 @@
 
     margin-bottom:8px;
 
-    color:#ffffff;
+    color:var(--text-primary);
 
 }
 
 .dashboard-header p{
 
-    color:#8da6bb;
+    color:var(--text-secondary);
 
     font-size:18px;
 
 }
 
-.dashboard-tag{
+.welcome-text{
 
-    color:#31b6ff;
+    color:var(--accent);
 
     font-size:18px;
 
@@ -79,51 +81,91 @@
 /* ===================================================
    HEADER BUTTONS
 =================================================== */
-.header-right {
-    display: flex;
-    gap: 16px; /* 👈 space between buttons */
-    align-items: center;
+
+.header-right{
+
+    display:flex;
+
+    gap:16px;
+
+    align-items:center;
+
 }
 
-.primary-btn {
-    background: #25c6ff;
-    color: #04141f;
-    border: none;
-    padding: 16px 28px;
-    border-radius: 12px;
-    font-weight: 600;
-    cursor: pointer;
+.primary-btn{
+
+    background:var(--accent);
+
+    color:#04141f;
+
+    border:none;
+
+    padding:16px 28px;
+
+    border-radius:12px;
+
+    font-weight:600;
+
+    cursor:pointer;
+
+    transition:all .3s ease;
+
 }
 
-.primary-btn:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 12px 25px rgba(37,198,255,.35);
+.primary-btn:hover{
+
+    transform:translateY(-3px);
+
+    box-shadow:0 12px 25px rgba(37,198,255,.35);
+
 }
 
-.outline-btn {
-    background: transparent;
-    color: white;
-    border: 1px solid rgba(255,255,255,.2);
-    padding: 16px 28px;
-    border-radius: 12px;
-    cursor: pointer;
+.outline-btn{
+
+    background:transparent;
+
+    color:var(--text-primary);
+
+    border:1px solid var(--border-color);
+
+    padding:16px 28px;
+
+    border-radius:12px;
+
+    cursor:pointer;
+
+    transition:all .3s ease;
+
 }
 
-.outline-btn:hover {
-    background: #122433;
+.outline-btn:hover{
+
+    background:var(--bg-surface-2);
+
 }
 
-.logout-btn {
-    background: transparent;
-    color: #ff5a5a;
-    border: 1px solid rgba(255,90,90,.3);
-    padding: 16px 28px;
-    border-radius: 12px;
-    cursor: pointer;
+.logout-btn{
+
+    background:transparent;
+
+    color:#ff5a5a;
+
+    border:1px solid rgba(255,90,90,.30);
+
+    padding:16px 28px;
+
+    border-radius:12px;
+
+    cursor:pointer;
+
+    transition:all .3s ease;
+
 }
 
-.logout-btn:hover {
-    background: rgba(255,90,90,.1);
+.logout-btn:hover{
+
+    background:rgba(255,90,90,.12);
+
 }
 
 /* ===================================================
@@ -148,23 +190,17 @@
 
 .kpi-card{
 
-    background:#0d2230;
+    background:var(--bg-surface);
 
-    border:1px solid rgba(255,255,255,.05);
+    border:1px solid var(--border-color);
 
     border-radius:18px;
 
     padding:24px;
 
-    display:flex;
+    transition:.3s;
 
-    justify-content:space-between;
-
-    align-items:center;
-
-    transition:.25s;
-
-    box-shadow:0 8px 30px rgba(0,0,0,.22);
+    box-shadow:var(--card-shadow);
 
 }
 
@@ -172,25 +208,23 @@
 
     transform:translateY(-6px);
 
-    box-shadow:0 20px 40px rgba(0,0,0,.35);
+    box-shadow:0 18px 40px rgba(0,0,0,.18);
 
 }
 
-/* ===================================================
-   KPI CONTENT
-=================================================== */
-
-.kpi-content{
+.kpi-top{
 
     display:flex;
 
-    flex-direction:column;
+    justify-content:space-between;
+
+    align-items:center;
 
 }
 
-.kpi-content span{
+.kpi-title{
 
-    color:#9fb2c3;
+    color:var(--text-secondary);
 
     font-size:13px;
 
@@ -198,91 +232,22 @@
 
     letter-spacing:1px;
 
-    margin-bottom:12px;
-
     font-weight:600;
 
 }
 
-.kpi-content h2{
+.kpi-card h2{
 
-    color:white;
+    margin-top:10px;
+
+    color:var(--text-primary);
 
     font-size:42px;
 
     font-weight:700;
 
-    margin-bottom:10px;
-
 }
 
-.kpi-content small{
-
-    color:#27d980;
-
-    font-size:16px;
-
-    font-weight:600;
-
-}
-
-/* ===================================================
-   KPI ICON
-=================================================== */
-
-.kpi-icon{
-
-    width:72px;
-
-    height:72px;
-
-    border-radius:18px;
-
-    display:flex;
-
-    align-items:center;
-
-    justify-content:center;
-
-    font-size:30px;
-
-    color:white;
-
-}
-
-/* Individual Colors */
-
-.companies .kpi-icon{
-
-    background:rgba(37,198,255,.15);
-
-    color:#25c6ff;
-
-}
-
-.users .kpi-icon{
-
-    background:rgba(161,107,255,.15);
-
-    color:#b27cff;
-
-}
-
-.revenue .kpi-icon{
-
-    background:rgba(39,217,128,.15);
-
-    color:#27d980;
-
-}
-
-.expenses .kpi-icon{
-
-    background:rgba(255,107,107,.15);
-
-    color:#ff6b6b;
-
-}
 
 /* ===================================================
    CARD EFFECT
@@ -290,15 +255,15 @@
 
 .dashboard-card{
 
-    background:#0d2230;
+    background:var(--bg-surface);
 
     border-radius:18px;
 
-    border:1px solid rgba(255,255,255,.05);
+    border:1px solid var(--border-color);
 
-    box-shadow:0 10px 30px rgba(0,0,0,.25);
+    box-shadow:var(--card-shadow);
 
-    transition:.25s;
+    transition:all .3s ease;
 
 }
 
@@ -306,15 +271,13 @@
 
     transform:translateY(-5px);
 
-    box-shadow:0 22px 45px rgba(0,0,0,.35);
-
 }
 
 /* ===================================================
    FADE IN
 =================================================== */
 
-.dashboard{
+.admin-dashboard{
 
     animation:fadeIn .45s ease;
 
@@ -358,13 +321,23 @@
 
 .dashboard-card{
 
-    background:#0d2230;
+    background:var(--bg-surface);
 
     border-radius:18px;
 
     padding:24px;
 
-    border:1px solid rgba(255,255,255,.06);
+    border:1px solid var(--border-color);
+
+    box-shadow:var(--card-shadow);
+
+    transition:all .3s ease;
+
+}
+
+.dashboard-card:hover{
+
+    transform:translateY(-5px);
 
 }
 
@@ -382,7 +355,7 @@
 
 .card-header h3{
 
-    color:#ffffff;
+    color:var(--text-primary);
 
     font-size:22px;
 
@@ -394,14 +367,14 @@
 
     margin-top:4px;
 
-    color:#8fa5b8;
+    color:var(--text-secondary);
 
     font-size:14px;
 
 }
 
 /* ===================================================
-   DOUGHNUT
+   DOUGHNUT CHART
 =================================================== */
 
 .chart-container{
@@ -458,7 +431,7 @@
 
     display:block;
 
-    color:#fff;
+    color:var(--text-primary);
 
     margin-bottom:4px;
 
@@ -466,7 +439,7 @@
 
 .legend-item p{
 
-    color:#8fa5b8;
+    color:var(--text-secondary);
 
     font-size:14px;
 
@@ -546,7 +519,7 @@ table{
 
 thead{
 
-    border-bottom:1px solid rgba(255,255,255,.08);
+    border-bottom:1px solid var(--border-color);
 
 }
 
@@ -556,7 +529,7 @@ th{
 
     padding:16px;
 
-    color:#7e97aa;
+    color:var(--text-secondary);
 
     font-size:13px;
 
@@ -572,9 +545,9 @@ td{
 
     padding:18px 16px;
 
-    color:#ffffff;
+    color:var(--text-primary);
 
-    border-bottom:1px solid rgba(255,255,255,.05);
+    border-bottom:1px solid var(--border-color);
 
     font-size:15px;
 
@@ -588,12 +561,12 @@ tbody tr{
 
 tbody tr:hover{
 
-    background:#132d3d;
+    background:var(--bg-surface-2);
 
 }
 
 /* ===================================================
-   AVATARS
+   TABLE USER
 =================================================== */
 
 .table-user{
@@ -605,6 +578,10 @@ tbody tr:hover{
     gap:14px;
 
 }
+
+/* ===================================================
+   AVATARS
+=================================================== */
 
 .avatar{
 
@@ -698,7 +675,7 @@ tbody tr:hover{
 
 ::-webkit-scrollbar-thumb{
 
-    background:#274355;
+    background:var(--text-muted);
 
     border-radius:20px;
 
@@ -706,122 +683,390 @@ tbody tr:hover{
 
 ::-webkit-scrollbar-track{
 
-    background:#081923;
+    background:var(--bg-surface);
 
 }
 
 /* ===================================================
-   RESPONSIVE
+   CHARTS
 =================================================== */
 
-@media(max-width:1400px){
+.charts-grid{
 
-    .kpi-grid{
+    display:grid;
 
-        grid-template-columns:repeat(2,1fr);
+    grid-template-columns:1fr 2fr;
 
-    }
+    gap:24px;
 
-}
-
-@media(max-width:1100px){
-
-    .charts-grid{
-
-        grid-template-columns:1fr;
-
-    }
-
-    .table-grid{
-
-        grid-template-columns:1fr;
-
-    }
+    margin-bottom:30px;
 
 }
 
-@media(max-width:768px){
+.dashboard-card{
 
-    .dashboard{
+    background:var(--bg-surface);
 
-        padding:20px;
+    border-radius:18px;
 
-    }
+    padding:24px;
 
-    .dashboard-header{
+    border:1px solid var(--border-color);
 
-        flex-direction:column;
+    box-shadow:var(--card-shadow);
 
-        align-items:flex-start;
-
-        gap:25px;
-
-    }
-
-    .header-buttons{
-
-        width:100%;
-
-        flex-direction:column;
-
-    }
-
-    .btn{
-
-        width:100%;
-
-    }
-
-    .kpi-grid{
-
-        grid-template-columns:1fr;
-
-    }
-
-    .chart-container{
-
-        flex-direction:column;
-
-    }
-
-    .chart{
-
-        width:180px;
-
-        height:180px;
-
-    }
-
-    .line-chart{
-
-        height:260px;
-
-    }
+    transition:all .3s ease;
 
 }
 
-@media(max-width:500px){
+.dashboard-card:hover{
 
-    .dashboard-header h1{
+    transform:translateY(-5px);
 
-        font-size:34px;
+}
 
-    }
+.card-header{
 
-    .kpi-content h2{
+    display:flex;
 
-        font-size:30px;
+    justify-content:space-between;
 
-    }
+    align-items:center;
 
-    .avatar{
+    margin-bottom:24px;
 
-        width:36px;
+}
 
-        height:36px;
+.card-header h3{
 
-        font-size:14px;
+    color:var(--text-primary);
 
-    }
+    font-size:22px;
+
+    font-weight:600;
+
+}
+
+.card-header p{
+
+    margin-top:4px;
+
+    color:var(--text-secondary);
+
+    font-size:14px;
+
+}
+
+/* ===================================================
+   DOUGHNUT CHART
+=================================================== */
+
+.chart-container{
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:space-between;
+
+    gap:25px;
+
+}
+
+.chart{
+
+    width:230px;
+
+    height:230px;
+
+}
+
+.chart canvas{
+
+    width:100% !important;
+
+    height:100% !important;
+
+}
+
+.chart-legend{
+
+    flex:1;
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:18px;
+
+}
+
+.legend-item{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:14px;
+
+}
+
+.legend-item strong{
+
+    display:block;
+
+    color:var(--text-primary);
+
+    margin-bottom:4px;
+
+}
+
+.legend-item p{
+
+    color:var(--text-secondary);
+
+    font-size:14px;
+
+}
+
+.legend-color{
+
+    width:14px;
+
+    height:14px;
+
+    border-radius:50%;
+
+}
+
+.admin{
+
+    background:#4da3ff;
+
+}
+
+.owner{
+
+    background:#42d392;
+
+}
+
+.accountant{
+
+    background:#f8b84e;
+
+}
+
+/* ===================================================
+   LINE CHART
+=================================================== */
+
+.line-chart{
+
+    position:relative;
+
+    width:100%;
+
+    height:320px;
+
+}
+
+.line-chart canvas{
+
+    width:100% !important;
+
+    height:100% !important;
+
+}
+
+/* ===================================================
+   TABLES
+=================================================== */
+
+.table-grid{
+
+    display:grid;
+
+    grid-template-columns:1fr 1fr;
+
+    gap:24px;
+
+}
+
+table{
+
+    width:100%;
+
+    border-collapse:collapse;
+
+}
+
+thead{
+
+    border-bottom:1px solid var(--border-color);
+
+}
+
+th{
+
+    text-align:left;
+
+    padding:16px;
+
+    color:var(--text-secondary);
+
+    font-size:13px;
+
+    text-transform:uppercase;
+
+    font-weight:600;
+
+    letter-spacing:.6px;
+
+}
+
+td{
+
+    padding:18px 16px;
+
+    color:var(--text-primary);
+
+    border-bottom:1px solid var(--border-color);
+
+    font-size:15px;
+
+}
+
+tbody tr{
+
+    transition:.25s;
+
+}
+
+tbody tr:hover{
+
+    background:var(--bg-surface-2);
+
+}
+
+/* ===================================================
+   TABLE USER
+=================================================== */
+
+.table-user{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:14px;
+
+}
+
+/* ===================================================
+   AVATARS
+=================================================== */
+
+.avatar{
+
+    width:42px;
+
+    height:42px;
+
+    border-radius:50%;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    background:linear-gradient(135deg,#4da3ff,#2f80ed);
+
+    color:white;
+
+    font-weight:700;
+
+    flex-shrink:0;
+
+}
+
+.avatar.company{
+
+    border-radius:12px;
+
+    background:linear-gradient(135deg,#27d980,#15b46f);
+
+}
+
+/* ===================================================
+   ROLE BADGES
+=================================================== */
+
+.role{
+
+    display:inline-flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    padding:7px 14px;
+
+    border-radius:20px;
+
+    font-size:12px;
+
+    font-weight:700;
+
+    letter-spacing:.5px;
+
+}
+
+.admin-role{
+
+    background:rgba(77,163,255,.18);
+
+    color:#58b2ff;
+
+}
+
+.owner-role{
+
+    background:rgba(39,217,128,.18);
+
+    color:#39df8f;
+
+}
+
+.accountant-role{
+
+    background:rgba(248,184,78,.18);
+
+    color:#ffc857;
+
+}
+
+/* ===================================================
+   SCROLLBAR
+=================================================== */
+
+::-webkit-scrollbar{
+
+    width:8px;
+
+}
+
+::-webkit-scrollbar-thumb{
+
+    background:var(--text-muted);
+
+    border-radius:20px;
+
+}
+
+::-webkit-scrollbar-track{
+
+    background:var(--bg-surface);
 
 }
