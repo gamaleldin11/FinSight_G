@@ -4,12 +4,12 @@
   flex: 1;
   height: 100%;
 }
-.header-section{
-  margin-left: 6rem;
-}
+
 .chat-container {
   display: flex;
   flex-direction: column;
+  width: 100%;
+  justify-content: flex-start;
   height: calc(100vh - 220px);
   margin-top: var(--spacing-md);
   overflow: hidden;

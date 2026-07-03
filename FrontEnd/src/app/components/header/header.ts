@@ -9,7 +9,7 @@ import { AuthService } from '../../services/auth.service';
 export class HeaderComponent implements OnInit {
   userProfile: any;
 
-  currency: string = 'USD';
+  currency: string = 'E£';
   dateText: string = '';
 
   constructor(private authService: AuthService) {}

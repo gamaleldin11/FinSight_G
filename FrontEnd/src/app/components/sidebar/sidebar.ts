@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { ThemeService, AppTheme } from '../../services/theme.service';
 import { AuthService } from '../../services/auth.service';
 
@@ -21,7 +22,8 @@ export class SidebarComponent implements OnInit {
 
   constructor(
     private themeService: ThemeService,
-    private authService: AuthService
+    private authService: AuthService,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -114,4 +116,8 @@ export class SidebarComponent implements OnInit {
     this.themeService.toggleTheme();
   }
 
+  logout(): void {
+    this.authService.logout();
+    this.router.navigate(['/login']);
+  }
 }

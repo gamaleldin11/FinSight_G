@@ -1,14 +1,23 @@
 .threshold-card {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(145deg, rgba(0, 217, 255, 0.08), rgba(7, 17, 26, 0.95));
+  background: linear-gradient(
+    145deg,
+    rgba(0, 217, 255, 0.08),
+    var(--bg-surface) 95%
+  ) !important;
 }
 
 .threshold-card::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(120deg, transparent 0%, rgba(255,255,255,0.06) 45%, transparent 100%);
+  background: linear-gradient(
+    120deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.06) 45%,
+    transparent 100%
+  );
   pointer-events: none;
 }
 
@@ -41,11 +50,16 @@
 
 .threshold-editor-active {
   padding: 10px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-color);
   border-radius: 10px;
 }
-
+.threshold-input-card{
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px;
+}
 .threshold-label {
   font-size: 0.72rem;
   font-weight: 700;
@@ -63,9 +77,9 @@
 .threshold-input-row input {
   width: 100%;
   min-width: 0;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--border-color);
   border-radius: 10px;
-  background: rgba(3, 10, 16, 0.8);
+  background: var(--bg-surface-3);
   color: var(--text-primary);
   padding: 9px 10px;
   font-size: 0.95rem;
@@ -77,7 +91,16 @@
   border-color: var(--accent);
   box-shadow: 0 0 0 3px rgba(0, 217, 255, 0.2);
 }
+.threshold-actions{
+  display: flex;
+  flex-direction: row;
+  gap: 2px;
+}
+.primary-button,
+.link-button {
+  font-size: 0.82rem;
 
+}
 .threshold-action-btn,
 .link-button {
   border: none;
@@ -87,6 +110,7 @@
   cursor: pointer;
   padding: 0;
 }
+
 
 .threshold-action-btn {
   align-self: flex-start;
@@ -102,7 +126,8 @@
 
 .threshold-actions {
   display: flex;
-  justify-content: flex-end;
+  flex-direction: row;
+  gap: 2px;
 }
 
 .threshold-feedback {
@@ -130,7 +155,11 @@
   flex-direction: column;
   justify-content: space-between;
 }
-
+.kpi-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent-2);
+  box-shadow: var(--shadow-lg);
+}
 .kpi-label {
   font-size: 0.82rem;
   font-weight: 600;
@@ -149,21 +178,82 @@
 /* Badge specific stylings */
 .risk-indicator {
   font-weight: 700;
-  font-size: 1.1rem;
+  font-size: 2rem;
+  text-transform: uppercase;
+  text-align: center;
 }
 
-.risk-indicator.low {
-  color: var(--success);
+.card-low {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+  border-color: #047857 !important;
+  box-shadow: 0 10px 25px rgba(16, 185, 129, 0.22) !important;
+  transition: transform 0.25s ease, box-shadow 0.25s ease !important;
 }
 
-.risk-indicator.medium {
-  color: var(--warning);
+.card-medium {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+  border-color: #b45309 !important;
+  box-shadow: 0 10px 25px rgba(245, 158, 11, 0.22) !important;
+  transition: transform 0.25s ease, box-shadow 0.25s ease !important;
 }
 
-.risk-indicator.high {
-  color: var(--danger);
+.card-high {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+  border-color: #b91c1c !important;
+  box-shadow: 0 10px 25px rgba(239, 68, 68, 0.22) !important;
+  transition: transform 0.25s ease, box-shadow 0.25s ease !important;
 }
 
+/* Ensure elements inside colored risk cards have readable high contrast dark text */
+.card-low .kpi-label,
+.card-medium .kpi-label,
+.card-high .kpi-label {
+  color: rgba(3, 7, 18, 0.68) !important;
+}
+
+.card-low .kpi-value,
+.card-medium .kpi-value,
+.card-high .kpi-value {
+  color: #030712 !important;
+}
+
+.card-low .text-muted-desc,
+.card-medium .text-muted-desc,
+.card-high .text-muted-desc {
+  color: rgba(3, 7, 18, 0.72) !important;
+}
+
+/* Risk indicator card internal structure styles */
+.kpi-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.risk-warning-icon {
+  color: rgba(3, 7, 18, 0.65);
+  flex-shrink: 0;
+}
+
+.risk-value-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.risk-breach-badge {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(3, 7, 18, 0.12);
+  color: #030712;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  border: 1px solid rgba(3, 7, 18, 0.1);
+  display: inline-block;
+}
 /* Upcoming cash movements panel */
 .movements-panel {
   max-width: 1100px;
@@ -292,37 +382,9 @@
   line-height: 1.5;
 }
 
-/* Dashboard Header Styles */
-.dashboard-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 32px;
-  gap: 20px;
-}
-
-.header-text {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.header-subtitle {
-  font-size: 0.95rem !important;
-  font-weight: 500;
-  color: var(--text-secondary);
-  margin: 0;
-}
-
 .header-subtitle strong {
   color: var(--text-primary);
   font-weight: 700;
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
 }
 
 .action-btn {
@@ -397,7 +459,12 @@
 }
 
 .skeleton-pulse {
-  background: linear-gradient(90deg, var(--bg-surface-2) 25%, var(--bg-surface-3) 50%, var(--bg-surface-2) 75%);
+  background: linear-gradient(
+    90deg,
+    var(--bg-surface-2) 25%,
+    var(--bg-surface-3) 50%,
+    var(--bg-surface-2) 75%
+  );
   background-size: 200% 100%;
   animation: skeletonPulseLoad 1.5s infinite ease-in-out;
 }

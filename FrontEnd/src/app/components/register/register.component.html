@@ -1,55 +1,61 @@
 <main class="auth-layout">
   <form class="login-form" [formGroup]="registerForm" (ngSubmit)="submit()">
-    <p class="eyebrow">FinSight</p>
-    <h1>Create account</h1>
+    <div class="auth-header">
+      <span class="auth-logo">📈</span>
+      <p class="eyebrow">FinSight AI</p>
+      <h1>Create account</h1>
+      <p class="auth-subtitle">Set up your SMEs forecasting workspace</p>
+    </div>
 
-    <label>
-      Full name
-      <input formControlName="fullName" placeholder="Enter your full name" />
-      @if (isFieldInvalid('fullName')) {
-        <span class="form-field-error">Full name is required.</span>
-      }
-    </label>
+    <div class="form-fields">
+      <label>
+        Full name
+        <input formControlName="fullName" placeholder="Enter your full name" />
+        @if (isFieldInvalid('fullName')) {
+          <span class="form-field-error">Full name is required.</span>
+        }
+      </label>
 
-    <label>
-      User name
-      <input formControlName="userName" placeholder="Enter username" />
-      @if (isFieldInvalid('userName')) {
-        <span class="form-field-error">User name is required.</span>
-      }
-    </label>
+      <label>
+        User name
+        <input formControlName="userName" placeholder="Enter username" />
+        @if (isFieldInvalid('userName')) {
+          <span class="form-field-error">User name is required.</span>
+        }
+      </label>
 
-    <label>
-      Email address
-      <input type="email" formControlName="email" placeholder="Enter email address" />
-      @if (isFieldInvalid('email')) {
-        <span class="form-field-error">Please enter a valid email address.</span>
-      }
-    </label>
+      <label>
+        Email address
+        <input type="email" formControlName="email" placeholder="Enter email address" />
+        @if (isFieldInvalid('email')) {
+          <span class="form-field-error">Please enter a valid email address.</span>
+        }
+      </label>
 
-    <label>
-      Role
-      <select formControlName="role">
-        <option value="Owner">SME Owner</option>
-        <option value="Accountant">Accountant</option>
-      </select>
-    </label>
+      <label>
+        Role
+        <select formControlName="role">
+          <option value="Owner">SME Owner</option>
+          <option value="Accountant">Accountant</option>
+        </select>
+      </label>
 
-    <label>
-      Password
-      <input type="password" formControlName="password" placeholder="Enter password (min 8 chars)" />
-      @if (isFieldInvalid('password')) {
-        <span class="form-field-error">Password must be at least 8 characters.</span>
-      }
-    </label>
+      <label>
+        Password
+        <input type="password" formControlName="password" placeholder="Enter password (min 8 chars)" />
+        @if (isFieldInvalid('password')) {
+          <span class="form-field-error">Password must be at least 8 characters.</span>
+        }
+      </label>
 
-    <label>
-      Confirm password
-      <input type="password" formControlName="confirmPassword" placeholder="Confirm password" />
-      @if (registerForm.get('confirmPassword')?.hasError('passwordMismatch') && (registerForm.get('confirmPassword')?.dirty || registerForm.get('confirmPassword')?.touched)) {
-        <span class="form-field-error">Passwords do not match.</span>
-      }
-    </label>
+      <label>
+        Confirm password
+        <input type="password" formControlName="confirmPassword" placeholder="Confirm password" />
+        @if (registerForm.get('confirmPassword')?.hasError('passwordMismatch') && (registerForm.get('confirmPassword')?.dirty || registerForm.get('confirmPassword')?.touched)) {
+          <span class="form-field-error">Passwords do not match.</span>
+        }
+      </label>
+    </div>
 
     @if (error) {
       <p class="form-error">{{ error }}</p>

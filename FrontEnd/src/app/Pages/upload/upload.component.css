@@ -1,11 +1,4 @@
-.header-text {
-  margin-left: 8rem;
-}
-.header-subtitle {
-  font-size: 1.05rem;
-  color: var(--text-secondary);
-  margin: 0;
-}
+
 .upload-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -23,6 +16,13 @@
   text-align: center;
   transition: var(--transition-smooth);
   min-height: 320px;
+  min-width: 450px;
+}
+
+.upload-card:hover {
+  border: 1px dashed var(--accent);
+  cursor: pointer;
+
 }
 
 .upload-card.active {
@@ -263,9 +263,7 @@
     align-items: stretch;
     width: 100%;
   }
-  .header-text{
-    margin-left: 1rem;
-  }
+
   .card-icon-badge {
     margin: auto;
     margin-bottom: 1rem;
@@ -278,9 +276,7 @@
     align-items: stretch;
     width: 100%;
   }
-  .header-text{
-    margin-left: 0rem;
-  }
+
   .card-icon-badge {
     margin: auto;
     margin-bottom: 1rem;

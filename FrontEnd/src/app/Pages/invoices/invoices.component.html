@@ -1,10 +1,10 @@
 <div class="invoices-page">
   <div class="invoices-page__container">
     <!-- Top Header -->
-    <div class="page-header">
-      <div class="header-text">
+    <header class="dashboard-header">
+      <div class="header-title-area">
         <h1>Invoices & Bills Management</h1>
-        <p>
+        <p class="header-subtitle">
           Monitor customer receivables (AR), vendor payables (AP), track payment
           statuses, and record settlement actions.
         </p>
@@ -35,7 +35,7 @@
           Import Invoices CSV
         </a>
       </div>
-    </div>
+    </header>
 
     <!-- Loading Spinner -->
     <div class="loading-state" *ngIf="loading">

@@ -19,6 +19,7 @@ export class CashFlowChartComponent implements OnInit, OnChanges, AfterViewInit,
   public chart?: Chart<'line'>;
   public chartOptions: ChartConfiguration<'line'>['options'] = {};
   public riskLevel = 'LOW';
+  public currentTheme: AppTheme = 'dark';
 
   private themeSub?: Subscription;
 
@@ -29,6 +30,7 @@ export class CashFlowChartComponent implements OnInit, OnChanges, AfterViewInit,
    */
   ngOnInit(): void {
     this.themeSub = this.themeService.theme$.subscribe((theme) => {
+      this.currentTheme = theme;
       this.updateChartTheme(theme);
       this.renderChart();
     });
@@ -57,8 +59,11 @@ export class CashFlowChartComponent implements OnInit, OnChanges, AfterViewInit,
    * Forced to dark theme parameters to match the dashboard reference image.
    */
   private updateChartTheme(theme: AppTheme): void {
-    const textColor = '#94a3b8';
-    const gridColor = 'rgba(255, 255, 255, 0.04)';
+    const isLight = theme === 'light';
+    const textColor = isLight ? '#64748b' : '#94a3b8';
+    const gridColor = isLight ? 'rgba(15, 23, 42, 0.06)' : 'rgba(255, 255, 255, 0.04)';
+    const tooltipBg = isLight ? '#1e293b' : '#111827';
+    const tooltipBorder = isLight ? 'rgba(15, 23, 42, 0.1)' : 'rgba(255, 255, 255, 0.1)';
 
     this.chartOptions = {
       responsive: true,
@@ -73,7 +78,7 @@ export class CashFlowChartComponent implements OnInit, OnChanges, AfterViewInit,
         },
         tooltip: {
           enabled: true,
-          backgroundColor: '#111827',
+          backgroundColor: tooltipBg,
           titleColor: '#ffffff',
           titleFont: {
             family: 'Inter, system-ui, sans-serif',
@@ -85,7 +90,7 @@ export class CashFlowChartComponent implements OnInit, OnChanges, AfterViewInit,
             family: 'Inter, system-ui, sans-serif',
             size: 11
           },
-          borderColor: 'rgba(255, 255, 255, 0.1)',
+          borderColor: tooltipBorder,
           borderWidth: 1,
           padding: 10,
           displayColors: true,
@@ -168,8 +173,30 @@ export class CashFlowChartComponent implements OnInit, OnChanges, AfterViewInit,
       return;
     }
 
-    let historical = this.forecast?.historicalPoints || [];
-    const predicted = this.forecast?.predictedPoints || [];
+    let historical = this.forecast?.historicalPoints ? [...this.forecast.historicalPoints] : [];
+    let predicted = this.forecast?.predictedPoints ? [...this.forecast.predictedPoints] : [];
+
+    if (historical.length === 0 && predicted.length === 0) {
+      const today = new Date();
+      // Generate 10 historical points (one every 3 days, ending today)
+      for (let i = 10; i >= 1; i--) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i * 3);
+        historical.push({
+          date: d.toISOString(),
+          value: 0
+        });
+      }
+      // Generate 30 predicted points (one every 3 days, starting today)
+      for (let i = 0; i < 30; i++) {
+        const d = new Date(today);
+        d.setDate(today.getDate() + i * 3);
+        predicted.push({
+          date: d.toISOString(),
+          value: 0
+        });
+      }
+    }
 
     // Enforce 1/4 historical data and 3/4 forecasted data layout
     // Since forecast is 90 days, we take the last 30 historical points to achieve exactly a 1:3 ratio (30:90).
@@ -295,13 +322,14 @@ export class CashFlowChartComponent implements OnInit, OnChanges, AfterViewInit,
           const { x } = activePoint.element;
           const topY = chart.scales.y.top;
           const bottomY = chart.scales.y.bottom;
+          const isLight = this.currentTheme === 'light';
 
           ctx.save();
           ctx.beginPath();
           ctx.moveTo(x, topY);
           ctx.lineTo(x, bottomY);
           ctx.lineWidth = 1;
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+          ctx.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.15)' : 'rgba(255, 255, 255, 0.25)';
           ctx.stroke();
           ctx.restore();
         }

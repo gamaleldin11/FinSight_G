@@ -1,23 +1,29 @@
 <main class="auth-layout">
   <form class="login-form" [formGroup]="loginForm" (ngSubmit)="submit()">
-    <p class="eyebrow">FinSight</p>
-    <h1>Sign in</h1>
+    <div class="auth-header">
+      <span class="auth-logo">📈</span>
+      <p class="eyebrow">FinSight AI</p>
+      <h1>Sign in to workspace</h1>
+      <p class="auth-subtitle">Enter your credentials to access your forecast panel</p>
+    </div>
 
-    <label>
-      User name
-      <input formControlName="userName" placeholder="Enter username" />
-      @if (isFieldInvalid('userName')) {
-        <span class="form-field-error">User name is required.</span>
-      }
-    </label>
+    <div class="form-fields">
+      <label>
+        User name
+        <input formControlName="userName" placeholder="Enter username" />
+        @if (isFieldInvalid('userName')) {
+          <span class="form-field-error">User name is required.</span>
+        }
+      </label>
 
-    <label>
-      Password
-      <input type="password" formControlName="password" placeholder="Enter password" />
-      @if (isFieldInvalid('password')) {
-        <span class="form-field-error">Password must be at least 6 characters.</span>
-      }
-    </label>
+      <label>
+        Password
+        <input type="password" formControlName="password" placeholder="Enter password" />
+        @if (isFieldInvalid('password')) {
+          <span class="form-field-error">Password must be at least 6 characters.</span>
+        }
+      </label>
+    </div>
 
     @if (error) {
       <p class="form-error">{{ error }}</p>
