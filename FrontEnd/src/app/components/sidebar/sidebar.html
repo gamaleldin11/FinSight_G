@@ -10,7 +10,13 @@
 
     <div class="brand-text">
       <h2>FinSight</h2>
-      <span>VIRTUAL CFO</span>
+      <span>
+
+        {{ role === 'Admin'
+            ? 'ADMIN PORTAL'
+            : 'VIRTUAL CFO' }}
+
+      </span>
     </div>
   </div>
 

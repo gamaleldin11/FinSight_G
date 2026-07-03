@@ -1,0 +1,106 @@
+<div class="companies-page">
+
+  <!-- HEADER -->
+  <div class="page-header">
+    <h2>All Companies</h2>
+
+    <button class="add-btn" (click)="openCreateModal()">
+      + Add Company
+    </button>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-container">
+    <table class="companies-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Industry</th>
+          <th>Employee Count</th>
+          <th>Created At</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let company of companies">
+          <td>{{ company.name }}</td>
+          <td>{{ company.industry }}</td>
+          <td>{{ company.employeeCount }}</td>
+          <td>{{ company.createdAt | date }}</td>
+
+          <td class="actions">
+            <button class="icon-btn edit" (click)="openEditModal(company)">✏️</button>
+            <button class="icon-btn delete" (click)="deleteCompany(company.companyId)">🗑</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  
+  <div class="pagination">
+
+  <button
+      (click)="previousPage()"
+      [disabled]="page === 1">
+
+      Previous
+
+  </button>
+
+  <span>
+
+      Page {{page}} of {{totalPages}}
+
+  </span>
+
+  <button
+      (click)="nextPage()"
+      [disabled]="page === totalPages">
+
+      Next
+
+  </button>
+
+</div>
+
+  <!-- MODAL BACKDROP -->
+  <div class="modal-backdrop" *ngIf="showModal"></div>
+
+  <!-- CREATE / EDIT MODAL -->
+  <div class="modal" *ngIf="showModal">
+
+  <h3>{{ isEditMode ? 'Edit Company' : 'Add Company' }}</h3>
+
+  <form (ngSubmit)="saveCompany()">
+
+    <label>Name</label>
+    <input type="text" [(ngModel)]="form.name" name="name" required />
+
+    <label>Industry</label>
+    <input type="text" [(ngModel)]="form.industry" name="industry" />
+
+    <label>Employee Count</label>
+    <input type="number" [(ngModel)]="form.employeeCount" name="employeeCount" />
+
+    <label>Description</label>
+    <input type="text" [(ngModel)]="form.description" name="description" />
+
+    <label>Cash Balance</label>
+    <input type="number" [(ngModel)]="form.cashBalance" name="cashBalance" />
+
+    <label>Cash Threshold</label>
+    <input type="number" [(ngModel)]="form.cashThreshold" name="cashThreshold" />
+
+    <div class="modal-actions">
+      <button type="button" class="cancel" (click)="closeModal()">Cancel</button>
+      <button type="submit" class="save">
+        {{ isEditMode ? 'Update' : 'Create' }}
+      </button>
+    </div>
+
+  </form>
+
+</div>
+
+</div>

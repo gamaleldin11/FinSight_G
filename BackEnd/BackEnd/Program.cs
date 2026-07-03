@@ -203,6 +203,7 @@ namespace BackEnd
 
             // Health Checks
             builder.Services.AddCustomHealthChecks(builder.Configuration);
+            builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
 
             var app = builder.Build();
 

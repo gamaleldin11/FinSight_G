@@ -1,0 +1,391 @@
+<div class="admin-dashboard" *ngIf="dashboard">
+
+  <!-- ================= HEADER ================= -->
+
+  <div class="dashboard-header">
+
+    <div class="header-left">
+
+      <span class="welcome-text">
+        Welcome back, Admin
+      </span>
+
+      <h1>Admin Dashboard</h1>
+
+      <p>Overview of platform activity</p>
+
+    </div>
+
+    <div class="header-right">
+
+        <button class="primary-btn" routerLink="/app/companies">
+            <i class="fa-solid fa-plus"></i>
+            Add Company
+        </button>
+
+        <button class="outline-btn" routerLink="/app/users">
+            <i class="fa-solid fa-plus"></i>
+            Add User
+        </button>
+
+        <button class="logout-btn" (click)="logout()">
+            Log out
+        </button>
+
+    </div>
+
+  </div>
+
+  <!-- ================= KPI ================= -->
+
+  <div class="kpi-grid">
+
+    <!-- Companies -->
+
+    <div class="kpi-card">
+
+      <div class="kpi-top">
+
+        <div>
+
+          <span class="kpi-title">
+            TOTAL COMPANIES
+          </span>
+
+          <h2>{{dashboard.totalCompanies}}</h2>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Users -->
+
+    <div class="kpi-card">
+
+      <div class="kpi-top">
+
+        <div>
+
+          <span class="kpi-title">
+
+            TOTAL USERS
+
+          </span>
+
+          <h2>{{dashboard.totalUsers}}</h2>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Revenue -->
+
+    <div class="kpi-card">
+
+      <div class="kpi-top">
+
+        <div>
+
+          <span class="kpi-title">
+
+            TOTAL REVENUE
+
+          </span>
+
+          <h2>${{dashboard.totalRevenue | number}}</h2>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Expenses -->
+
+    <div class="kpi-card">
+
+      <div class="kpi-top">
+
+        <div>
+
+          <span class="kpi-title">
+
+            TOTAL EXPENSES
+
+          </span>
+
+          <h2>${{dashboard.totalExpenses | number}}</h2>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ================= CHARTS ================= -->
+
+  <div class="charts-grid">
+
+    <!-- USER ROLES -->
+
+    <div class="dashboard-card">
+
+      <div class="card-header">
+
+        <div>
+
+          <h3>User Roles</h3>
+
+          <p>Distribution of platform users</p>
+
+        </div>
+
+      </div>
+
+      <div class="chart-container">
+
+        <div class="chart">
+
+          <canvas #usersChart></canvas>
+
+        </div>
+
+        <div class="chart-legend">
+
+          <div class="legend-item">
+
+            <span class="legend-color admin"></span>
+
+            <div>
+
+              <strong>Admins</strong>
+
+              <p>{{dashboard.admins}}</p>
+
+            </div>
+
+          </div>
+
+          <div class="legend-item">
+
+            <span class="legend-color owner"></span>
+
+            <div>
+
+              <strong>Owners</strong>
+
+              <p>{{dashboard.owners}}</p>
+
+            </div>
+
+          </div>
+
+          <div class="legend-item">
+
+            <span class="legend-color accountant"></span>
+
+            <div>
+
+              <strong>Accountants</strong>
+
+              <p>{{dashboard.accountants}}</p>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- REVENUE CHART -->
+
+    <div class="dashboard-card">
+
+      <div class="card-header">
+
+        <div>
+
+          <h3>Revenue vs Expenses</h3>
+
+          <p>Last 30 Days</p>
+
+        </div>
+
+      </div>
+
+      <div class="line-chart">
+
+        <canvas #revenueChart></canvas>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ================= TABLES ================= -->
+
+  <div class="table-grid">
+
+    <!-- COMPANIES -->
+
+    <div class="dashboard-card">
+
+      <div class="card-header">
+
+        <h3>Recent Companies</h3>
+
+      </div>
+
+      <table>
+
+        <thead>
+
+          <tr>
+
+            <th>Company</th>
+
+            <th>Users</th>
+
+            <th>Created</th>
+
+          </tr>
+
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let company of dashboard.recentCompanies">
+
+            <td>
+
+              <div class="table-user">
+
+                <div class="avatar company">
+
+                  {{company.name.charAt(0)}}
+
+                </div>
+
+                {{company.name}}
+
+              </div>
+
+            </td>
+
+            <td>
+
+              {{company.usersCount}}
+
+            </td>
+
+            <td>
+
+              {{company.createdAt | date:'MMM dd, yyyy'}}
+
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <!-- USERS -->
+
+    <div class="dashboard-card">
+
+      <div class="card-header">
+
+        <h3>Recent Users</h3>
+
+      </div>
+
+      <table>
+
+        <thead>
+
+          <tr>
+
+            <th>Name</th>
+
+            <th>Email</th>
+
+            <th>Role</th>
+
+            <th>Company</th>
+
+          </tr>
+
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let user of dashboard.recentUsers">
+
+            <td>
+
+              <div class="table-user">
+
+                <div class="avatar">
+
+                  {{user.name.charAt(0)}}
+
+                </div>
+
+                {{user.name}}
+
+              </div>
+
+            </td>
+
+            <td>
+
+              {{user.email}}
+
+            </td>
+
+            <td>
+
+              <span
+                class="role"
+                [ngClass]="{
+                  'admin-role': user.role==='Admin',
+                  'owner-role': user.role==='Owner' || user.role==='SME Owner',
+                  'accountant-role': user.role==='Accountant'
+                }">
+
+                {{user.role}}
+
+              </span>
+
+            </td>
+
+            <td>
+
+              {{user.company}}
+
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+</div>

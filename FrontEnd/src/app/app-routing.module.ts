@@ -16,6 +16,9 @@ import { DatasetViewerComponent } from './components/dataset-viewer/dataset-view
 import { UploadComponent } from './Pages/upload/upload.component';
 import { AssistantComponent } from './Pages/assistant/assistant.component';
 import { InvoicesComponent } from './Pages/invoices/invoices.component';
+import { AdminDashboardComponent } from './components/admin-dashboard/admin-dashboard';
+import { CompaniesComponent } from './components/company/company';
+import { UsersComponent } from './components/user/user';
 
 const routes: Routes = [
   // first page
@@ -33,6 +36,9 @@ const routes: Routes = [
     canActivate: [AuthGuard],
     canActivateChild: [AuthGuard],
     children: [
+      { path:'admin-dashboard', component:AdminDashboardComponent},
+      { path:'companies', component:CompaniesComponent},
+      { path:'users', component:UsersComponent},
       { path: 'dashboard', component: DashboardComponent },
       { path: 'alerts', component: AlertsPageComponent },
       { path: 'scenario-simulator', redirectTo: 'scenarios', pathMatch: 'full' },
