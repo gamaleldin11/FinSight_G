@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { UserService } from '../../services/user.service';
 import { CompanyService } from '../../services/company.service';
+import { ThemeService } from '../../services/theme.service';
 
 @Component({
   selector: 'app-users',
@@ -44,7 +45,8 @@ export class UsersComponent implements OnInit {
 
   constructor(
     private userService: UserService,
-    private companyService: CompanyService
+    private companyService: CompanyService,
+    private themeService: ThemeService
   ) { }
 
   ngOnInit(): void {

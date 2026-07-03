@@ -3,7 +3,8 @@ import {
   OnInit,
   AfterViewInit,
   ViewChild,
-  ElementRef
+  ElementRef,
+  OnDestroy
 } from '@angular/core';
 
 import {
@@ -11,10 +12,13 @@ import {
   registerables
 } from 'chart.js';
 
+import { Subscription } from 'rxjs';
+
 import { AdminService } from '../../services/admin.service';
 import { AdminDashboard } from '../../Models/admin-dashboard';
 import { AuthService } from '../../services/auth.service';
 import { Router } from '@angular/router';
+import { ThemeService } from '../../services/theme.service';
 
 Chart.register(...registerables);
 
@@ -23,13 +27,16 @@ Chart.register(...registerables);
   templateUrl: './admin-dashboard.html',
   styleUrls: ['./admin-dashboard.css']
 })
-export class AdminDashboardComponent implements OnInit, AfterViewInit {
+export class AdminDashboardComponent
+  implements OnInit, AfterViewInit, OnDestroy {
 
   dashboard!: AdminDashboard;
 
   loading = true;
 
   private viewInitialized = false;
+
+  private themeSubscription?: Subscription;
 
   @ViewChild('usersChart')
   usersChartCanvas!: ElementRef<HTMLCanvasElement>;
@@ -40,19 +47,44 @@ export class AdminDashboardComponent implements OnInit, AfterViewInit {
   private usersChart?: Chart;
   private revenueChart?: Chart;
 
-  constructor(private adminService: AdminService,private auth: AuthService,
-      private router: Router) {}
+  constructor(
+    private adminService: AdminService,
+    private auth: AuthService,
+    private router: Router,
+    public themeService: ThemeService
+  ) {}
 
   ngOnInit(): void {
+
     this.loadDashboard();
+
+    this.themeSubscription = this.themeService.theme$.subscribe(() => {
+
+      if (!this.loading && this.viewInitialized) {
+        setTimeout(() => this.createCharts());
+      }
+
+    });
+
   }
 
   ngAfterViewInit(): void {
+
     this.viewInitialized = true;
 
     if (!this.loading) {
       setTimeout(() => this.createCharts());
     }
+
+  }
+
+  ngOnDestroy(): void {
+
+    this.themeSubscription?.unsubscribe();
+
+    this.usersChart?.destroy();
+    this.revenueChart?.destroy();
+
   }
 
   loadDashboard(): void {
@@ -62,8 +94,6 @@ export class AdminDashboardComponent implements OnInit, AfterViewInit {
     this.adminService.getDashboard().subscribe({
 
       next: (data) => {
-
-        console.log("Dashboard Response:", data);
 
         this.dashboard = data;
 
@@ -77,7 +107,7 @@ export class AdminDashboardComponent implements OnInit, AfterViewInit {
 
       error: (err) => {
 
-        console.error("Dashboard Error", err);
+        console.error(err);
 
         this.loading = false;
 
@@ -88,7 +118,7 @@ export class AdminDashboardComponent implements OnInit, AfterViewInit {
   }
 
   //====================================================
-  // CREATE BOTH CHARTS
+  // CREATE CHARTS
   //====================================================
 
   createCharts(): void {
@@ -98,13 +128,12 @@ export class AdminDashboardComponent implements OnInit, AfterViewInit {
     }
 
     this.createUsersChart();
-
     this.createRevenueChart();
 
   }
 
   //====================================================
-  // DOUGHNUT
+  // USERS CHART
   //====================================================
 
   createUsersChart(): void {
@@ -113,9 +142,14 @@ export class AdminDashboardComponent implements OnInit, AfterViewInit {
       this.usersChart.destroy();
     }
 
+    const isDark = this.themeService.currentTheme === 'dark';
+
+    const legendColor = isDark ? '#ffffff' : '#0f172a';
+
     this.usersChart = new Chart(
       this.usersChartCanvas.nativeElement,
       {
+
         type: 'doughnut',
 
         data: {
@@ -176,7 +210,13 @@ export class AdminDashboardComponent implements OnInit, AfterViewInit {
 
             legend: {
 
-              display: false
+              display: false,
+
+              labels: {
+
+                color: legendColor
+
+              }
 
             }
 
@@ -191,7 +231,7 @@ export class AdminDashboardComponent implements OnInit, AfterViewInit {
   }
 
   //====================================================
-  // LINE CHART
+  // REVENUE CHART
   //====================================================
 
   createRevenueChart(): void {
@@ -199,6 +239,20 @@ export class AdminDashboardComponent implements OnInit, AfterViewInit {
     if (this.revenueChart) {
       this.revenueChart.destroy();
     }
+
+    const isDark = this.themeService.currentTheme === 'dark';
+
+    const legendColor = isDark
+      ? '#ffffff'
+      : '#0f172a';
+
+    const textColor = isDark
+      ? '#9FB3C8'
+      : '#64748B';
+
+    const gridColor = isDark
+      ? 'rgba(255,255,255,.05)'
+      : 'rgba(15,23,42,.08)';
 
     this.revenueChart = new Chart(
       this.revenueChartCanvas.nativeElement,
@@ -276,7 +330,7 @@ export class AdminDashboardComponent implements OnInit, AfterViewInit {
 
               labels: {
 
-                color: '#ffffff',
+                color: legendColor,
 
                 font: {
 
@@ -296,13 +350,13 @@ export class AdminDashboardComponent implements OnInit, AfterViewInit {
 
               ticks: {
 
-                color: '#9FB3C8'
+                color: textColor
 
               },
 
               grid: {
 
-                color: 'rgba(255,255,255,.05)'
+                color: gridColor
 
               }
 
@@ -314,13 +368,13 @@ export class AdminDashboardComponent implements OnInit, AfterViewInit {
 
               ticks: {
 
-                color: '#9FB3C8'
+                color: textColor
 
               },
 
               grid: {
 
-                color: 'rgba(255,255,255,.05)'
+                color: gridColor
 
               }
 
@@ -361,9 +415,32 @@ export class AdminDashboardComponent implements OnInit, AfterViewInit {
 
   }
 
-   logout(): void {
+  //====================================================
+  // THEME
+  //====================================================
+
+  toggleTheme(): void {
+
+    this.themeService.toggleTheme();
+
+  }
+
+  get isDarkTheme(): boolean {
+
+    return this.themeService.currentTheme === 'dark';
+
+  }
+
+  //====================================================
+  // LOGOUT
+  //====================================================
+
+  logout(): void {
+
     this.auth.logout();
-    this.router.navigate(["/login"]);
+
+    this.router.navigate(['/login']);
+
   }
 
 }

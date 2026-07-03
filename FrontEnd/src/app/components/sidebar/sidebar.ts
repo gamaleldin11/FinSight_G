@@ -94,12 +94,13 @@ export class SidebarComponent implements OnInit {
       label: 'Users',
       route: '/app/users',
       icon: 'upload'
-    },
+    }
+    /*,
     {
       label: 'Reports',
       route: '/app/reports',
       icon: 'grid'
-    }
+    }*/
 
   ];
 

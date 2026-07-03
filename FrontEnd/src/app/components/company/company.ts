@@ -11,7 +11,7 @@ export class CompaniesComponent implements OnInit {
   companies: any[] = [];
 
     page = 1;
-    pageSize = 7;
+    pageSize = 5;
 
     totalPages = 0;
     totalCount = 0;
