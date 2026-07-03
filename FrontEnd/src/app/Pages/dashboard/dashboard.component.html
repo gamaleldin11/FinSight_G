@@ -1,18 +1,32 @@
+<div class="loading-overlay" *ngIf="state.isLoading()">
+  <div class="loader-content">
+    <div class="premium-spinner">
+      <div class="ring outer-ring"></div>
+      <div class="ring inner-ring"></div>
+      <span class="logo-pulse">📈</span>
+    </div>
+    <h2 class="loading-title">FinSight AI</h2>
+    <p class="loading-status">Compiling financial forecasts and simulating models...</p>
+    <div class="loading-bar-container">
+      <div class="loading-bar-progress"></div>
+    </div>
+  </div>
+</div>
+
 <div class="dashboard-page-wrapper">
   <header class="dashboard-header">
-    <div>
+    <div class="header-title-area">
       <p class="eyebrow">Virtual CFO</p>
       <h1>Financial Dashboard</h1>
       <p
-        class="text-muted-desc"
-        style="margin-top: 4px"
+        class="header-subtitle"
         *ngIf="state.forecast()"
       >
         Simulated Date:
         <strong>{{ state.forecast()!.forecastDate | date: "longDate" }}</strong>
       </p>
     </div>
-    <div style="display: flex; gap: 12px; align-items: center">
+    <div class="header-actions">
       <button
         class="primary-button"
         type="button"
@@ -36,9 +50,6 @@
       >
         Ask AI CFO
       </button>
-      <button class="secondary-button" type="button" (click)="logout()">
-        Log Out
-      </button>
     </div>
   </header>
 
@@ -48,10 +59,7 @@
     <div class="kpi-card">
       <div class="kpi-label">Current Cash Balance</div>
       <div class="kpi-value">
-        {{
-          state.userProfile()!.cashBalance
-            | currency: "USD" : "symbol" : "1.0-2"
-        }}
+        {{ formatCompactCurrency(state.userProfile()!.cashBalance) }}
       </div>
       <div class="text-muted-desc">Live bank sync balance</div>
     </div>
@@ -60,13 +68,9 @@
     <div class="kpi-card threshold-card">
       <div class="kpi-label">Safety Threshold</div>
       <div class="kpi-value">
-        {{
-          state.userProfile()!.cashThreshold
-            | currency: "USD" : "symbol" : "1.0-2"
-        }}
+        {{ formatCompactCurrency(state.userProfile()!.cashThreshold) }}
       </div>
       <div class="threshold-meta">
-        <span class="threshold-pill">Recommended reserve target</span>
         <span class="text-muted-desc"
           >Set the minimum cash cushion for this company.</span
         >
@@ -86,19 +90,24 @@
         class="threshold-editor threshold-editor-active"
         *ngIf="isEditingThreshold"
       >
-        <label class="threshold-label" for="cash-threshold-input"
-          >New threshold</label
-        >
-        <div class="threshold-input-row">
-          <input
-            id="cash-threshold-input"
-            type="number"
-            min="0"
-            step="100"
-            inputmode="numeric"
-            [(ngModel)]="thresholdInput"
-            (ngModelChange)="onThresholdInputChange()"
-          />
+        <div class="threshold-input-card">
+          <label class="threshold-label" for="cash-threshold-input"
+            >New threshold</label
+          >
+          <div class="threshold-input-row">
+            <input
+              id="cash-threshold-input"
+              type="number"
+              min="0"
+              step="100"
+              inputmode="numeric"
+              [(ngModel)]="thresholdInput"
+              (ngModelChange)="onThresholdInputChange()"
+            />
+          </div>
+        </div>
+
+        <div class="threshold-actions">
           <button
             class="primary-button"
             type="button"
@@ -107,8 +116,6 @@
           >
             {{ isSavingThreshold ? "Saving..." : "Save" }}
           </button>
-        </div>
-        <div class="threshold-actions">
           <button
             class="link-button"
             type="button"
@@ -125,18 +132,38 @@
     </div>
 
     <!-- Card 3: 90-Day Outlook (Skeletons when missing) -->
-    <div class="kpi-card">
-      <div class="kpi-label">90-Day Outlook</div>
-      <ng-container *ngIf="state.forecast(); else skeletonOutlook">
-        <div
-          class="kpi-value risk-indicator"
-          [class.low]="state.forecast()!.riskLevel.toLowerCase() === 'low'"
-          [class.medium]="state.forecast()!.riskLevel.toLowerCase() === 'medium'"
-          [class.high]="state.forecast()!.riskLevel.toLowerCase() === 'high'"
+    <div
+      class="kpi-card"
+      [class.card-low]="state.forecast() && state.forecast()!.riskLevel.toLowerCase() === 'low'"
+      [class.card-medium]="state.forecast() && state.forecast()!.riskLevel.toLowerCase() === 'medium'"
+      [class.card-high]="state.forecast() && state.forecast()!.riskLevel.toLowerCase() === 'high'"
+    >
+      <div class="kpi-header-row">
+        <div class="kpi-label">90-Day Risk Outlook</div>
+        <svg
+          class="risk-warning-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          style="width: 20px; height: 20px;"
+          *ngIf="state.forecast() && state.forecast()!.riskLevel.toLowerCase() !== 'low'"
         >
-          {{ state.forecast()!.riskLevel }}
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01" />
+        </svg>
+      </div>
+
+      <ng-container *ngIf="state.forecast(); else skeletonOutlook">
+        <div class="risk-value-container">
+          <div class="kpi-value risk-indicator">
+            {{ state.forecast()!.riskLevel }}
+          </div>
         </div>
-        <div class="text-muted-desc">Projected liquidity risk</div>
+        <div class="text-muted-desc">
+          {{ getBreachMessage() }}
+        </div>
       </ng-container>
       <ng-template #skeletonOutlook>
         <div class="skeleton-value skeleton-pulse"></div>
@@ -149,9 +176,7 @@
       <div class="kpi-label">30-Day Revenue</div>
       <ng-container *ngIf="state.forecast(); else skeletonRevenue">
         <div class="kpi-value">
-          {{
-            state.forecast()!.revenue30Days | currency: "USD" : "symbol" : "1.0-2"
-          }}
+          {{ formatCompactCurrency(state.forecast()!.revenue30Days) }}
         </div>
         <div class="text-muted-desc">Historical sales (30d)</div>
       </ng-container>
@@ -166,9 +191,7 @@
       <div class="kpi-label">30-Day Expenses</div>
       <ng-container *ngIf="state.forecast(); else skeletonExpenses">
         <div class="kpi-value">
-          {{
-            state.forecast()!.expense30Days | currency: "USD" : "symbol" : "1.0-2"
-          }}
+          {{ formatCompactCurrency(state.forecast()!.expense30Days) }}
         </div>
         <div class="text-muted-desc">Historical spend (30d)</div>
       </ng-container>
@@ -179,19 +202,23 @@
     </div>
   </div>
 
-  <section *ngIf="state.isLoading()" class="panel muted-panel">
-    <div class="spinner" style="margin: 0 auto var(--spacing-sm);"></div>
-    <p>Calculating forecast data and simulating charts...</p>
-  </section>
+
 
   <!-- If forecast fails or is offline (but loading is complete) -->
-  <div *ngIf="!state.forecast() && !state.isLoading()" class="panel muted-panel forecast-offline-card">
+  <div
+    *ngIf="!state.forecast() && !state.isLoading()"
+    class="panel muted-panel forecast-offline-card"
+  >
     <div class="offline-icon">⚡</div>
     <h3>Forecasting Service Offline</h3>
-    <p class="offline-desc">The AI forecasting engine is currently offline or company financial data is empty. You can still adjust reserve thresholds and import transactions ledger below.</p>
+    <p class="offline-desc">
+      The AI forecasting engine is currently offline or company financial data
+      is empty. You can still adjust reserve thresholds and import transactions
+      ledger below.
+    </p>
     <button
       class="primary-button"
-      style="margin-top: 16px;"
+      style="margin-top: 16px"
       type="button"
       (click)="generateForecast()"
       [disabled]="state.isLoading()"

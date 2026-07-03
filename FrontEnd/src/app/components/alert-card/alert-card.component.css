@@ -7,105 +7,105 @@
   display: flex;
   background: var(--bg-surface);
   border: 1px solid var(--border-color);
-  border-radius: 24px;
+  border-radius: 16px;
   overflow: hidden;
-  min-height: 180px;
+  min-height: 100px;
   box-shadow: var(--card-shadow);
 }
 
 /* colored outer border feeling */
 .cfo-alert-card.critical {
   box-shadow:
-    0 0 0 1px rgba(255, 77, 109, 0.3) inset,
-    0 10px 30px rgba(0, 0, 0, 0.25);
+    0 0 0 1px rgba(255, 77, 109, 0.25) inset,
+    0 4px 20px rgba(0, 0, 0, 0.2);
 }
 
 .cfo-alert-card.warning {
   box-shadow:
-    0 0 0 1px rgba(245, 158, 11, 0.3) inset,
-    0 10px 30px rgba(0, 0, 0, 0.25);
+    0 0 0 1px rgba(245, 158, 11, 0.25) inset,
+    0 4px 20px rgba(0, 0, 0, 0.2);
 }
 
 .cfo-alert-card.info {
   box-shadow:
-    0 0 0 1px rgba(6, 182, 212, 0.25) inset,
-    0 10px 30px rgba(0, 0, 0, 0.25);
+    0 0 0 1px rgba(6, 182, 212, 0.2) inset,
+    0 4px 20px rgba(0, 0, 0, 0.2);
 }
 
 /* left glowing line */
 .alert-side-line {
-  width: 6px;
+  width: 5px;
   flex-shrink: 0;
   border-radius: 999px;
-  margin: 10px 0 10px 10px;
+  margin: 8px 0 8px 8px;
 }
 
 .cfo-alert-card.critical .alert-side-line {
   background: linear-gradient(180deg, #ff4d6d 0%, #ff2d55 100%);
-  box-shadow: 0 0 18px rgba(255, 77, 109, 0.7);
+  box-shadow: 0 0 12px rgba(255, 77, 109, 0.6);
 }
 
 .cfo-alert-card.warning .alert-side-line {
   background: linear-gradient(180deg, #ffb020 0%, #ff8a00 100%);
-  box-shadow: 0 0 18px rgba(255, 176, 32, 0.6);
+  box-shadow: 0 0 12px rgba(255, 176, 32, 0.5);
 }
 
 .cfo-alert-card.info .alert-side-line {
   background: linear-gradient(180deg, #22d3ee 0%, #06b6d4 100%);
-  box-shadow: 0 0 18px rgba(34, 211, 238, 0.6);
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.5);
 }
 
 .alert-content {
   flex: 1;
-  padding: 26px 28px 24px;
+  padding: 16px 20px;
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 12px;
 }
 
 .alert-top-row {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 20px;
+  gap: 16px;
 }
 
 .alert-top-left {
   display: flex;
   align-items: flex-start;
-  gap: 18px;
+  gap: 12px;
   flex: 1;
 }
 
 .alert-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 18px;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 24px;
+  font-size: 18px;
   font-weight: 700;
   flex-shrink: 0;
   border: 1px solid transparent;
 }
 
 .alert-icon.critical {
-  background: rgba(255, 77, 109, 0.12);
+  background: rgba(255, 77, 109, 0.1);
   color: #ff4d6d;
-  border-color: rgba(255, 77, 109, 0.35);
+  border-color: rgba(255, 77, 109, 0.25);
 }
 
 .alert-icon.warning {
-  background: rgba(245, 158, 11, 0.12);
+  background: rgba(245, 158, 11, 0.1);
   color: #f59e0b;
-  border-color: rgba(245, 158, 11, 0.35);
+  border-color: rgba(245, 158, 11, 0.25);
 }
 
 .alert-icon.info {
-  background: rgba(6, 182, 212, 0.12);
+  background: rgba(6, 182, 212, 0.1);
   color: #22d3ee;
-  border-color: rgba(6, 182, 212, 0.35);
+  border-color: rgba(6, 182, 212, 0.25);
 }
 
 .alert-main {
@@ -116,59 +116,59 @@
 .alert-meta-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 12px;
+  margin-bottom: 6px;
 }
 
 .severity-pill {
   display: inline-flex;
   align-items: center;
-  padding: 6px 12px;
+  padding: 3px 8px;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
 }
 
 .severity-pill.critical {
   color: #ff5a76;
-  background: rgba(255, 77, 109, 0.12);
-  border: 1px solid rgba(255, 77, 109, 0.35);
+  background: rgba(255, 77, 109, 0.1);
+  border: 1px solid rgba(255, 77, 109, 0.25);
 }
 
 .severity-pill.warning {
   color: #ffb020;
-  background: rgba(245, 158, 11, 0.12);
-  border: 1px solid rgba(245, 158, 11, 0.35);
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.25);
 }
 
 .severity-pill.info {
   color: #22d3ee;
-  background: rgba(6, 182, 212, 0.12);
-  border: 1px solid rgba(6, 182, 212, 0.35);
+  background: rgba(6, 182, 212, 0.1);
+  border: 1px solid rgba(6, 182, 212, 0.25);
 }
 
 .alert-time {
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .read-pill {
-  padding: 4px 10px;
+  padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(34, 197, 94, 0.14);
+  background: rgba(34, 197, 94, 0.12);
   color: #4ade80;
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 700;
-  border: 1px solid rgba(34, 197, 94, 0.25);
+  border: 1px solid rgba(34, 197, 94, 0.2);
 }
 
 .alert-message {
   margin: 0;
   color: var(--text-primary);
-  font-size: 33px;
-  line-height: 1.25;
+  font-size: 18px;
+  line-height: 1.35;
   font-weight: 700;
   max-width: 1000px;
 }
@@ -177,9 +177,9 @@
   background: var(--bg-surface-2);
   border: 1px solid var(--border-color);
   color: var(--text-primary);
-  border-radius: 16px;
-  padding: 12px 18px;
-  font-size: 15px;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: 0.2s ease;
@@ -192,46 +192,46 @@
 }
 
 .mark-read-btn:disabled {
-  opacity: 0.75;
+  opacity: 0.6;
   cursor: default;
 }
 
 .recommendation-box {
-  margin-left: 74px;
+  margin-left: 52px;
   background: var(--bg-surface-2);
   border: 1px solid var(--border-color);
-  border-radius: 22px;
-  padding: 18px 20px;
+  border-radius: 12px;
+  padding: 10px 14px;
 }
 
 .recommendation-label {
   color: var(--accent);
-  font-size: 14px;
+  font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.04em;
-  margin-bottom: 10px;
+  letter-spacing: 0.03em;
+  margin-bottom: 4px;
 }
 
 .recommendation-text {
   color: var(--text-secondary);
-  font-size: 18px;
-  line-height: 1.6;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 .alert-footer {
-  margin-left: 74px;
+  margin-left: 52px;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
 }
 
 .apply-btn {
   background: linear-gradient(90deg, #06b6d4 0%, #22d3ee 100%);
   color: #04131d;
   border: none;
-  border-radius: 16px;
-  padding: 12px 22px;
-  font-size: 16px;
+  border-radius: 10px;
+  padding: 8px 16px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
   transition: transform 0.15s ease, opacity 0.15s ease;
@@ -245,6 +245,12 @@
 @media (max-width: 900px) {
   .alert-top-row {
     flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .alert-top-right {
+    align-self: flex-start;
   }
 
   .recommendation-box,
@@ -253,6 +259,6 @@
   }
 
   .alert-message {
-    font-size: 24px;
+    font-size: 16px;
   }
 }

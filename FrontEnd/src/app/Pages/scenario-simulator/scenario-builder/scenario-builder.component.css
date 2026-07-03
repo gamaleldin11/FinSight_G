@@ -2,7 +2,7 @@
   display: block;
 }
 .scenario-builder-page {
-  padding: 24px;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -21,10 +21,7 @@
   background: var(--bg-surface-2);
   color: var(--text-primary);
 }
-.dashboard-header h1 {
-  margin: 12px 0;
-  font-size: 1.8rem;
-}
+
 .steps-indicator {
   display: flex;
   align-items: center;

@@ -6,6 +6,14 @@
 /* =========================
    PAGE / SECTION WRAPPER
 ========================= */
+.alerts-dashboard__title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  justify-content: flex-start;
+}
+
 .alerts-dashboard {
   min-height: 100%;
   padding: 8px 0 24px;

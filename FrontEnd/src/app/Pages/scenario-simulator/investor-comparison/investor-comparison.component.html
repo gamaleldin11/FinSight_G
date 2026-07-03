@@ -1,10 +1,12 @@
 <main class="dashboard-layout comparison-page">
   <header class="dashboard-header">
-    <div class="header-nav">
-      <button class="btn-back" (click)="backToList()">← Back to List</button>
+    <div class="header-title-area">
+      <div class="header-nav">
+        <button class="btn-back" (click)="backToList()">← Back to List</button>
+      </div>
+      <h1>Investor Option Comparison</h1>
+      <p class="header-subtitle">Scenario: <strong>{{ scenarioName }}</strong></p>
     </div>
-    <h1>Investor Option Comparison</h1>
-    <p class="header-sub">Scenario: <strong>{{ scenarioName }}</strong></p>
   </header>
 
   <div *ngIf="loadingOverview" class="panel state-center">

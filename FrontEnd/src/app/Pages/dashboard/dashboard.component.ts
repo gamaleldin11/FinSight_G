@@ -113,6 +113,40 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.state.advanceTime();
   }
 
+  formatCompactCurrency(value: number): string {
+    if (value === undefined || value === null) return "";
+    return new Intl.NumberFormat("en-EG", {
+      style: "currency",
+      currency: "EGP",
+      notation: "compact",
+      maximumFractionDigits: 1,
+    })
+      .format(value)
+      .replace("EGP", "E£");
+  }
+
+  getBreachDays(): number | null {
+    const f = this.state.forecast();
+    const profile = this.state.userProfile();
+    if (!f || !profile || !f.predictedPoints) return null;
+
+    const threshold = profile.cashThreshold;
+    const index = f.predictedPoints.findIndex((p) => p.value < threshold);
+    return index !== -1 ? index + 1 : null;
+  }
+
+  getBreachMessage(): string {
+    const breachDay = this.getBreachDays();
+    if (breachDay !== null) {
+      return `Forecasted to breach safety cushion in ${breachDay} days.`;
+    }
+    const risk = this.state.forecast()?.riskLevel?.toLowerCase();
+    if (risk === "low") {
+      return "No cash cushion breach predicted in the next 90 days.";
+    }
+    return "Cushion is stable for the near future.";
+  }
+
   logout(): void {
     this.auth.logout();
     this.router.navigate(["/login"]);

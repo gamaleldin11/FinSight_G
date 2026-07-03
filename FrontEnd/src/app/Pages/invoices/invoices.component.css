@@ -107,41 +107,17 @@
   }
 }
 .invoices-page {
-  padding: 32px 0;
+  padding: 0;
   color: var(--text-primary);
 }
 
 .invoices-page__container {
-  max-width: 1200px;
+  max-width: 1100px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0;
 }
 
-/* Page Header */
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 40px;
-  gap: 24px;
-}
 
-.header-text h1 {
-  font-size: var(--font-size-3xl);
-  font-weight: 800;
-  margin-bottom: 8px;
-  background: linear-gradient(135deg, var(--text-primary) 30%, var(--accent) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.header-text p {
-  color: var(--text-secondary);
-  font-size: 15px;
-  max-width: 650px;
-  margin: 0;
-  line-height: 1.6;
-}
 .invoice-list-actions{
   display: flex;
   gap: 12px;
@@ -773,9 +749,6 @@
 
 /* Responsive Grid styling */
 @media (max-width: 600px) {
-  .page-header {
-    flex-direction: column;
-  }
   .invoices-grid {
     grid-template-columns: 1fr;
   }

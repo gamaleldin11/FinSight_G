@@ -5,8 +5,8 @@ import {
   InvoiceBill,
 } from "./forecast.service";
 import { AuthService, UserProfile } from "./auth.service";
-import { Observable } from "rxjs";
-import { finalize, tap } from "rxjs/operators";
+import { Observable, forkJoin, of } from "rxjs";
+import { finalize, tap, catchError } from "rxjs/operators";
 
 @Injectable({
   providedIn: "root",
@@ -24,32 +24,36 @@ export class DashboardStateService {
     private forecastService: ForecastService,
   ) {}
 
-  public loadAll(): void {
-    this.isLoading.set(true);
+  public loadAll(forceLoader: boolean = false): void {
+    if (forceLoader || !this.userProfile()) {
+      this.isLoading.set(true);
+    }
     this.error.set(null);
 
-    this.authService.getProfile().subscribe({
-      next: (profile) => {
-        this.userProfile.set(profile);
-
-        // Load forecast
-        this.forecastService.getLatestForecast().subscribe({
-          next: (f) => this.forecast.set(f),
-          error: (err) => {
-            console.error("Forecast error", err);
-            // Don't fail the whole dashboard if forecast is missing
-          },
-        });
-
-        // Load invoices (first page)
-        this.forecastService.getInvoices(1, 20).subscribe({
-          next: (inv) => this.invoices.set(inv.data),
-          error: (err: any) => console.error("Invoices error", err),
-        });
+    forkJoin({
+      profile: this.authService.getProfile(),
+      forecast: this.forecastService.getLatestForecast().pipe(
+        catchError((err) => {
+          console.error("Forecast error", err);
+          return of(null);
+        })
+      ),
+      invoices: this.forecastService.getInvoices(1, 20).pipe(
+        catchError((err) => {
+          console.error("Invoices error", err);
+          return of({ data: [], totalRecords: 0, pageNumber: 1, pageSize: 20 });
+        })
+      ),
+    }).subscribe({
+      next: (res) => {
+        this.userProfile.set(res.profile);
+        this.forecast.set(res.forecast);
+        this.invoices.set(res.invoices?.data || []);
       },
       error: (err) => {
         this.error.set("Failed to load user profile.");
         console.error(err);
+        this.isLoading.set(false);
       },
       complete: () => {
         this.isLoading.set(false);
@@ -72,14 +76,16 @@ export class DashboardStateService {
     this.isLoading.set(true);
     this.forecastService
       .advanceTime()
-      .pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
         next: (res) => {
           console.log(res);
-          // After time advances, reload everything to get new forecast and balances
-          this.loadAll();
+          // After time advances, reload everything to get new forecast and balances (forcing the loader to stay active)
+          this.loadAll(true);
         },
-        error: (err) => this.error.set("Failed to advance time."),
+        error: (err) => {
+          this.error.set("Failed to advance time.");
+          this.isLoading.set(false);
+        },
       });
   }
 

@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
+import { Router } from '@angular/router';
 import { ThemeService, AppTheme } from '../../services/theme.service';
+import { AuthService } from '../../services/auth.service';
 
 interface SidebarItem {
   label: string;
@@ -23,7 +25,11 @@ export class SidebarComponent {
     { label: 'AI Assistant', route: '/app/assistant', icon: 'sparkles' }
   ];
 
-  constructor(private themeService: ThemeService) {}
+  constructor(
+    private themeService: ThemeService,
+    private authService: AuthService,
+    private router: Router
+  ) {}
 
   get currentTheme(): AppTheme {
     return this.themeService.currentTheme;
@@ -31,5 +37,10 @@ export class SidebarComponent {
 
   toggleTheme(): void {
     this.themeService.toggleTheme();
+  }
+
+  logout(): void {
+    this.authService.logout();
+    this.router.navigate(['/login']);
   }
 }

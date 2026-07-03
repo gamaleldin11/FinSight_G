@@ -8,7 +8,7 @@ import { AppComponent } from "./app.component";
 
 import { LoginComponent } from "./components/login/login.component";
 import { RegisterComponent } from "./components/register/register.component";
-import { DashboardComponent } from "./components/dashboard/dashboard.component";
+import { DashboardComponent } from "./Pages/dashboard/dashboard.component";
 import { CashFlowChartComponent } from "./components/cash-flow-chart/cash-flow-chart.component";
 import { CfoExplanationComponent } from "./components/cfo-explanation/cfo-explanation.component";
 import { AuthInterceptor } from "./auth.interceptor";

@@ -1,23 +1,27 @@
 <main class="dashboard-layout scenario-builder-page">
   <header class="dashboard-header">
-    <div class="header-nav">
-      <button class="btn-back" (click)="goBack()">← Back</button>
+    <div class="header-title-area">
+      <div class="header-nav">
+        <button class="btn-back" (click)="goBack()">← Back</button>
+      </div>
+      <h1>Create New Scenario</h1>
     </div>
-    <h1>Create New Scenario</h1>
-    <div class="steps-indicator">
-      <div class="step" [class.active]="step === 1" [class.completed]="step > 1">
-        <span class="step-num">1</span>
-        <span class="step-label">Basic Info</span>
-      </div>
-      <div class="step-connector"></div>
-      <div class="step" [class.active]="step === 2" [class.completed]="step > 2">
-        <span class="step-num">2</span>
-        <span class="step-label">Configure Events</span>
-      </div>
-      <div class="step-connector"></div>
-      <div class="step" [class.active]="step === 3">
-        <span class="step-num">3</span>
-        <span class="step-label">Review & Run</span>
+    <div class="header-actions">
+      <div class="steps-indicator">
+        <div class="step" [class.active]="step === 1" [class.completed]="step > 1">
+          <span class="step-num">1</span>
+          <span class="step-label">Basic Info</span>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step" [class.active]="step === 2" [class.completed]="step > 2">
+          <span class="step-num">2</span>
+          <span class="step-label">Configure Events</span>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step" [class.active]="step === 3">
+          <span class="step-num">3</span>
+          <span class="step-label">Review & Run</span>
+        </div>
       </div>
     </div>
   </header>
