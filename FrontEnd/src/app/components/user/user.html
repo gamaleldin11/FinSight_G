@@ -1,0 +1,275 @@
+<div class="users-page">
+
+  <!-- ================= HEADER ================= -->
+
+  <div class="page-header">
+
+    <h2>All Users</h2>
+
+    <button class="add-btn" (click)="openCreateModal()">
+      + Add User
+    </button>
+
+  </div>
+
+  <!-- ================= TABLE ================= -->
+
+  <div class="table-container">
+
+    <table class="users-table">
+
+      <thead>
+
+        <tr>
+
+          <th>Full Name</th>
+
+          <th>Username</th>
+
+          <th>Email</th>
+
+          <th>Role</th>
+
+          <th>Company</th>
+
+          <th>Actions</th>
+
+        </tr>
+
+      </thead>
+
+      <tbody>
+
+        <tr *ngFor="let user of users">
+
+          <td>{{ user.fullName }}</td>
+
+          <td>{{ user.userName }}</td>
+
+          <td>{{ user.email }}</td>
+
+          <td>
+
+            <span
+              class="role-badge"
+              [ngClass]="{
+                'admin-role': user.role === 'Admin',
+                'owner-role': user.role === 'Owner',
+                'accountant-role': user.role === 'Accountant'
+              }">
+
+              {{ user.role }}
+
+            </span>
+
+          </td>
+
+          <td>{{ user.company }}</td>
+
+          <td class="actions">
+
+            <button
+              class="icon-btn edit"
+              (click)="openEditModal(user)">
+
+              ✏️
+
+            </button>
+
+            <button
+              class="icon-btn delete"
+              (click)="deleteUser(user.id)">
+
+              🗑
+
+            </button>
+
+          </td>
+
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+  <!-- ================= PAGINATION ================= -->
+
+  <div class="pagination">
+
+    <button
+      class="page-btn"
+      (click)="previousPage()"
+      [disabled]="currentPage === 1">
+
+      Previous
+
+    </button>
+
+    <span class="page-info">
+
+      Page {{ currentPage }} of {{ totalPages }}
+
+    </span>
+
+    <button
+      class="page-btn"
+      (click)="nextPage()"
+      [disabled]="currentPage === totalPages">
+
+      Next
+
+    </button>
+
+  </div>
+
+  <!-- ================= MODAL BACKDROP ================= -->
+
+  <div
+    class="modal-backdrop"
+    *ngIf="showModal">
+
+  </div>
+
+  <!-- ================= MODAL ================= -->
+
+  <div
+    class="modal"
+    *ngIf="showModal">
+
+    <h3>
+
+      {{ isEditMode ? 'Edit User' : 'Add User' }}
+
+    </h3>
+
+    <form (ngSubmit)="saveUser()">
+
+      <!-- Full Name -->
+
+      <label>Full Name</label>
+
+      <input
+        type="text"
+        name="fullName"
+        [(ngModel)]="form.fullName"
+        required>
+
+      <!-- Username -->
+
+      <label>Username</label>
+
+      <input
+        type="text"
+        name="userName"
+        [(ngModel)]="form.userName"
+        required>
+
+      <!-- Email -->
+
+      <label>Email</label>
+
+      <input
+        type="email"
+        name="email"
+        [(ngModel)]="form.email"
+        required>
+
+      <!-- Password -->
+
+      <label>
+
+        Password
+
+        <small *ngIf="isEditMode">
+
+          (Leave blank to keep current password)
+
+        </small>
+
+      </label>
+
+      <input
+        type="password"
+        name="password"
+        [(ngModel)]="form.password"
+        [required]="!isEditMode">
+
+      <!-- Role -->
+
+      <label>Role</label>
+
+      <select
+        name="role"
+        [(ngModel)]="form.role"
+        required>
+
+        <option value="">Select Role</option>
+
+        <option value="Admin">
+          Admin
+        </option>
+
+        <option value="Owner">
+          Owner
+        </option>
+
+        <option value="Accountant">
+          Accountant
+        </option>
+
+      </select>
+
+      <!-- Company -->
+
+      <label>Company</label>
+
+      <select
+        name="companyId"
+        [(ngModel)]="form.companyId">
+
+        <option [ngValue]="null">
+
+          No Company
+
+        </option>
+
+        <option
+          *ngFor="let company of companies"
+          [ngValue]="company.companyId">
+
+          {{ company.name }}
+
+        </option>
+
+      </select>
+
+      <!-- Buttons -->
+
+      <div class="modal-actions">
+
+        <button
+          type="button"
+          class="cancel"
+          (click)="closeModal()">
+
+          Cancel
+
+        </button>
+
+        <button
+          type="submit"
+          class="save">
+
+          {{ isEditMode ? 'Update User' : 'Create User' }}
+
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>

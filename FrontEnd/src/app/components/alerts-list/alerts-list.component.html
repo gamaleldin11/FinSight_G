@@ -1,0 +1,111 @@
+<section class="alerts-dashboard">
+
+  <!-- PAGE HEADER -->
+  <div class="alerts-dashboard__topbar">
+    <div class="alerts-dashboard__title-block">
+      <h1 class=" ">CFO Monitoring & Alerts</h1>
+      
+      <p class="alerts-dashboard__subtitle">
+        <strong>{{ unreadCount }}</strong> unread · auto-refreshed every 60s
+      </p>
+    </div>
+
+    <div class="alerts-dashboard__filters">
+
+      <!-- status filters -->
+      <div class="filter-group" role="group" aria-label="Filter by status">
+        <button
+          class="filter-pill"
+          [class.filter-pill--active]="activeStatus === 'all'"
+          (click)="setStatusFilter('all')">
+          All
+        </button>
+
+        <button
+          class="filter-pill"
+          [class.filter-pill--active]="activeStatus === 'unread'"
+          (click)="setStatusFilter('unread')">
+          Unread
+        </button>
+
+        <button
+          class="filter-pill"
+          [class.filter-pill--active]="activeStatus === 'read'"
+          (click)="setStatusFilter('read')">
+          Read
+        </button>
+      </div>
+
+      <!-- severity filters -->
+      <div class="filter-group" role="group" aria-label="Filter by severity">
+        <button
+          class="filter-pill filter-pill--severity-all"
+          [class.filter-pill--active]="activeSeverity === null"
+          (click)="setSeverityFilter(null)">
+          All Severities
+        </button>
+
+        <button
+          class="filter-pill filter-pill--critical"
+          [class.filter-pill--active]="activeSeverity === 'critical'"
+          (click)="setSeverityFilter('critical')">
+          Critical
+        </button>
+
+        <button
+          class="filter-pill filter-pill--warning"
+          [class.filter-pill--active]="activeSeverity === 'warning'"
+          (click)="setSeverityFilter('warning')">
+          Warning
+        </button>
+
+        <button
+          class="filter-pill filter-pill--info"
+          [class.filter-pill--active]="activeSeverity === 'info'"
+          (click)="setSeverityFilter('info')">
+          Info
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div class="alerts-loading" *ngIf="loading">
+    <div class="skeleton-card" *ngFor="let s of [1,2,3]">
+      <div class="skeleton-card__line"></div>
+      <div class="skeleton-card__body">
+        <div class="skeleton skeleton--title"></div>
+        <div class="skeleton skeleton--meta"></div>
+        <div class="skeleton skeleton--rec"></div>
+        <div class="skeleton skeleton--btn"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMPTY -->
+  <div class="alerts-empty" *ngIf="showNoAlertsState">
+    <div class="alerts-empty__box">
+      <h3>No alerts available</h3>
+      <p>There are currently no CFO alerts to display.</p>
+    </div>
+  </div>
+
+  <!-- FILTER EMPTY -->
+  <div class="alerts-empty" *ngIf="showFilterEmptyState">
+    <div class="alerts-empty__box">
+      <h3>No alerts match the selected filters</h3>
+      <p>Try changing status or severity filters.</p>
+    </div>
+  </div>
+
+  <!-- ALERT CARDS -->
+  <div class="alerts-stack" *ngIf="!loading && filteredAlerts.length > 0">
+    <app-alert-card
+      *ngFor="let alert of filteredAlerts; trackBy: trackById"
+      [alert]="alert"
+      (markAsRead)="onMarkAsRead($event)"
+      (applyRecommendation)="onApplyRecommendation($event)">
+    </app-alert-card>
+  </div>
+
+</section>

@@ -40,6 +40,7 @@ namespace BackEnd.Models
 
         public InvoiceType Type { get; set; }
         public InvoiceStatus Status { get; set; }
+        public DateTime? PaymentDate { get; set; }
 
         [MaxLength(100)]
         public string CreatedBy { get; set; } = string.Empty;

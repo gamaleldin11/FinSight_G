@@ -1,0 +1,25 @@
+<div class="notification-overlay" *ngIf="notifications.length > 0">
+  <div
+    class="notification-item"
+    *ngFor="let notification of notifications; trackBy: trackById"
+    [ngClass]="notification.severity"
+  >
+    <div class="notification-icon">
+      <span *ngIf="notification.severity === 'success'">✓</span>
+      <span *ngIf="notification.severity === 'info'">i</span>
+      <span *ngIf="notification.severity === 'warning'">!</span>
+      <span *ngIf="notification.severity === 'danger'">⚠</span>
+    </div>
+    <div class="notification-content">
+      <strong>{{ notification.title }}</strong>
+      <p>{{ notification.message }}</p>
+    </div>
+    <button
+      type="button"
+      class="dismiss-button"
+      (click)="dismiss(notification.id!)"
+    >
+      ×
+    </button>
+  </div>
+</div>

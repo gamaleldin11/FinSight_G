@@ -1,0 +1,38 @@
+<form [formGroup]="form" class="sim-form" (ngSubmit)="submit()">
+  <div class="form-grid">
+    <div class="field">
+      <label>Role / Position Label</label>
+      <input formControlName="label" placeholder="e.g. Senior Software Engineer" />
+      <small *ngIf="form.get('label')?.invalid && form.get('label')?.touched" class="err">Label is required.</small>
+    </div>
+    <div class="field">
+      <label>Start Date</label>
+      <input type="date" formControlName="startDate" />
+      <small *ngIf="form.get('startDate')?.invalid && form.get('startDate')?.touched" class="err">Start date is required.</small>
+    </div>
+    <div class="field">
+      <label>Annual Salary (EGP)</label>
+      <input type="number" formControlName="annualSalary" placeholder="60000" />
+    </div>
+    <div class="field">
+      <label>Employer Burden Multiplier
+        <span class="hint">(salary × X = total cost; default 1.3)</span>
+      </label>
+      <input type="number" formControlName="burdenPct" step="0.01" />
+    </div>
+    <div class="field">
+      <label>One-time Onboarding Cost (optional)</label>
+      <input type="number" formControlName="oneTimeCost" placeholder="e.g. 5000" />
+    </div>
+    <div class="field">
+      <label>End Date (optional — leave blank for open-ended)</label>
+      <input type="date" formControlName="endDate" />
+    </div>
+  </div>
+
+  <div class="preview-pill">
+    Monthly cost ≈ {{ ((form.value.annualSalary ?? 0) * (form.value.burdenPct ?? 1.3) / 12) | number:'1.0-0' }} EGP/month
+  </div>
+
+  <button type="submit" class="btn-primary">Next: Review →</button>
+</form>

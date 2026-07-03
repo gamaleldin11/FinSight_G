@@ -1,4 +1,4 @@
-﻿using BackEnd.DTOs.Queries;
+using BackEnd.DTOs.Queries;
 using BackEnd.Models;
 using Microsoft.IdentityModel.Tokens;
 

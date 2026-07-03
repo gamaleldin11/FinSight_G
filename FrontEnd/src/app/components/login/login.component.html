@@ -1,0 +1,40 @@
+<main class="auth-layout">
+  <form class="login-form" [formGroup]="loginForm" (ngSubmit)="submit()">
+    <div class="auth-header">
+      <span class="auth-logo">📈</span>
+      <p class="eyebrow">FinSight AI</p>
+      <h1>Sign in to workspace</h1>
+      <p class="auth-subtitle">Enter your credentials to access your forecast panel</p>
+    </div>
+
+    <div class="form-fields">
+      <label>
+        User name
+        <input formControlName="userName" placeholder="Enter username" />
+        @if (isFieldInvalid('userName')) {
+          <span class="form-field-error">User name is required.</span>
+        }
+      </label>
+
+      <label>
+        Password
+        <input type="password" formControlName="password" placeholder="Enter password" />
+        @if (isFieldInvalid('password')) {
+          <span class="form-field-error">Password must be at least 6 characters.</span>
+        }
+      </label>
+    </div>
+
+    @if (error) {
+      <p class="form-error">{{ error }}</p>
+    }
+
+    <button type="submit" [disabled]="isSubmitting || loginForm.invalid">
+      {{ isSubmitting ? 'Signing in...' : 'Sign in' }}
+    </button>
+
+    <p class="auth-footer-text">
+      Don't have an account? <a routerLink="/register">Sign up</a>
+    </p>
+  </form>
+</main>

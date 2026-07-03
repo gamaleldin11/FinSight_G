@@ -1,5 +1,6 @@
 using BackEnd.Models;
 using BackEnd.Models.ErrorModels;
+using BackEnd.Models.Scenarios;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -22,6 +23,17 @@ namespace BackEnd.Context
         public DbSet<ChatHistory> ChatHistories { get; set; }
         public DbSet<ErrorLog> ErrorLogs { get; set; }
         public DbSet<InvoiceBill> InvoiceBills { get; set; }
+        public DbSet<ForecastDataPoint> ForecastDataPoints { get; set; }
+        public DbSet<DatasetTransaction> DatasetTransactions { get; set; }
+        public DbSet<DailyAggregatedTransaction> DailyAggregatedTransactions { get; set; }
+
+        // Scenario Simulator Tables
+        public DbSet<Scenario> Scenarios { get; set; }
+        public DbSet<ScenarioEvent> ScenarioEvents { get; set; }
+        public DbSet<ScenarioForecast> ScenarioForecasts { get; set; }
+        public DbSet<ScenarioResult> ScenarioResults { get; set; }
+        public DbSet<ScenarioAlert> ScenarioAlerts { get; set; }
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
@@ -49,6 +61,70 @@ namespace BackEnd.Context
                 .WithMany(c => c.InvoiceBills)
                 .HasForeignKey(ib => ib.CompanyId)
                 .OnDelete(DeleteBehavior.NoAction);
+
+            // Scenario Configurations
+            builder.Entity<Scenario>(entity =>
+            {
+                entity.Property(s => s.ScenarioType).HasConversion<int>();
+                entity.Property(s => s.Status).HasConversion<int>();
+            });
+
+            // ScenarioEvent Configurations
+            builder.Entity<ScenarioEvent>(entity =>
+            {
+                entity.Property(se => se.EventType).HasConversion<int>();
+                
+                entity.HasIndex(se => se.ScenarioId);
+                entity.HasIndex(se => se.GroupKey);
+
+                entity.HasOne(se => se.Scenario)
+                    .WithMany(s => s.Events)
+                    .HasForeignKey(se => se.ScenarioId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // ScenarioForecast Configurations
+            builder.Entity<ScenarioForecast>(entity =>
+            {
+                entity.HasIndex(sf => sf.ScenarioId);
+
+                entity.HasOne(sf => sf.Scenario)
+                    .WithMany()
+                    .HasForeignKey(sf => sf.ScenarioId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // ScenarioResult Configurations
+            builder.Entity<ScenarioResult>(entity =>
+            {
+                entity.HasIndex(sr => sr.ScenarioId);
+                entity.HasIndex(sr => sr.ScenarioForecastId);
+
+                entity.HasOne(sr => sr.Scenario)
+                    .WithMany()
+                    .HasForeignKey(sr => sr.ScenarioId)
+                    .OnDelete(DeleteBehavior.NoAction); // Avoid multiple cascade paths in SQL Server
+
+                entity.HasOne(sr => sr.ScenarioForecast)
+                    .WithMany()
+                    .HasForeignKey(sr => sr.ScenarioForecastId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // ScenarioAlert Configurations
+            builder.Entity<ScenarioAlert>(entity =>
+            {
+                entity.Property(sa => sa.AlertType).HasConversion<int>();
+                entity.Property(sa => sa.Severity).HasConversion<int>();
+
+                entity.HasIndex(sa => sa.ScenarioResultId);
+                entity.HasIndex(sa => sa.Severity);
+
+                entity.HasOne(sa => sa.ScenarioResult)
+                    .WithMany(sr => sr.Alerts)
+                    .HasForeignKey(sa => sa.ScenarioResultId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
         }
     }
 }

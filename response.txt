@@ -1,0 +1,26 @@
+what does this do AlertNotificationService, is it being used ? is it redundant ? does the signalr do what this function is supposed to do ?
+4:28 PM
+
+
+Here is a breakdown of what the AlertNotificationService does, whether it's used, and how it relates to SignalR:
+
+What does AlertNotificationService do?
+This Angular service (alert-notification.service.ts) serves as the frontend's primary notification engine for CFO alerts. Specifically, it:
+
+Polls for Data: Runs a background timer every 20 seconds to fetch unread alerts from the backend.
+State Tracking: Keeps track of which alerts have already been "seen" in the current session using sessionStorage to avoid duplicate notifications.
+UI Toasters: Pops up color-coded Toaster notifications on the screen whenever a new alert arrives (Critical, Warning, or Info).
+Triggers Emails: If a new alert is Critical or Warning, it makes a subsequent API call to the backend (sendAlertEmail) to dispatch an email to the user.
+UI Refresh: Fires a refreshAlerts$ event to instruct other pages (like the dashboard or alerts page) to reload their data.
+Is it being used?
+Yes. It is injected into app.component.ts, meaning it runs globally in the background as soon as the app loads. It is also referenced by alerts-page.ts.
+
+Is it redundant? Does SignalR do what this function is supposed to do?
+Partially redundant in its trigger mechanism, but its responsibilities are NOT redundant.
+
+Here is how they differ and overlap:
+
+What SignalR does: The SignalrService listens for real-time WebSocket pushes (ReceiveAlertUpdate) from the backend (specifically triggered by the AgentWebhookController). It is excellent for real-time responsiveness.
+The Overlap: Because SignalR actively pushes a notification to the frontend the moment a new alert is created, the 20-second polling interval inside AlertNotificationService is technically redundant.
+Why AlertNotificationService is still needed: SignalR only sends a tiny, generic message payload containing the companyId. It does not contain the actual alert message, severity level, or logic to display the UI toasters and trigger the emails.
+Conclusion: The service is not completely redundant because its core logic (showing toasters and sending emails) is required. However, its architecture could be optimized. Instead of relying on a 20-second polling interval, AlertNotificationService could simply subscribe to SignalR's alertUpdate$ event and fetch/display the new alerts only when SignalR tells it to.
