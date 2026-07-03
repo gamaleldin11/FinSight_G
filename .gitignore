@@ -126,3 +126,10 @@ __pycache__/
 # Langflow local runtime data
 # -------------------------
 .langflow/
+
+# -------------------------
+# IDE / Editors
+# -------------------------
+.idea/
+.vscode/
+
