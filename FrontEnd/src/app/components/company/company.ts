@@ -41,11 +41,11 @@ export class CompaniesComponent implements OnInit {
       .getCompanies(this.page, this.pageSize)
       .subscribe(res => {
 
-          this.companies = res.items;
+          this.companies = res.data;
 
           this.totalPages = res.totalPages;
 
-          this.totalCount = res.totalCount;
+          this.totalCount = res.totalRecords;
 
       });
 

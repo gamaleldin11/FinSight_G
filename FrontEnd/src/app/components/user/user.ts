@@ -65,9 +65,9 @@ export class UsersComponent implements OnInit {
 
         next: (response) => {
 
-            this.users = response.items;
-            this.totalCount = response.totalCount;
-            this.currentPage = response.page;
+            this.users = response.data;
+            this.totalCount = response.totalRecords;
+            this.currentPage = response.pageNumber;
             this.pageSize = response.pageSize;
             this.totalPages = response.totalPages;
 
@@ -90,7 +90,7 @@ loadCompanies() {
 
     next: (response) => {
 
-      this.companies = response.items;
+      this.companies = response.data;
 
     },
 

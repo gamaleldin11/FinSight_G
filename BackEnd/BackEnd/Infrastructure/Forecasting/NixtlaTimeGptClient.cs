@@ -51,14 +51,11 @@ namespace BackEnd.Infrastructure.Forecasting
             var apiKey = _settings.ApiKey;
             var baseUrl = string.IsNullOrEmpty(_settings.BaseUrl) ? "https://api.nixtla.io" : _settings.BaseUrl;
 
-            // Fallback for development if API key is not configured
-            //if (string.IsNullOrWhiteSpace(apiKey) || apiKey.Equals("YOUR_NIXTLA_API_KEY", StringComparison.OrdinalIgnoreCase))
-            //{
-            //    return SimulateForecast(request);
-            //}
+            if (string.IsNullOrWhiteSpace(apiKey))
+                throw new InvalidOperationException("Nixtla API key (ForecastingSettings:ApiKey) is not configured.");
 
-            //try
-            //{
+            try
+            {
                 using var requestMessage = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/v2/forecast");
                 requestMessage.Headers.Add("Authorization", $"Bearer {apiKey}");
 
@@ -114,75 +111,15 @@ namespace BackEnd.Infrastructure.Forecasting
                     }
                 }
 
-                //if (points.Count == 0)
-                //{
-                //    // If parsing failed or schema didn't match, return simulation with warning log
-                //    return SimulateForecast(request);
-                //}
-
                 return points;
-            //}
-            //catch (Exception ex)
-            //{
-            //    _logger.LogWarning($"Nixtla API call failed: {ex.Message}. Falling back to local simulation.");
-            //    // Fallback to simulation during local testing if API fails
-            //    //return SimulateForecast(request);
-            //}
+            }
+            catch (Exception ex)
+            {
+                // No local fallback — surface the failure so the caller (ForecastController)
+                // logs it and returns a graceful "forecast unavailable" response.
+                _logger.LogError(ex, "Nixtla TimeGPT forecast request failed.");
+                throw;
+            }
         }
-
-        /// <summary>
-        /// Simulates a forecast when the external API is unavailable or unconfigured.
-        /// Uses linear trend and seasonal components to mock predictions.
-        /// </summary>
-//        private List<ForecastPoint> SimulateForecast(ForecastRequest request)
-//        {
-//            var points = new List<ForecastPoint>();
-//            var lastDate = request.Timestamps.LastOrDefault();
-//            if (lastDate == default) lastDate = DateTime.Today;
-
-//            var lastValue = request.Values.LastOrDefault();
-//            if (lastValue == default) lastValue = 10000;
-
-//            // Calculate basic trend regression slope from the last 15 items if available
-//            decimal slope = 0;
-//            if (request.Values.Count >= 2)
-//            {
-//                var subset = request.Values.TakeLast(15).ToList();
-//                decimal deltaSum = 0;
-//                for (int i = 1; i < subset.Count; i++)
-//                {
-//                    deltaSum += (subset[i] - subset[i - 1]);
-//                }
-//                slope = deltaSum / (subset.Count - 1);
-                
-//                // Bound slope to prevent runaway simulation
-//                decimal maxSlopeBound = lastValue * 0.01m; // 1% per day max
-//                if (Math.Abs(slope) > maxSlopeBound)
-//                {
-//                    slope = Math.Sign(slope) * maxSlopeBound;
-//                }
-//            }
-
-//            // Generate forecasted points with trend and weekly season (sine wave)
-//            for (int i = 1; i <= request.Horizon; i++)
-//            {
-//                var targetDate = lastDate.AddDays(i);
-                
-//                // Add linear trend + seasonal weekly cycles (sine wave)
-//                double seasonality = Math.Sin(2 * Math.PI * i / 7.0) * (double)(lastValue * 0.03m); // 3% variance
-//                decimal predictedValue = lastValue + (slope * i) + (decimal)seasonality;
-
-//                // Ensure cash forecast doesn't go below absolute zero unless negative cash is expected
-//                if (predictedValue < 0) predictedValue = 0;
-
-//                points.Add(new ForecastPoint
-//                {
-//                    Date = targetDate,
-//                    Value = Math.Round(predictedValue, 2)
-//                });
-//            }
-
-//            return points;
-//        }
     }
 }

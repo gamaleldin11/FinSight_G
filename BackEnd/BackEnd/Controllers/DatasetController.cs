@@ -60,27 +60,31 @@ namespace BackEnd.Controllers
                 });
             }
 
-            var transactionsQuery = await _context.DailyAggregatedTransactions
-     .GroupBy(t => new { t.Date.Year, t.Date.Month })
-     .Select(g => new DailyAggregatedTransaction
-     {
-         Date = new DateTime(g.Key.Year, g.Key.Month, 1),
-         NetCashFlow = g.Sum(t => t.NetCashFlow),
-         TotalRevenue = g.Sum(t => t.TotalRevenue),
-         TotalExpense = g.Sum(t => t.TotalExpense)
-     }).ToListAsync();
+            // Monthly-bucketed aggregates for the caller's company (auto-scoped by the tenant
+            // query filter). Counting and paging are pushed into SQL rather than materializing
+            // the whole set and slicing in memory.
+            var monthlyQuery = _context.DailyAggregatedTransactions
+                .GroupBy(t => new { t.Date.Year, t.Date.Month })
+                .Select(g => new DailyAggregatedTransaction
+                {
+                    Date = new DateTime(g.Key.Year, g.Key.Month, 1),
+                    NetCashFlow = g.Sum(t => t.NetCashFlow),
+                    TotalRevenue = g.Sum(t => t.TotalRevenue),
+                    TotalExpense = g.Sum(t => t.TotalExpense)
+                });
 
-            var totalRecords = transactionsQuery.Count();
-            var records = transactionsQuery
+            var totalRecords = await monthlyQuery.CountAsync();
+            var records = await monthlyQuery
                 .OrderByDescending(t => t.Date)
                 .Skip(Math.Max(0, (pageNumber - 1) * pageSize))
-                .Take(pageSize);
+                .Take(pageSize)
+                .ToListAsync();
 
             return Ok(new
             {
                 TotalRecords = totalRecords,
                 PageNumber = pageNumber,
-                PageSize = Math.Min(pageSize,records.Count()),
+                PageSize = Math.Min(pageSize, records.Count),
                 TotalPages = (int)Math.Ceiling(totalRecords / (double)pageSize),
                 Data = records
             });

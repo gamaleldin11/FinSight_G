@@ -52,38 +52,15 @@ namespace BackEnd.Controllers
                 })
                 .ToListAsync();
 
-            return Ok(new PagedResult<CompanyListDto>
+            return Ok(new PaginatedResponse<CompanyListDto>
             {
-                Items = companies,
-                TotalCount = totalCount,
-                Page = page,
-                PageSize = pageSize
+                Data = companies,
+                TotalRecords = totalCount,
+                PageNumber = page,
+                PageSize = pageSize,
+                TotalPages = (int)Math.Ceiling((double)totalCount / pageSize)
             });
         }
-
-        /*
-        [HttpGet]
-        public async Task<IActionResult> GetAll()
-        {
-            var companies = await _context.Companies
-                .Where(c => !c.IsDeleted)
-                .Select(c => new CompanyListDto
-                {
-                    CompanyId = c.CompanyId,
-                    Name = c.Name,
-                    Industry = c.Industry,
-                    EmployeeCount = c.EmployeeCount,
-                    Description = c.Description,
-                    CashBalance = c.CashBalance,
-                    CashThreshold = c.CashThreshold,
-                    UsersCount = c.Users.Count,
-                    CreatedAt = c.CreatedAt
-                })
-                .ToListAsync();
-
-            return Ok(companies);
-        }
-        */
 
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id)

@@ -63,12 +63,13 @@ namespace BackEnd.Controllers
                 });
             }
 
-            return Ok(new PagedResult<UserListDto>
+            return Ok(new PaginatedResponse<UserListDto>
             {
-                Items = items,
-                TotalCount = totalCount,
-                Page = page,
-                PageSize = pageSize
+                Data = items,
+                TotalRecords = totalCount,
+                PageNumber = page,
+                PageSize = pageSize,
+                TotalPages = (int)Math.Ceiling((double)totalCount / pageSize)
             });
         }
 
