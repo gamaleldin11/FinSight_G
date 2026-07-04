@@ -171,22 +171,27 @@ namespace BackEnd
             builder.Services.Configure<LLMSettings>(builder.Configuration.GetSection("LLMSettings"));
             builder.Services.Configure<ForecastingSettings>(builder.Configuration.GetSection("ForecastingSettings"));
 
-            // Hangfire
-            builder.Services.AddHangfire(configuration => configuration
-                .UseSimpleAssemblyNameTypeSerializer()
-                .UseRecommendedSerializerSettings()
-                .UseColouredConsoleLogProvider()
-                .UseSqlServerStorage(builder.Configuration.GetConnectionString("default"),
-                    new SqlServerStorageOptions
-                    {
-                        CommandBatchMaxTimeout = TimeSpan.FromMinutes(5),
-                        SlidingInvisibilityTimeout = TimeSpan.FromMinutes(5),
-                        QueuePollInterval = TimeSpan.Zero,
-                        UseRecommendedIsolationLevel = true,
-                        DisableGlobalLocks = true
-                    }));
+            // Hangfire (requires SQL Server; skipped under the "Testing" environment so
+            // integration tests can boot the app without a database).
+            var enableHangfire = !builder.Environment.IsEnvironment("Testing");
+            if (enableHangfire)
+            {
+                builder.Services.AddHangfire(configuration => configuration
+                    .UseSimpleAssemblyNameTypeSerializer()
+                    .UseRecommendedSerializerSettings()
+                    .UseColouredConsoleLogProvider()
+                    .UseSqlServerStorage(builder.Configuration.GetConnectionString("default"),
+                        new SqlServerStorageOptions
+                        {
+                            CommandBatchMaxTimeout = TimeSpan.FromMinutes(5),
+                            SlidingInvisibilityTimeout = TimeSpan.FromMinutes(5),
+                            QueuePollInterval = TimeSpan.Zero,
+                            UseRecommendedIsolationLevel = true,
+                            DisableGlobalLocks = true
+                        }));
 
-            builder.Services.AddHangfireServer();
+                builder.Services.AddHangfireServer();
+            }
 
             builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
             builder.Services.AddScoped<IEmailService, EmailService>();
@@ -234,27 +239,32 @@ namespace BackEnd
 
             var app = builder.Build();
 
-            // Apply migrations BEFORE any seeding runs. This creates the database on a
-            // fresh machine and brings an existing one up to the current schema, so the
-            // role/user seeding below never hits a missing-table/column error.
-            using (var scope = app.Services.CreateScope())
+            // Startup DB work is skipped under the "Testing" environment (integration tests boot
+            // the app without a real database).
+            if (!app.Environment.IsEnvironment("Testing"))
             {
-                var db = scope.ServiceProvider.GetRequiredService<FinSightContext>();
-                db.Database.Migrate();
-            }
+                // Apply migrations BEFORE any seeding runs. This creates the database on a
+                // fresh machine and brings an existing one up to the current schema, so the
+                // role/user seeding below never hits a missing-table/column error.
+                using (var scope = app.Services.CreateScope())
+                {
+                    var db = scope.ServiceProvider.GetRequiredService<FinSightContext>();
+                    db.Database.Migrate();
+                }
 
-            // Seed roles
-            await SeedRolesAsync(app);
+                // Seed roles
+                await SeedRolesAsync(app);
 
-            // Test user (testuser/Test123!) is a demo backdoor — never seed it in production.
-            if (app.Environment.IsDevelopment())
-                await SeedTestUserAsync(app);
+                // Test user (testuser/Test123!) is a demo backdoor — never seed it in production.
+                if (app.Environment.IsDevelopment())
+                    await SeedTestUserAsync(app);
 
-            // Seed DB
-            using (var scope = app.Services.CreateScope())
-            {
-                var seeder = scope.ServiceProvider.GetRequiredService<DatabaseSeeder>();
-                await seeder.SeedAsync();
+                // Seed DB
+                using (var scope = app.Services.CreateScope())
+                {
+                    var seeder = scope.ServiceProvider.GetRequiredService<DatabaseSeeder>();
+                    await seeder.SeedAsync();
+                }
             }
 
             // Global exception handler — must be early in the pipeline.
@@ -277,10 +287,13 @@ namespace BackEnd
             app.MapControllers();
 
             // Hangfire dashboard — Admin-only outside Development.
-            app.UseHangfireDashboard("/hangfire", new DashboardOptions
+            if (enableHangfire)
             {
-                Authorization = new[] { new HangfireAdminAuthorizationFilter(app.Environment.IsDevelopment()) }
-            });
+                app.UseHangfireDashboard("/hangfire", new DashboardOptions
+                {
+                    Authorization = new[] { new HangfireAdminAuthorizationFilter(app.Environment.IsDevelopment()) }
+                });
+            }
 
             app.MapHealthChecks("/api/health", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
             {
@@ -302,8 +315,9 @@ namespace BackEnd
             });
 
             // Schedule recurring forecasting job
-            using (var scope = app.Services.CreateScope())
+            if (enableHangfire)
             {
+                using var scope = app.Services.CreateScope();
                 var recurringJobManager = scope.ServiceProvider.GetRequiredService<IRecurringJobManager>();
                 recurringJobManager.AddOrUpdate<ForecastingJob>(
                     "nightly-forecasting-job",
