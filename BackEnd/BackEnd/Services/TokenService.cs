@@ -26,15 +26,17 @@ namespace BackEnd.Services
             if(user.UserName != null) {
                 myClaims.Add(new Claim(ClaimTypes.Name, user.UserName));
             }
-            myClaims.Add(new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()));//to generate always new token 
+            myClaims.Add(new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()));//to generate always new token
             foreach (var roleName in userRole)
                 myClaims.Add(new Claim(ClaimTypes.Role, roleName));
+            // Company scope — read by TenantService to apply global tenant query filters.
+            if (user.CompanyId.HasValue)
+                myClaims.Add(new Claim(TenantService.CompanyClaim, user.CompanyId.Value.ToString()));
             ///////////////////////////////////////////////////////////////////
-            string secretKy = "Wfdsf#dgvll*ppq52sdf5^5dnkdfdsfmd5548!@%JbjkDDIK&6slssfsaDdsfsdfds";
-            if (jwtSettings["SecretKey"] != null)
-            {
-                secretKy = jwtSettings["SecretKey"]!;
-            }
+            // Signing key must come from configuration (env var / user-secrets). No hardcoded fallback.
+            var secretKy = jwtSettings["SecretKey"];
+            if (string.IsNullOrEmpty(secretKy))
+                throw new InvalidOperationException("JwtSettings:SecretKey is not configured.");
             var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKy));
             SigningCredentials signingCredential = 
                 new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha256);

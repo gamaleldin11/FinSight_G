@@ -1,6 +1,7 @@
 using BackEnd.Models;
 using BackEnd.Models.ErrorModels;
 using BackEnd.Models.Scenarios;
+using BackEnd.Services;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,9 +9,11 @@ namespace BackEnd.Context
 {
     public class FinSightContext : IdentityDbContext<ApplicationUser>
     {
-        public FinSightContext(DbContextOptions<FinSightContext> options) : base(options)
-        {
+        private readonly ITenantService _tenant;
 
+        public FinSightContext(DbContextOptions<FinSightContext> options, ITenantService tenant) : base(options)
+        {
+            _tenant = tenant;
         }
         public DbSet<Company> Companies { get; set; }
 
@@ -40,6 +43,23 @@ namespace BackEnd.Context
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
+
+            // ── Global multi-tenant query filters ───────────────────────────────────────
+            // Every tenant-scoped query is silently constrained to the current company.
+            // Bypassed when there is no tenant to enforce (Admin, background jobs, webhook
+            // agents, design-time) — those paths use IgnoreQueryFilters() or run unenforced.
+            // NOTE: ApplicationUser and Company are intentionally NOT filtered (Identity/UserManager
+            // lookups, login, registration and admin CRUD must see across companies).
+            builder.Entity<Transaction>().HasQueryFilter(e => !_tenant.EnforceTenant || e.CompanyId == _tenant.CompanyId);
+            builder.Entity<Forecast>().HasQueryFilter(e => !_tenant.EnforceTenant || e.CompanyId == _tenant.CompanyId);
+            builder.Entity<Alert>().HasQueryFilter(e => !_tenant.EnforceTenant || e.CompanyId == _tenant.CompanyId);
+            builder.Entity<ChatHistory>().HasQueryFilter(e => !_tenant.EnforceTenant || e.CompanyId == _tenant.CompanyId);
+            builder.Entity<InvoiceBill>().HasQueryFilter(e => !_tenant.EnforceTenant || e.CompanyId == _tenant.CompanyId);
+            builder.Entity<DailyAggregatedTransaction>().HasQueryFilter(e => !_tenant.EnforceTenant || e.CompanyId == _tenant.CompanyId);
+            builder.Entity<Scenario>().HasQueryFilter(e => !_tenant.EnforceTenant || e.CompanyId == _tenant.CompanyId);
+
+            builder.Entity<DailyAggregatedTransaction>()
+                .HasIndex(d => new { d.CompanyId, d.Date });
 
             builder.Entity<ApplicationUser>()
                     .HasOne(u => u.Company)

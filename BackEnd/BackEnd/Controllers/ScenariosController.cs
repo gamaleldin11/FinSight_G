@@ -1,5 +1,6 @@
 using BackEnd.Context;
 using BackEnd.Models.Scenarios;
+using BackEnd.Services;
 using BackEnd.Services.Scenarios;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -15,17 +16,20 @@ namespace BackEnd.Controllers
         private readonly FinSightContext _context;
         private readonly IScenarioForecastService _forecastService;
         private readonly IScenarioLangFlowOrchestratorClient _langFlowClient;
+        private readonly ITenantService _tenant;
         private readonly ILogger<ScenariosController> _logger;
 
         public ScenariosController(
             FinSightContext context,
             IScenarioForecastService forecastService,
             IScenarioLangFlowOrchestratorClient langFlowClient,
+            ITenantService tenant,
             ILogger<ScenariosController> logger)
         {
             _context = context;
             _forecastService = forecastService;
             _langFlowClient = langFlowClient;
+            _tenant = tenant;
             _logger = logger;
         }
 
@@ -37,6 +41,7 @@ namespace BackEnd.Controllers
 
             var scenario = new Scenario
             {
+                CompanyId = _tenant.CompanyId,
                 Name = dto.Name,
                 ScenarioType = dto.ScenarioType,
                 Status = ScenarioStatus.Draft,

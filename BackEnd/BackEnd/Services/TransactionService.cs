@@ -61,6 +61,7 @@ namespace BackEnd.Services
                     {
                         aggregate = new DailyAggregatedTransaction
                         {
+                            CompanyId = command.CompanyId,
                             Date = dateKey,
                             TotalRevenue = 0,
                             TotalExpense = 0,
@@ -98,6 +99,8 @@ namespace BackEnd.Services
 
         public async Task<bool> UpdateTransactionAsync(int id, UpdateTransactionDto dto, string userName)
         {
+            // Tenant-safe: the global CompanyId query filter scopes this lookup to the caller's
+            // company, so a cross-tenant id simply resolves to null (no IDOR).
             var transaction = await _context.Transactions
                 .FirstOrDefaultAsync(t => t.TransactionId == id && !t.IsDeleted);
 

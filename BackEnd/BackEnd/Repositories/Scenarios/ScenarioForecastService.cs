@@ -37,10 +37,12 @@ namespace BackEnd.Services.Scenarios
             var today = DateOnly.FromDateTime(DateTime.UtcNow);
             var horizonEnd = today.AddDays(scenario.HorizonDays);
 
-            // 2. Load the latest real base forecast (read-only — DataPoints are the daily balances)
-            // Uses the existing Forecasts + ForecastDataPoints tables from production.
+            // 2. Load the latest real base forecast for THIS scenario's company (read-only).
+            // Scope explicitly by the scenario's company and bypass the ambient tenant filter so
+            // this is correct whether invoked by an Owner request or the (untenanted) agent tools.
             var baseForecast = await _context.Forecasts
-                .Where(f => !f.IsDeleted)
+                .IgnoreQueryFilters()
+                .Where(f => !f.IsDeleted && f.CompanyId == scenario.CompanyId)
                 .OrderByDescending(f => f.ForecastDate)
                 .FirstOrDefaultAsync();
 

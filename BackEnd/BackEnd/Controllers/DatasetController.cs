@@ -215,19 +215,22 @@ namespace BackEnd.Controllers
             // 3. Calculate offset from Real Today
             var timeOffsetDays = (int)(DateTime.Today - pivotDate.Date).TotalDays;
 
-            // 4. Execute the mega-aggregation query in SQL Server
+            // 4. Execute the mega-aggregation query in SQL Server.
+            // Builds the TEMPLATE company's (789) daily aggregates from the reference dataset.
+            // Scoped to CompanyId 789 so it never wipes other tenants' per-company aggregates.
+            const int templateCompanyId = 789;
             var sql = $@"
-                TRUNCATE TABLE DailyAggregatedTransactions;
+                DELETE FROM DailyAggregatedTransactions WHERE CompanyId = {templateCompanyId};
 
-                INSERT INTO DailyAggregatedTransactions (Date, NetCashFlow, TotalRevenue, TotalExpense)
-                SELECT 
-                    DATEADD(DAY, {timeOffsetDays}, CAST(Date AS DATE)), 
-                    SUM(Amount), 
-                    SUM(CASE WHEN Amount > 0 THEN Amount ELSE 0 END), 
+                INSERT INTO DailyAggregatedTransactions (CompanyId, Date, NetCashFlow, TotalRevenue, TotalExpense)
+                SELECT
+                    {templateCompanyId},
+                    DATEADD(DAY, {timeOffsetDays}, CAST(Date AS DATE)),
+                    SUM(Amount),
+                    SUM(CASE WHEN Amount > 0 THEN Amount ELSE 0 END),
                     SUM(CASE WHEN Amount < 0 THEN Amount ELSE 0 END)
                 FROM DatasetTransactions
                 GROUP BY CAST(Date AS DATE)
-                ORDER BY CAST(Date AS DATE)
             ";
 
             await _context.Database.ExecuteSqlRawAsync(sql);

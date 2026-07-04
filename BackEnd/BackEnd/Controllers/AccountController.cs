@@ -19,6 +19,7 @@ namespace BackEnd.Controllers
         public ITokenService TokenService { get; }
         public FinSightContext Context { get; }
         private readonly IGoogleAuthService _googleAuthService;
+        private readonly IAggregationHelper _aggregationHelper;
         private readonly ILogger<AccountController> _logger;
 
         public AccountController(
@@ -26,12 +27,14 @@ namespace BackEnd.Controllers
             ITokenService tokenService,
             FinSightContext context,
             IGoogleAuthService googleAuthService,
+            IAggregationHelper aggregationHelper,
             ILogger<AccountController> logger)
         {
             UserManager = userManager;
             TokenService = tokenService;
             Context = context;
             _googleAuthService = googleAuthService;
+            _aggregationHelper = aggregationHelper;
             _logger = logger;
         }
 
@@ -185,6 +188,10 @@ namespace BackEnd.Controllers
                     }).ToList();
                     await Context.Transactions.AddRangeAsync(seededTx);
                     await Context.SaveChangesAsync();
+
+                    // Build this company's own daily aggregates from its seeded transactions
+                    // so the dashboard chart and forecasts work from day one.
+                    await _aggregationHelper.RebuildAggregatesForCompanyAsync(company.CompanyId);
                 }
             }
 
@@ -309,6 +316,9 @@ namespace BackEnd.Controllers
 
                     await Context.Transactions.AddRangeAsync(companyTransactions);
                     await Context.SaveChangesAsync();
+
+                    // Build this company's own daily aggregates from its seeded transactions.
+                    await _aggregationHelper.RebuildAggregatesForCompanyAsync(company.CompanyId);
                 }
             }
 

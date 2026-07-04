@@ -39,9 +39,12 @@ namespace BackEnd.Services
                 {
                     var simulatedToday = company.SimulatedToday ?? DateTime.Today;
 
-                // 1. Fetch Distilled Time-Series History
+                // 1. Fetch Distilled Time-Series History (scoped to THIS company).
+                // Runs as a background job (no HTTP tenant), so scope explicitly and bypass the
+                // global query filter — this is the "God mode" batch path over all companies.
                 var aggregatedData = await _context.DailyAggregatedTransactions
-                    .Where(t => t.Date <= simulatedToday)
+                    .IgnoreQueryFilters()
+                    .Where(t => t.CompanyId == company.CompanyId && t.Date <= simulatedToday)
                     .OrderBy(t => t.Date)
                     .ToListAsync();
 

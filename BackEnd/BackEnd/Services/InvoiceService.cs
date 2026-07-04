@@ -143,6 +143,7 @@ namespace BackEnd.Services
                     {
                         aggregate = new DailyAggregatedTransaction
                         {
+                            CompanyId = command.CompanyId,
                             Date = dateKey,
                             TotalRevenue = 0,
                             TotalExpense = 0,
@@ -339,6 +340,7 @@ namespace BackEnd.Services
                 {
                     aggregate = new DailyAggregatedTransaction
                     {
+                        CompanyId = companyId,
                         Date = targetDate,
                         TotalRevenue = transactionType == TransactionType.Revenue ? invoice.Amount : 0,
                         TotalExpense = transactionType == TransactionType.Expense ? -invoice.Amount : 0,

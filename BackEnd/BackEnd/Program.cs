@@ -104,6 +104,10 @@ namespace BackEnd
             builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
                 .AddEntityFrameworkStores<FinSightContext>();
 
+            // Multi-tenancy — resolve the current company per request for the DbContext query filters.
+            builder.Services.AddHttpContextAccessor();
+            builder.Services.AddScoped<ITenantService, TenantService>();
+
             // AutoMapper
             builder.Services.AddAutoMapper(x => x.AddProfile(new DomainProfile()));
 
@@ -200,6 +204,7 @@ namespace BackEnd
             builder.Services.AddScoped<IInvoiceService, InvoiceService>();
             builder.Services.AddScoped<ITransactionService, TransactionService>();
             builder.Services.AddScoped<ITransactionCategorizer, TransactionCategorizer>();
+            builder.Services.AddScoped<IAggregationHelper, AggregationHelper>();
 
             builder.Services.AddScoped<ForecastingJob>();
             builder.Services.AddScoped<DatabaseSeeder>();

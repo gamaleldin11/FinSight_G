@@ -11,9 +11,11 @@ namespace BackEnd.Services
     public class DatabaseSeeder
     {
         private readonly FinSightContext _context;
-        public DatabaseSeeder(FinSightContext context)
+        private readonly IAggregationHelper _aggregationHelper;
+        public DatabaseSeeder(FinSightContext context, IAggregationHelper aggregationHelper)
         {
             _context = context;
+            _aggregationHelper = aggregationHelper;
         }
 
         public async Task SeedAsync()
@@ -117,6 +119,22 @@ namespace BackEnd.Services
                         await _context.SaveChangesAsync();
                     }
                 }
+            }
+
+            // Ensure every company has its own daily aggregates. Backfills companies that
+            // existed before the multi-tenant migration and keeps aggregates in sync with the
+            // (re)seeded transactions. Runs at startup (no HTTP tenant) so filters are bypassed.
+            var companyIds = await _context.Companies
+                .Where(c => !c.IsDeleted)
+                .Select(c => c.CompanyId)
+                .ToListAsync();
+            foreach (var cid in companyIds)
+            {
+                var hasTransactions = await _context.Transactions
+                    .IgnoreQueryFilters()
+                    .AnyAsync(t => t.CompanyId == cid && !t.IsDeleted);
+                if (hasTransactions)
+                    await _aggregationHelper.RebuildAggregatesForCompanyAsync(cid);
             }
 
             // Seed Forecast
