@@ -1,6 +1,7 @@
 using BackEnd.Context;
 using BackEnd.Models.Scenarios;
 using BackEnd.Services.Scenarios;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,6 +9,7 @@ namespace BackEnd.Controllers
 {
     [ApiController]
     [Route("api/scenarios")]
+    [Authorize(Roles = "Owner")] // scenario simulation is an Owner-only strategic tool
     public class ScenariosController : ControllerBase
     {
         private readonly FinSightContext _context;

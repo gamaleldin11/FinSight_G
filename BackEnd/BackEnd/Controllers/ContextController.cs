@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using BackEnd.Context;
+using BackEnd.Infrastructure.Security;
 using BackEnd.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -10,9 +11,11 @@ namespace BackEnd.Controllers
 {
     /// <summary>
     /// Provides dedicated endpoints for LangFlow Agentic RAG flows to securely query company context.
+    /// Authenticated by the shared webhook secret (agent calls, no JWT).
     /// </summary>
     [ApiController]
     [Route("api/context")]
+    [WebhookSecret]
     public class ContextController : ControllerBase
     {
         private readonly FinSightContext _context;

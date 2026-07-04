@@ -1,4 +1,5 @@
 using BackEnd.Context;
+using BackEnd.Infrastructure.Security;
 using BackEnd.Models.Scenarios;
 using BackEnd.Services.Scenarios;
 using Microsoft.AspNetCore.Mvc;
@@ -10,8 +11,10 @@ namespace BackEnd.Controllers
     /// <summary>
     /// Endpoints called by the scenario Langflow agent's tool components.
     /// URLs are hardcoded in the Langflow flow — do not change these paths.
+    /// Authenticated by the shared webhook secret (no JWT — these are agent calls).
     /// </summary>
     [ApiController]
+    [WebhookSecret]
     public class ScenarioAgentToolsController : ControllerBase
     {
         private readonly FinSightContext _context;

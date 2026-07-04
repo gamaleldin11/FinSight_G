@@ -197,7 +197,6 @@ namespace BackEnd.Controllers
 
             return Accepted(new { Message = "Ingestion started in the background." });
         }
-        [AllowAnonymous]
         [HttpPost("compress")]
         public async Task<IActionResult> CompressDataset()
         {

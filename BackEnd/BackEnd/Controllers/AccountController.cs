@@ -223,6 +223,7 @@ namespace BackEnd.Controllers
         // TRADITIONAL AUTH
         // ─────────────────────────────────────────────
 
+        [Authorize(Roles = "Admin")] // only an existing Admin may mint another Admin
         [HttpPost("admin")]
         public async Task<IActionResult> RegisterAdmin(RegisterDTO inputUser)
         {
@@ -416,18 +417,32 @@ namespace BackEnd.Controllers
             return Ok(new { Message = "Cash threshold updated successfully.", CashThreshold = company.CashThreshold });
         }
 
-        [HttpPost("ResetPassword")]
-        public async Task<IActionResult> ResetPassword(string username)
+        /// <summary>
+        /// Authenticated self-service password change. The user is resolved from the JWT,
+        /// never from a client-supplied username, and must prove knowledge of the current
+        /// password. (Replaces the previous anonymous endpoint that reset any account to a
+        /// hardcoded password.)
+        /// </summary>
+        [Authorize]
+        [HttpPost("change-password")]
+        public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDTO dto)
         {
-            var user = await UserManager.FindByNameAsync(username);
-            if (user == null) return NotFound("User not found.");
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
 
-            var token  = await UserManager.GeneratePasswordResetTokenAsync(user);
-            var result = await UserManager.ResetPasswordAsync(user, token, "Gamal123!");
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized();
 
-            if (result.Succeeded) return Ok("Password successfully reset to: Gamal123!");
+            var user = await UserManager.FindByIdAsync(userId);
+            if (user == null)
+                return Unauthorized();
 
-            return BadRequest(result.Errors);
+            var result = await UserManager.ChangePasswordAsync(user, dto.CurrentPassword, dto.NewPassword);
+            if (!result.Succeeded)
+                return BadRequest(result.Errors.Select(e => e.Description).ToArray());
+
+            return Ok(new { message = "Password changed successfully." });
         }
 
         // ─────────────────────────────────────────────

@@ -19,14 +19,17 @@ namespace BackEnd.Controllers
         private readonly FinSightContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IEmailService _emailService;
+        private readonly IWebHostEnvironment _environment;
 
         public AlertsController(
             FinSightContext context,
-            UserManager<ApplicationUser> userManager, IEmailService emailService)
+            UserManager<ApplicationUser> userManager, IEmailService emailService,
+            IWebHostEnvironment environment)
         {
             _context = context;
             _userManager = userManager;
             _emailService = emailService;
+            _environment = environment;
         }
 
         // =========================================================
@@ -190,10 +193,13 @@ namespace BackEnd.Controllers
         // POST: api/alerts/seed
         // Seeds a few test alerts for demo purposes
         // =========================================================
-        [AllowAnonymous]
         [HttpPost("seed")]
         public async Task<IActionResult> SeedTestAlerts()
         {
+            // Demo/test-data helper only — never expose in production.
+            if (!_environment.IsDevelopment())
+                return NotFound();
+
             var companies = await _context.Companies.ToListAsync();
             if (!companies.Any()) return NotFound("No companies found.");
 

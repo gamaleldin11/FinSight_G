@@ -1,10 +1,10 @@
 using BackEnd.Context;
+using BackEnd.Infrastructure.Security;
 using BackEnd.Models;
 using BackEnd.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Linq;
@@ -16,40 +16,27 @@ namespace BackEnd.Controllers
 {
     [ApiController]
     [Route("api/webhooks/langflow")]
+    [WebhookSecret] // service-to-service call from LangFlow — authenticated by shared secret, not JWT
     public class AgentWebhookController : ControllerBase
     {
         private readonly FinSightContext _context;
         private readonly ILogger<AgentWebhookController> _logger;
-        private readonly IConfiguration _configuration;
         private readonly IEmailService _emailService;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IHubContext<FinSightHub, IFinSightClient> _hubContext;
 
-        public AgentWebhookController(FinSightContext context, ILogger<AgentWebhookController> logger, IConfiguration configuration, UserManager<ApplicationUser> userManager, IEmailService emailService, IHubContext<FinSightHub, IFinSightClient> hubContext)
+        public AgentWebhookController(FinSightContext context, ILogger<AgentWebhookController> logger, UserManager<ApplicationUser> userManager, IEmailService emailService, IHubContext<FinSightHub, IFinSightClient> hubContext)
         {
             _context = context;
             _logger = logger;
-            _configuration = configuration;
-            _configuration = configuration;
             _userManager = userManager;
             _emailService = emailService;
             _hubContext = hubContext;
         }
 
         [HttpPost("cfo-alerts")]
-        // Note: In production, secure this via a shared secret or API key header
         public async Task<IActionResult> ReceiveCfoAlerts([FromBody] LangFlowWebhookPayload payload)
         {
-            // var webhookSecret = _configuration["LangFlow:WebhookSecret"];
-            // if (!string.IsNullOrEmpty(webhookSecret))
-            // {
-            //     if (!Request.Headers.TryGetValue("X-Webhook-Secret", out var headerSecret) || headerSecret != webhookSecret)
-            //     {
-            //         _logger.LogWarning("Unauthorized attempt to access LangFlow webhook endpoint.");
-            //         return Unauthorized("Invalid or missing webhook signature.");
-            //     }
-            // }
-
             if (payload == null || payload.ForecastId <= 0)
             {
                 return BadRequest("Invalid payload");
