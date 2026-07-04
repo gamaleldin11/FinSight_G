@@ -50,7 +50,6 @@ export class AlertService {
   private mapAlert(apiAlert: AlertApiResponse): Alert {
     return {
       id: apiAlert.id,
-      //title: this.buildTitle(apiAlert.severity),
       message: apiAlert.message,
       severity: this.normalizeSeverity(apiAlert.severity),
       recommendation: apiAlert.recommendation,
@@ -66,16 +65,5 @@ export class AlertService {
     if (value === 'critical') return 'critical';
     if (value === 'warning') return 'warning';
     return 'info';
-  }
-
-  private buildTitle(severity: string): string {
-    switch (severity?.toLowerCase()) {
-      case 'critical':
-        return 'Critical Financial Alert';
-      case 'warning':
-        return 'Warning Alert';
-      default:
-        return 'Information Alert';
-    }
   }
 }

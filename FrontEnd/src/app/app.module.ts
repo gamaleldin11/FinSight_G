@@ -18,7 +18,6 @@ import { SidebarComponent } from "./components/sidebar/sidebar";
 import { HeaderComponent } from "./components/header/header";
 
 import { AlertsPageComponent } from "./Pages/alerts-page/alerts-page";
-import { ScenarioSimulatorComponent } from "./Pages/scenario-simulator/scenario-simulator.component";
 import { ScenarioComparisonChartComponent } from "./components/scenario-comparison-chart/scenario-comparison-chart.component";
 import { NotificationOverlayComponent } from "./components/notification-overlay/notification-overlay.component";
 import { DatasetViewerComponent } from "./components/dataset-viewer/dataset-viewer.component";
@@ -42,6 +41,7 @@ import { CompaniesComponent } from "./components/company/company";
 import { UsersComponent } from "./components/user/user";
 import { GoogleRegisterComponent } from "./components/google-register/google-register.component";
 import { SupportComponent } from "./components/support/support.component";
+import { TeamComponent } from "./components/team/team.component";
 
 @NgModule({
   declarations: [
@@ -55,7 +55,6 @@ import { SupportComponent } from "./components/support/support.component";
     SidebarComponent,
     HeaderComponent,
     AlertsPageComponent,
-    ScenarioSimulatorComponent,
     ScenarioComparisonChartComponent,
     NotificationOverlayComponent,
     DatasetViewerComponent,
@@ -86,6 +85,7 @@ import { SupportComponent } from "./components/support/support.component";
     ChatWidgetComponent,
     GoogleRegisterComponent,
     SupportComponent,
+    TeamComponent,
   ],
   providers: [
     {

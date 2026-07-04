@@ -7,7 +7,6 @@ import { DashboardComponent } from './Pages/dashboard/dashboard.component';
 import { DashboardLayoutComponent } from './components/layout/dashboard-layout/dashboard-layout.component';
 import { AuthGuard } from './auth.guard';
 import { AlertsPageComponent } from './Pages/alerts-page/alerts-page';
-import { ScenarioSimulatorComponent } from './Pages/scenario-simulator/scenario-simulator.component';
 import { ScenarioListComponent } from './Pages/scenario-simulator/scenario-list/scenario-list.component';
 import { ScenarioBuilderComponent } from './Pages/scenario-simulator/scenario-builder/scenario-builder.component';
 import { ScenarioResultsComponent } from './Pages/scenario-simulator/scenario-results/scenario-results.component';
@@ -21,6 +20,7 @@ import { CompaniesComponent } from './components/company/company';
 import { UsersComponent } from './components/user/user';
 import { GoogleRegisterComponent } from './components/google-register/google-register.component';
 import { SupportComponent } from './components/support/support.component';
+import { TeamComponent } from './components/team/team.component';
 
 const routes: Routes = [
   // first page
@@ -44,7 +44,6 @@ const routes: Routes = [
       { path:'users', component:UsersComponent},
       { path: 'dashboard', component: DashboardComponent },
       { path: 'alerts', component: AlertsPageComponent },
-      { path: 'scenario-simulator', redirectTo: 'scenarios', pathMatch: 'full' },
       { path: 'scenarios', component: ScenarioListComponent },
       { path: 'scenarios/new', component: ScenarioBuilderComponent },
       { path: 'scenarios/:id/results', component: ScenarioResultsComponent },
@@ -53,6 +52,7 @@ const routes: Routes = [
       { path: 'upload', component: UploadComponent },
       { path: 'assistant', component: AssistantComponent },
       { path: 'invoices', component: InvoicesComponent },
+      { path: 'team', component: TeamComponent },
       { path: 'support', component: SupportComponent },
 
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
