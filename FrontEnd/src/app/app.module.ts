@@ -40,6 +40,8 @@ import { ChatWidgetComponent } from "./components/chat-widget/chat-widget.compon
 import { AdminDashboardComponent } from "./components/admin-dashboard/admin-dashboard";
 import { CompaniesComponent } from "./components/company/company";
 import { UsersComponent } from "./components/user/user";
+import { GoogleRegisterComponent } from "./components/google-register/google-register.component";
+import { SupportComponent } from "./components/support/support.component";
 
 @NgModule({
   declarations: [
@@ -82,6 +84,8 @@ import { UsersComponent } from "./components/user/user";
     AlertListComponent,
     AlertCardComponent,
     ChatWidgetComponent,
+    GoogleRegisterComponent,
+    SupportComponent,
   ],
   providers: [
     {

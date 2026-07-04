@@ -133,6 +133,20 @@ namespace BackEnd
                     IssuerSigningKey = new SymmetricSecurityKey(
                         Encoding.UTF8.GetBytes(jwtSettings["SecretKey"]!))
                 };
+
+                // Also accept the JWT from the HTTP-only cookie named "jwt"
+                options.Events = new JwtBearerEvents
+                {
+                    OnMessageReceived = context =>
+                    {
+                        // Prefer the Authorization header; fall back to the cookie
+                        if (string.IsNullOrEmpty(context.Token))
+                        {
+                            context.Token = context.Request.Cookies["jwt"];
+                        }
+                        return Task.CompletedTask;
+                    }
+                };
             });
 
             // CORS
@@ -177,6 +191,7 @@ namespace BackEnd
 
             // App services
             builder.Services.AddScoped<ITokenService, TokenService>();
+            builder.Services.AddScoped<IGoogleAuthService, GoogleAuthService>();
 
             builder.Services.AddScoped<ICsvParserService<InvoiceCsvRecord>, InvoiceCsvParser>();
             builder.Services.AddScoped<ICsvParserService<BankStatementRecord>, BankStatementCsvParser>();

@@ -34,6 +34,9 @@ namespace BackEnd.Context
         public DbSet<ScenarioResult> ScenarioResults { get; set; }
         public DbSet<ScenarioAlert> ScenarioAlerts { get; set; }
 
+        // Customer Support
+        public DbSet<SupportTicket> SupportTickets { get; set; }
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
@@ -43,6 +46,13 @@ namespace BackEnd.Context
                     .WithMany(c => c.Users)
                     .HasForeignKey(u => u.CompanyId)
                     .OnDelete(DeleteBehavior.NoAction);
+
+            // SupportTicket → ApplicationUser (NO cascade to avoid multiple paths)
+            builder.Entity<SupportTicket>()
+                .HasOne(st => st.User)
+                .WithMany()
+                .HasForeignKey(st => st.UserId)
+                .OnDelete(DeleteBehavior.NoAction);
 
             builder.Entity<ChatHistory>()
                 .HasOne(ch => ch.Company)

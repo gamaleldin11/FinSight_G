@@ -10,19 +10,24 @@ export class AuthInterceptor implements HttpInterceptor {
   constructor(private tokenService: TokenService, private router: Router) {}
 
   intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
+    // Always send cookies with every request (needed for HTTP-only JWT cookie)
+    let cloned = request.clone({ withCredentials: true });
+
+    // Also attach the Authorization header if a token is in localStorage
+    // (supports both Bearer-header and HTTP-only cookie mechanisms simultaneously)
     const token = this.tokenService.getToken();
     if (token) {
-      request = request.clone({
+      cloned = cloned.clone({
         setHeaders: {
           Authorization: `Bearer ${token}`
         }
       });
     }
 
-    return next.handle(request).pipe(
+    return next.handle(cloned).pipe(
       catchError((error: HttpErrorResponse) => {
-        // If the backend returns 401 (Unauthorized) or 403 (Forbidden), the token is invalid/expired
-        if (error.status === 401 || error.status === 403) {
+        // If the backend returns 401 (Unauthorized), the token is invalid/expired
+        if (error.status === 401) {
           this.tokenService.removeToken();
           this.router.navigate(['/login']);
         }
