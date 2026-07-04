@@ -77,6 +77,7 @@ namespace BackEnd.Controllers
             return Ok(forecast);
         }
 
+        [Authorize(Roles = "Owner")] // running a forecast is an Owner action; accountants read only
         [HttpPost("generate")]
         public async Task<IActionResult> GenerateForecast()
         {

@@ -90,6 +90,7 @@ namespace BackEnd.Controllers
             });
         }
 
+        [Authorize(Roles = "Owner")]
         [HttpPost("ingest")]
         public async Task<IActionResult> IngestDataset()
         {
@@ -203,6 +204,7 @@ namespace BackEnd.Controllers
 
             return Accepted(new { Message = "Ingestion started in the background." });
         }
+        [Authorize(Roles = "Owner")]
         [HttpPost("compress")]
         public async Task<IActionResult> CompressDataset()
         {
@@ -249,6 +251,7 @@ namespace BackEnd.Controllers
                 DaysShifted = timeOffsetDays
             });
         }
+        [Authorize(Roles = "Owner")] // demo clock control is an Owner action
         [HttpPost("advance-time")]
         public async Task<IActionResult> AdvanceTime()
         {

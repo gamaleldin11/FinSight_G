@@ -397,7 +397,7 @@ namespace BackEnd.Controllers
             return Ok(result);
         }
 
-        [Authorize]
+        [Authorize(Roles = "Owner")] // company settings are Owner-only
         [HttpPut("company/cash-threshold")]
         public async Task<IActionResult> UpdateCashThreshold([FromBody] UpdateCashThresholdRequest request)
         {
