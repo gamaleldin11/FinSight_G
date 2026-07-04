@@ -11,6 +11,7 @@ namespace BackEnd.DTOs.Queries
         public string UserName { get; set; } = string.Empty;
         public string Role { get; set; } = string.Empty;
         public string CompanyName { get; set; } = string.Empty;
+        public bool HasCompany { get; set; }
         public decimal CashBalance { get; set; }
         public decimal CashThreshold { get; set; }
     }

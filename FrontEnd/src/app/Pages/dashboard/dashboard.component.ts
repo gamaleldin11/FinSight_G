@@ -49,6 +49,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** An accountant who registered but hasn't been assigned to a company yet. */
+  get isUnassignedAccountant(): boolean {
+    const profile = this.state.userProfile();
+    return this.auth.getRole() === "Accountant" && !!profile && !profile.hasCompany;
+  }
+
   private syncThresholdInput(): void {
     const profile = this.state.userProfile();
     if (profile) {

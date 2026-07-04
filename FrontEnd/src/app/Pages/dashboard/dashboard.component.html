@@ -1,3 +1,10 @@
+<div class="pending-banner" *ngIf="isUnassignedAccountant"
+     style="margin:1.5rem;padding:1.25rem 1.5rem;border:1px solid #f0ad4e;border-radius:10px;background:rgba(240,173,78,0.12);">
+  <h3 style="margin:0 0 .4rem;">Awaiting company assignment</h3>
+  <p style="margin:0;">Your accountant account isn't linked to a company yet. Ask the company Owner to add
+     you to their team using your email address. Once assigned, your dashboard and data will appear here.</p>
+</div>
+
 <div class="loading-overlay" *ngIf="state.isLoading()">
   <div class="loader-content">
     <div class="premium-spinner">

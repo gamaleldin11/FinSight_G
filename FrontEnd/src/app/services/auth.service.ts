@@ -33,6 +33,7 @@ export interface UserProfile {
   userName: string;
   role: string;
   companyName: string;
+  hasCompany: boolean;
   cashBalance: number;
   cashThreshold: number;
 }

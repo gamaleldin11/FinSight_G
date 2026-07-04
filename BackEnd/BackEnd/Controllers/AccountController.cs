@@ -390,6 +390,7 @@ namespace BackEnd.Controllers
                 UserName      = user.UserName ?? string.Empty,
                 Role          = roles.FirstOrDefault() ?? "User",
                 CompanyName   = user.Company?.Name ?? "No Company Associated",
+                HasCompany    = user.CompanyId != null,
                 CashBalance   = user.Company?.CashBalance ?? 0,
                 CashThreshold = user.Company?.CashThreshold ?? 0
             };
