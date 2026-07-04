@@ -103,6 +103,25 @@ out
 bin/
 obj/
 publish/
+publish-test/
+
+# -------------------------
+# Secrets / environment-specific config (never commit real secrets)
+# appsettings.json is tracked with BLANK secrets; real values come from
+# environment variables or user-secrets. See appsettings.example.json.
+# -------------------------
+appsettings.Production.json
+appsettings.Development.json
+appsettings.*.Local.json
+**/publish-test/appsettings*.json
+
+# -------------------------
+# Scratch / temp files
+# -------------------------
+questions.txt
+response.txt
+tmp_*.json
+agent output.txt
 
 # -------------------------
 # Optional

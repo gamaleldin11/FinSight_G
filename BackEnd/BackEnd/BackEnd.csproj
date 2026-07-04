@@ -4,6 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>finsight-backend-9c1e7d2a-4b6f-4a1e-9d3c-secrets</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
