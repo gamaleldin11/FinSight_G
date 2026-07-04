@@ -19,17 +19,20 @@ namespace BackEnd.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ForecastingJob _forecastingJob;
         private readonly ILLMService _llmService;
+        private readonly ILogger<ForecastController> _logger;
 
         public ForecastController(
             FinSightContext context,
             UserManager<ApplicationUser> userManager,
             ForecastingJob forecastingJob,
-            ILLMService llmService)
+            ILLMService llmService,
+            ILogger<ForecastController> logger)
         {
             _context = context;
             _userManager = userManager;
             _forecastingJob = forecastingJob;
             _llmService = llmService;
+            _logger = logger;
         }
 
         [HttpGet("latest")]
@@ -84,7 +87,19 @@ namespace BackEnd.Controllers
             }
 
             await EnsureUserCompanyAsync(user);
-            await _forecastingJob.ExecuteAsync(user.CompanyId);
+
+            try
+            {
+                await _forecastingJob.ExecuteAsync(user.CompanyId);
+            }
+            catch (Exception ex)
+            {
+                // e.g. the Nixtla forecasting service is unavailable. Log and degrade gracefully
+                // instead of surfacing a raw 500 with no diagnostic.
+                _logger.LogError(ex, "Forecast generation failed for company {CompanyId}", user.CompanyId);
+                return StatusCode(StatusCodes.Status503ServiceUnavailable,
+                    new { message = "Forecast generation is temporarily unavailable. Please try again later." });
+            }
 
             return await GetLatestForecast();
         }

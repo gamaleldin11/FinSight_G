@@ -2,6 +2,8 @@ using BackEnd.Services.Scenarios;
 using BackEnd.Configurations;
 using BackEnd.Context;
 using BackEnd.DTOs.Commands;
+using BackEnd.Infrastructure;
+using BackEnd.Infrastructure.Security;
 using BackEnd.Infrastructure.Forecasting;
 using BackEnd.Models;
 using BackEnd.Profilers;
@@ -83,7 +85,7 @@ namespace BackEnd
             }
         }
 
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -122,7 +124,7 @@ namespace BackEnd
             .AddJwtBearer(options =>
             {
                 options.SaveToken = true;
-                options.RequireHttpsMetadata = false;
+                options.RequireHttpsMetadata = !builder.Environment.IsDevelopment();
                 options.TokenValidationParameters = new TokenValidationParameters
                 {
                     ValidateIssuer = true,
@@ -153,10 +155,12 @@ namespace BackEnd
                 };
             });
 
-            // CORS
+            // CORS — explicit allowlist from config (Cors:AllowedOrigins), credentials enabled.
+            var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+                                 ?? new[] { "http://localhost:4200" };
             builder.Services.AddCors(options =>
                 options.AddPolicy("AllUsers", policy =>
-                    policy.SetIsOriginAllowed(origin => true) // allow any origin
+                    policy.WithOrigins(allowedOrigins)
                           .AllowAnyMethod()
                           .AllowAnyHeader()
                           .AllowCredentials()));
@@ -225,6 +229,10 @@ namespace BackEnd
             builder.Services.AddCustomHealthChecks(builder.Configuration);
             builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
 
+            // Global exception handling → logged server-side, generic ProblemDetails to clients.
+            builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+            builder.Services.AddProblemDetails();
+
             var app = builder.Build();
 
             // Apply migrations BEFORE any seeding runs. This creates the database on a
@@ -237,24 +245,30 @@ namespace BackEnd
             }
 
             // Seed roles
-            SeedRolesAsync(app).Wait();
-            SeedTestUserAsync(app).Wait();
+            await SeedRolesAsync(app);
+
+            // Test user (testuser/Test123!) is a demo backdoor — never seed it in production.
+            if (app.Environment.IsDevelopment())
+                await SeedTestUserAsync(app);
 
             // Seed DB
             using (var scope = app.Services.CreateScope())
             {
                 var seeder = scope.ServiceProvider.GetRequiredService<DatabaseSeeder>();
-                seeder.SeedAsync().Wait();
+                await seeder.SeedAsync();
             }
 
-            // Middleware
-            //if (app.Environment.IsDevelopment())
-            //{
+            // Global exception handler — must be early in the pipeline.
+            app.UseExceptionHandler();
+
+            // Swagger — Development only (do not expose the API surface in production).
+            if (app.Environment.IsDevelopment())
+            {
                 app.UseSwagger();
                 app.UseSwaggerUI();
-            //}
+            }
 
-            // app.UseHttpsRedirection();
+            app.UseHttpsRedirection();
             app.UseCors("AllUsers");
 
             app.UseAuthentication();   // IMPORTANT
@@ -263,7 +277,11 @@ namespace BackEnd
             app.MapHub<FinSightHub>("/hubs/finsight");
             app.MapControllers();
 
-            app.UseHangfireDashboard();
+            // Hangfire dashboard — Admin-only outside Development.
+            app.UseHangfireDashboard("/hangfire", new DashboardOptions
+            {
+                Authorization = new[] { new HangfireAdminAuthorizationFilter(app.Environment.IsDevelopment()) }
+            });
 
             app.MapHealthChecks("/api/health", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
             {
@@ -381,7 +399,7 @@ namespace BackEnd
             }
         }
 
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
             //swagger

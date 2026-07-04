@@ -24,12 +24,14 @@ namespace BackEnd.Controllers
         private readonly FinSightContext _context;
         private readonly IConfiguration _configuration;
         private readonly ForecastingJob _forecastingJob;
+        private readonly ILogger<DatasetController> _logger;
 
-        public DatasetController(FinSightContext context, IConfiguration configuration, ForecastingJob forecastingJob)
+        public DatasetController(FinSightContext context, IConfiguration configuration, ForecastingJob forecastingJob, ILogger<DatasetController> logger)
         {
             _context = context;
             _configuration = configuration;
             _forecastingJob = forecastingJob;
+            _logger = logger;
         }
 
         [HttpGet("transactions")]
@@ -191,7 +193,7 @@ namespace BackEnd.Controllers
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"Error during bulk ingestion: {ex.Message}");
+                    _logger.LogError(ex, "Error during background bulk dataset ingestion.");
                 }
             });
 

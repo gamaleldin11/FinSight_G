@@ -59,15 +59,9 @@ namespace BackEnd.Controllers
                 CompanyId = user.CompanyId.Value
             };
 
-            try
-            {
-                var count = await _invoiceService.UploadInvoicesAsync(command, user.UserName ?? user.Email ?? "System");
-                return Ok(new { Message = $"{count} invoices/bills imported successfully." });
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, new { Error = ex.Message });
-            }
+            // Unexpected failures bubble to the global exception handler (logged + ProblemDetails).
+            var count = await _invoiceService.UploadInvoicesAsync(command, user.UserName ?? user.Email ?? "System");
+            return Ok(new { Message = $"{count} invoices/bills imported successfully." });
         }
 
         /// <summary>
@@ -113,15 +107,8 @@ namespace BackEnd.Controllers
                 }
             }
 
-            try
-            {
-                var invoices = await _invoiceService.GetInvoicesByCompanyAsync(user.CompanyId.Value, pageNumber, pageSize, status);
-                return Ok(invoices);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, new { Error = ex.Message });
-            }
+            var invoices = await _invoiceService.GetInvoicesByCompanyAsync(user.CompanyId.Value, pageNumber, pageSize, status);
+            return Ok(invoices);
         }
 
         /// <summary>
@@ -161,10 +148,6 @@ namespace BackEnd.Controllers
             catch (InvalidOperationException ex)
             {
                 return BadRequest(new { Error = ex.Message });
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, new { Error = ex.Message });
             }
         }
     }
