@@ -75,6 +75,11 @@ export class SidebarComponent implements OnInit {
       label: 'AI Assistant',
       route: '/app/assistant',
       icon: 'sparkles'
+    },
+    {
+      label: 'Support',
+      route: '/app/support',
+      icon: 'support'
     }
   ];
 
@@ -97,6 +102,11 @@ export class SidebarComponent implements OnInit {
       label: 'Users',
       route: '/app/users',
       icon: 'upload'
+    },
+    {
+      label: 'Support Tickets',
+      route: '/app/support',
+      icon: 'support'
     }
     /*,
     {

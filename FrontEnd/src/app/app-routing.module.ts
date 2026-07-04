@@ -19,6 +19,8 @@ import { InvoicesComponent } from './Pages/invoices/invoices.component';
 import { AdminDashboardComponent } from './components/admin-dashboard/admin-dashboard';
 import { CompaniesComponent } from './components/company/company';
 import { UsersComponent } from './components/user/user';
+import { GoogleRegisterComponent } from './components/google-register/google-register.component';
+import { SupportComponent } from './components/support/support.component';
 
 const routes: Routes = [
   // first page
@@ -27,6 +29,7 @@ const routes: Routes = [
   // public
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
+  { path: 'google-register', component: GoogleRegisterComponent },
 
 
   // protected area
@@ -50,6 +53,7 @@ const routes: Routes = [
       { path: 'upload', component: UploadComponent },
       { path: 'assistant', component: AssistantComponent },
       { path: 'invoices', component: InvoicesComponent },
+      { path: 'support', component: SupportComponent },
 
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
     ]

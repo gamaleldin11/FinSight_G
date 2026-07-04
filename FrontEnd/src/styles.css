@@ -762,4 +762,63 @@ body.dark-theme .loader-content {
   }
 }
 
+/* ─────────────────────────────────────────────────────────────
+   GOOGLE SIGN-IN BUTTON & AUTH DIVIDER
+────────────────────────────────────────────────────────────── */
+.google-btn-wrapper {
+  margin-bottom: var(--spacing-md);
+}
+
+.google-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 11px 16px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-color-hover);
+  border-radius: var(--border-radius-md);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: var(--transition-smooth);
+}
+
+.google-btn:hover:not(:disabled) {
+  background: var(--bg-surface-2);
+  border-color: var(--accent);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transform: translateY(-1px);
+}
+
+.google-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.google-icon {
+  flex-shrink: 0;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin: var(--spacing-md) 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-color);
+}
+
+
 
