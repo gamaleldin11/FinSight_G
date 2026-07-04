@@ -20,6 +20,7 @@ import { CompaniesComponent } from './components/company/company';
 import { UsersComponent } from './components/user/user';
 import { GoogleRegisterComponent } from './components/google-register/google-register.component';
 import { SupportComponent } from './components/support/support.component';
+import { AdminSupportComponent } from './components/admin-support/admin-support.component';
 import { TeamComponent } from './components/team/team.component';
 
 const routes: Routes = [
@@ -54,6 +55,7 @@ const routes: Routes = [
       { path: 'invoices', component: InvoicesComponent },
       { path: 'team', component: TeamComponent },
       { path: 'support', component: SupportComponent },
+      { path: 'admin-support', component: AdminSupportComponent },
 
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
     ]

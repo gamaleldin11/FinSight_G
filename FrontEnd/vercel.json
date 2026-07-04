@@ -1,0 +1,16 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:match*",
+      "destination": "https://finsight-ai.runasp.net/api/:match*"
+    },
+    {
+      "source": "/hubs/:match*",
+      "destination": "https://finsight-ai.runasp.net/hubs/:match*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

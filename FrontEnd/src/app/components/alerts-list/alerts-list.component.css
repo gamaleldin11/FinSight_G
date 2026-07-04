@@ -190,19 +190,16 @@
   min-height: 190px;
   border-radius: 26px;
   overflow: hidden;
-  background:
-    linear-gradient(180deg, rgba(11, 23, 39, 0.92) 0%, rgba(9, 19, 33, 0.96) 100%);
-  border: 1px solid rgba(255,255,255,0.08);
-  box-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.22),
-    inset 0 0 0 1px rgba(255,255,255,0.03);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--card-shadow);
 }
 
 .skeleton-card__line {
   width: 6px;
   margin: 12px 0 12px 12px;
   border-radius: 999px;
-  background: linear-gradient(180deg, #334155 0%, #475569 100%);
+  background: var(--bg-surface-3);
 }
 
 .skeleton-card__body {
@@ -217,9 +214,9 @@
   border-radius: 14px;
   background: linear-gradient(
     90deg,
-    rgba(30, 41, 59, 0.9) 25%,
-    rgba(51, 65, 85, 0.95) 50%,
-    rgba(30, 41, 59, 0.9) 75%
+    var(--bg-surface-2) 25%,
+    var(--bg-surface-3) 50%,
+    var(--bg-surface-2) 75%
   );
   background-size: 200% 100%;
   animation: shimmer 1.35s infinite linear;

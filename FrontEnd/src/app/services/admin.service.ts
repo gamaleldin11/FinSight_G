@@ -5,13 +5,14 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { AdminDashboard } from '../Models/admin-dashboard';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn:'root'
 })
 export class AdminService {
 
-  private api="https://localhost:7124/api/admin";
+  private api=`${environment.apiUrl}/admin`;
 
   constructor(private http:HttpClient){}
 

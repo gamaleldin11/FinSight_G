@@ -90,7 +90,7 @@ export class SidebarComponent implements OnInit {
     },
     {
       label: 'Support Tickets',
-      route: '/app/support',
+      route: '/app/admin-support',
       icon: 'support'
     }
     /*,

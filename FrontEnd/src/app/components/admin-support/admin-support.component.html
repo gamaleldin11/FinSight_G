@@ -1,0 +1,103 @@
+<div class="admin-support-container" [class.dark]="currentTheme === 'dark'">
+  
+  <header class="page-header">
+    <div class="header-content">
+      <h1>Support Tickets</h1>
+      <p>Manage and resolve customer support requests</p>
+    </div>
+  </header>
+
+  <!-- Filter Buttons -->
+  <div class="filter-controls">
+    <button class="filter-btn" [class.active]="currentFilter === 'All'" (click)="setFilter('All')">All</button>
+    <button class="filter-btn" [class.active]="currentFilter === 'Open'" (click)="setFilter('Open')">Open</button>
+    <button class="filter-btn" [class.active]="currentFilter === 'In Progress'" (click)="setFilter('In Progress')">In Progress</button>
+    <button class="filter-btn" [class.active]="currentFilter === 'Resolved'" (click)="setFilter('Resolved')">Resolved</button>
+  </div>
+
+  <div class="tickets-card">
+    <div *ngIf="loading" class="loading-state">
+      <div class="spinner"></div>
+      <p>Loading tickets...</p>
+    </div>
+
+    <div *ngIf="!loading && filteredTickets.length === 0" class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h3>No tickets found</h3>
+      <p>There are no support tickets matching this filter.</p>
+    </div>
+
+    <!-- Table -->
+    <div class="table-responsive" *ngIf="!loading && filteredTickets.length > 0">
+      <table class="tickets-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Customer</th>
+            <th>Subject</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let ticket of paginatedTickets">
+            <td class="ticket-id">#{{ ticket.id }}</td>
+            <td class="customer-info">
+              <span class="customer-name">{{ ticket.fullName }}</span>
+              <span class="customer-email">{{ ticket.email }}</span>
+              <span class="admin-request-badge" *ngIf="ticket.requestAdminPrivileges" title="Requested Admin Privileges">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </td>
+            <td class="ticket-subject">
+              <span class="subject-text">{{ ticket.subject }}</span>
+              <span class="message-preview">{{ ticket.message | slice:0:60 }}{{ ticket.message.length > 60 ? '...' : '' }}</span>
+            </td>
+            <td>
+              <span class="status-badge" [ngClass]="ticket.status.toLowerCase().replace(' ', '-')">
+                {{ ticket.status }}
+              </span>
+            </td>
+            <td class="ticket-date">
+              {{ ticket.createdAt | date:'mediumDate' }}
+            </td>
+            <td class="ticket-actions">
+              <button class="resolve-btn" *ngIf="ticket.status !== 'Resolved'" (click)="markAsResolved(ticket.id)">
+                Resolve
+              </button>
+              <span class="resolved-text" *ngIf="ticket.status === 'Resolved'">Resolved</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-controls" *ngIf="!loading && filteredTickets.length > 0">
+      <span class="pagination-info">
+        Showing {{ (currentPage - 1) * pageSize + 1 }} to 
+        {{ endCount }} of {{ filteredTickets.length }} tickets
+      </span>
+      <div class="pagination-buttons">
+        <button class="page-btn" [disabled]="currentPage === 1" (click)="previousPage()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          Previous
+        </button>
+        <span class="page-current">Page {{ currentPage }} of {{ totalPages }}</span>
+        <button class="page-btn" [disabled]="currentPage === totalPages" (click)="nextPage()">
+          Next
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
