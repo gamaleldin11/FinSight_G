@@ -87,25 +87,37 @@ namespace BackEnd.Controllers
                     await _hubContext.Clients.All.ReceiveAlertUpdate(forecast.CompanyId.GetValueOrDefault());
                 }
 
-                var users = await _userManager.Users
-                    .Where(u => u.CompanyId == forecast.CompanyId && u.Email != null && u.Email != "")
-                    .ToListAsync();
-
-                foreach (var user in users)
+                // Email ONLY the single most-severe alert of this run (one email per user). All
+                // alerts still land in the UI; email is reserved for the top one to cut notification
+                // noise (e.g. a Warning + Critical run emails just the Critical).
+                if (alertsToSend.Any())
                 {
-                    foreach (var alert in alertsToSend)
+                    // Distinct email addresses: if two user accounts in the same company share an
+                    // address (a known cause of duplicate emails), that inbox is notified only once.
+                    var recipientEmails = await _userManager.Users
+                        .Where(u => u.CompanyId == forecast.CompanyId && u.Email != null && u.Email != "")
+                        .Select(u => u.Email!)
+                        .Distinct()
+                        .ToListAsync();
+
+                    var topAlert = alertsToSend.OrderByDescending(a => a.Severity).First();
+                    var accent = topAlert.Severity == AlertSeverity.Critical ? "#ef4444"
+                               : topAlert.Severity == AlertSeverity.Warning ? "#f59e0b"
+                               : "#3b82f6";
+
+                    var subject = $"🚨 FinSight {topAlert.Severity} Alert: {topAlert.AlertType}";
+                    var body = $@"
+                        <h2>New Financial Alert</h2>
+                        <div style='margin:0 0 14px;padding:12px 16px;border-left:4px solid {accent};background:#f8fafc;border-radius:0 8px 8px 0;'>
+                            <p style='margin:0 0 4px;font-weight:700;'>{topAlert.Severity} · {topAlert.AlertType}</p>
+                            <p style='margin:0 0 4px;'>{topAlert.Message}</p>
+                            <p style='margin:0;color:#475569;'><b>Suggested action:</b> {topAlert.SuggestedAction}</p>
+                        </div>
+                        <p style='color:#475569;font-size:12px;'>Generated {DateTime.UtcNow:dd MMM yyyy, HH:mm} UTC · Log in to FinSight to see all alerts.</p>";
+
+                    foreach (var email in recipientEmails)
                     {
-                        await _emailService.SendEmailAsync(
-                            user.Email!,
-                            $"🚨 {alert.AlertType} Alert - {alert.Severity}",
-                            $@"
-                            <h2>New Financial Alert</h2>
-                            <p><b>Type:</b> {alert.AlertType}</p>
-                            <p><b>Severity:</b> {alert.Severity}</p>
-                            <p><b>Message:</b> {alert.Message}</p>
-                            <p><b>Suggested Action:</b> {alert.SuggestedAction}</p>
-                            <p><b>Time:</b> {alert.CreatedAt}</p>
-                            ");
+                        await _emailService.SendEmailAsync(email, subject, body);
                     }
                 }
 

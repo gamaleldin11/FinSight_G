@@ -27,13 +27,29 @@ namespace BackEnd.Models.ErrorModels
         }
         public ErrorLog(string _message, Exception ex, string _createdBy)
         {
-            message = _message;
-            CreatedBy = _createdBy;
+            message = Truncate(_message, 255);
+            CreatedBy = Truncate(_createdBy, 255);
             CreatedOn = DateTime.Now;
-            Error = ex.Message;
-            Source = ex.Source;
-            stackTrack = ex.StackTrace;
-
+            // Flatten the inner-exception chain: DbUpdateException.Message is generic, the real
+            // SQL cause lives in InnerException. Truncate to the column widths so persisting the
+            // log entry can't itself fail with a "string would be truncated" error.
+            Error = Truncate(Flatten(ex), 600);
+            Source = Truncate(ex.Source, 255);
+            stackTrack = Truncate(ex.StackTrace, 800);
         }
+
+        private static string Flatten(Exception ex)
+        {
+            var sb = new System.Text.StringBuilder();
+            for (Exception? current = ex; current != null; current = current.InnerException)
+            {
+                if (sb.Length > 0) sb.Append(" -> ");
+                sb.Append(current.Message);
+            }
+            return sb.ToString();
+        }
+
+        private static string Truncate(string? value, int max)
+            => string.IsNullOrEmpty(value) ? string.Empty : (value.Length <= max ? value : value.Substring(0, max));
     }
 }

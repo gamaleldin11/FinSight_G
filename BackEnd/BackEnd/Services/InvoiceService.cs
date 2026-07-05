@@ -9,6 +9,7 @@ using BackEnd.DTOs.Queries;
 using BackEnd.Models;
 using BackEnd.Repositories;
 using Microsoft.EntityFrameworkCore;
+using Hangfire;
 
 namespace BackEnd.Services
 {
@@ -18,20 +19,20 @@ namespace BackEnd.Services
         private readonly ICsvParserService<InvoiceCsvRecord> _csvParser;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ITransactionCategorizer _categorizer;
-        private readonly ForecastingJob _forecastingJob;
+        private readonly IBackgroundJobClient _backgroundJobs;
 
         public InvoiceService(
             FinSightContext context,
             ICsvParserService<InvoiceCsvRecord> csvParser,
             IUnitOfWork unitOfWork,
             ITransactionCategorizer categorizer,
-            ForecastingJob forecastingJob)
+            IBackgroundJobClient backgroundJobs)
         {
             _context = context;
             _csvParser = csvParser;
             _unitOfWork = unitOfWork;
             _categorizer = categorizer;
-            _forecastingJob = forecastingJob;
+            _backgroundJobs = backgroundJobs;
         }
 
         public async Task<int> UploadInvoicesAsync(UploadInvoicesCommand command, string username)
@@ -378,8 +379,10 @@ namespace BackEnd.Services
                 };
             });
 
-            // 6. Recalculate forecast service (updates forecast history & predicts cash balance, triggering alerts & Langflow)
-            await _forecastingJob.ExecuteAsync(companyId);
+            // 6. Regenerate the forecast in the background so the dashboard chart updates (via the
+            // SignalR ReceiveForecastUpdate push in ForecastingJob) without blocking this response
+            // on Nixtla/LangFlow — same pattern as CSV uploads.
+            _backgroundJobs.Enqueue<ForecastingJob>(j => j.ExecuteAsync(companyId));
 
             return resultDto!;
         }

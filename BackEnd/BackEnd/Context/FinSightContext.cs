@@ -58,6 +58,19 @@ namespace BackEnd.Context
             builder.Entity<DailyAggregatedTransaction>().HasQueryFilter(e => !_tenant.EnforceTenant || e.CompanyId == _tenant.CompanyId);
             builder.Entity<Scenario>().HasQueryFilter(e => !_tenant.EnforceTenant || e.CompanyId == _tenant.CompanyId);
 
+            // Child entities have no CompanyId of their own; they inherit the tenant scope
+            // through their required parent. EF Core requires the filter on the dependent to
+            // match the principal's, otherwise a filtered-out parent could surface orphaned
+            // children (warning EF10622). Mirror the parent filter via the navigation.
+            builder.Entity<ForecastDataPoint>().HasQueryFilter(e => !_tenant.EnforceTenant || e.Forecast.CompanyId == _tenant.CompanyId);
+            builder.Entity<ScenarioEvent>().HasQueryFilter(e => !_tenant.EnforceTenant || e.Scenario.CompanyId == _tenant.CompanyId);
+            builder.Entity<ScenarioForecast>().HasQueryFilter(e => !_tenant.EnforceTenant || e.Scenario.CompanyId == _tenant.CompanyId);
+            builder.Entity<ScenarioResult>().HasQueryFilter(e => !_tenant.EnforceTenant || e.Scenario.CompanyId == _tenant.CompanyId);
+            // ScenarioAlert sits one level deeper (ScenarioResult → Scenario), so it reaches the
+            // tenant through two navigations. Adding a filter to ScenarioResult made it a filtered
+            // parent, which is why EF then flagged this child too (EF10622).
+            builder.Entity<ScenarioAlert>().HasQueryFilter(e => !_tenant.EnforceTenant || e.ScenarioResult.Scenario.CompanyId == _tenant.CompanyId);
+
             builder.Entity<DailyAggregatedTransaction>()
                 .HasIndex(d => new { d.CompanyId, d.Date });
 

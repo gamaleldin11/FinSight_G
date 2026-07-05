@@ -63,22 +63,37 @@ namespace BackEnd.Controllers
             // Monthly-bucketed aggregates for the caller's company (auto-scoped by the tenant
             // query filter). Counting and paging are pushed into SQL rather than materializing
             // the whole set and slicing in memory.
+            // Project to the year/month keys so ordering and paging stay translatable to SQL;
+            // EF Core can't build a DateTime from int components server-side, so that projection
+            // happens client-side after the page is materialized.
             var monthlyQuery = _context.DailyAggregatedTransactions
                 .GroupBy(t => new { t.Date.Year, t.Date.Month })
-                .Select(g => new DailyAggregatedTransaction
+                .Select(g => new
                 {
-                    Date = new DateTime(g.Key.Year, g.Key.Month, 1),
+                    g.Key.Year,
+                    g.Key.Month,
                     NetCashFlow = g.Sum(t => t.NetCashFlow),
                     TotalRevenue = g.Sum(t => t.TotalRevenue),
                     TotalExpense = g.Sum(t => t.TotalExpense)
                 });
 
             var totalRecords = await monthlyQuery.CountAsync();
-            var records = await monthlyQuery
-                .OrderByDescending(t => t.Date)
+            var page = await monthlyQuery
+                .OrderByDescending(g => g.Year)
+                .ThenByDescending(g => g.Month)
                 .Skip(Math.Max(0, (pageNumber - 1) * pageSize))
                 .Take(pageSize)
                 .ToListAsync();
+
+            var records = page
+                .Select(g => new DailyAggregatedTransaction
+                {
+                    Date = new DateTime(g.Year, g.Month, 1),
+                    NetCashFlow = g.NetCashFlow,
+                    TotalRevenue = g.TotalRevenue,
+                    TotalExpense = g.TotalExpense
+                })
+                .ToList();
 
             return Ok(new
             {

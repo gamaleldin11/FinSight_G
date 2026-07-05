@@ -10,6 +10,7 @@ using BackEnd.DTOs.Commands;
 using BackEnd.DTOs.Queries;
 using BackEnd.Models;
 using BackEnd.Services;
+using Hangfire;
 
 namespace BackEnd.Controllers
 {
@@ -21,11 +22,13 @@ namespace BackEnd.Controllers
     {
         private readonly IInvoiceService _invoiceService;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IBackgroundJobClient _backgroundJobs;
 
-        public InvoiceController(IInvoiceService invoiceService, UserManager<ApplicationUser> userManager)
+        public InvoiceController(IInvoiceService invoiceService, UserManager<ApplicationUser> userManager, IBackgroundJobClient backgroundJobs)
         {
             _invoiceService = invoiceService;
             _userManager = userManager;
+            _backgroundJobs = backgroundJobs;
         }
 
         [HttpPost("upload")]
@@ -61,7 +64,12 @@ namespace BackEnd.Controllers
 
             // Unexpected failures bubble to the global exception handler (logged + ProblemDetails).
             var count = await _invoiceService.UploadInvoicesAsync(command, user.UserName ?? user.Email ?? "System");
-            return Ok(new { Message = $"{count} invoices/bills imported successfully." });
+
+            // Uploaded invoices (esp. paid ones that create cash transactions) change the forecast
+            // inputs — regenerate it in the background so the dashboard chart reflects the new data.
+            _backgroundJobs.Enqueue<ForecastingJob>(job => job.ExecuteAsync(user.CompanyId.Value));
+
+            return Ok(new { Message = $"{count} invoices/bills imported successfully. Your forecast is being recalculated." });
         }
 
         /// <summary>

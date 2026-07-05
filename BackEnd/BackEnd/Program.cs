@@ -103,7 +103,12 @@ namespace BackEnd
             builder.Services.AddDbContext<FinSightContext>(opt =>
                 opt.UseSqlServer(builder.Configuration.GetConnectionString("default")));
 
-            builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+                {
+                    // Block a second account from registering with an email already in use
+                    // (the cause of the duplicate ge.hazem@gmail.com accounts across companies).
+                    options.User.RequireUniqueEmail = true;
+                })
                 .AddEntityFrameworkStores<FinSightContext>();
 
             // Multi-tenancy — resolve the current company per request for the DbContext query filters.

@@ -24,6 +24,10 @@ export class UploadComponent {
       this.uploadType = type;
       this.statusMessage = "";
     }
+    // Clear the input's value so selecting the SAME file again still fires (change).
+    // Browsers only raise (change) when the value differs; after a successful upload the
+    // input still held the old file, so re-picking it did nothing until a page refresh.
+    event.target.value = "";
   }
 
   onDragOver(event: DragEvent): void {

@@ -24,7 +24,7 @@ namespace BackEnd.Repositories
                 CompanyId = companyId,
                 AlertType = AlertType.LowCash,
                 Severity = isHigh ? AlertSeverity.Critical : AlertSeverity.Warning,
-                Message = $"Cash reserves are forecasted to drop below your safety threshold of ${cashThreshold:N2} within the next 90 days.",
+                Message = $"Cash reserves are forecasted to drop below your safety threshold of ${cashThreshold:N0} within the next 90 days.",
                 SuggestedAction = isHigh
                     ? "Action Required: Defer non-essential AP payments immediately and run collections campaigns on outstanding receivables."
                     : "Proactive Warning: Monitor upcoming invoice dates and optimize variable expenses.",

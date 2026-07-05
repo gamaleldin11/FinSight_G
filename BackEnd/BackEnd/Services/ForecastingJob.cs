@@ -6,6 +6,8 @@ using BackEnd.Models;
 using BackEnd.Models.ErrorModels;
 using BackEnd.Repositories;
 using BackEnd.Context;
+using BackEnd.Hubs;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -18,14 +20,16 @@ namespace BackEnd.Services
         private readonly ILangFlowOrchestratorClient _langFlowClient;
         private readonly FinSightContext _context;
         private readonly ILogger<ForecastingJob> _logger;
+        private readonly IHubContext<FinSightHub, IFinSightClient> _hubContext;
 
-        public ForecastingJob(IUnitOfWork unitOfWork, IForecastingService forecastingService, ILangFlowOrchestratorClient langFlowClient, FinSightContext context, ILogger<ForecastingJob> logger)
+        public ForecastingJob(IUnitOfWork unitOfWork, IForecastingService forecastingService, ILangFlowOrchestratorClient langFlowClient, FinSightContext context, ILogger<ForecastingJob> logger, IHubContext<FinSightHub, IFinSightClient> hubContext)
         {
             _unitOfWork = unitOfWork;
             _forecastingService = forecastingService;
             _langFlowClient = langFlowClient;
             _context = context;
             _logger = logger;
+            _hubContext = hubContext;
         }
 
         public async Task ExecuteAsync(int? companyId = null)
@@ -139,6 +143,11 @@ namespace BackEnd.Services
                 await _unitOfWork.Forecasts.AddAsync(forecast);
                 await _unitOfWork.SaveChangesAsync();
 
+                // Chart data (historical + predicted points) is now persisted. Notify any open
+                // dashboard so it re-fetches immediately — don't wait on the LangFlow round-trip
+                // below (which only adds the AI explanation + alerts and can be slow/fail).
+                await _hubContext.Clients.All.ReceiveForecastUpdate(forecast.ForecastId, company.CompanyId);
+
                 if (riskLevel == RiskLevel.High || riskLevel == RiskLevel.Medium)
                 {
                     await _unitOfWork.Alerts.AddDangerAlertAsync(company.CompanyId, riskLevel, company.CashThreshold, "SystemJob");
@@ -150,6 +159,11 @@ namespace BackEnd.Services
                 }
                 catch (Exception ex)
                 {
+                    // A failed SaveChanges leaves the offending entity tracked as pending on the
+                    // shared context; without discarding it here, every subsequent company's
+                    // SaveChanges (and even the error-log write below) re-attempts and re-fails
+                    // with the same generic message. Revert first so the loop stays isolated.
+                    RevertPendingChanges();
                     _logger.LogError(ex, "Failed to process ForecastingJob for Company {CompanyId}", company.CompanyId);
                     Utilities.ErrorLogging(_context, ex, $"Failed to process ForecastingJob for Company {company.CompanyId}", "SystemJob");
                     exceptions.Add(ex);
@@ -159,6 +173,26 @@ namespace BackEnd.Services
             if (exceptions.Any())
             {
                 throw new AggregateException("One or more errors occurred during the ForecastingJob execution.", exceptions);
+            }
+        }
+
+        // Discards any pending inserts/updates/deletes left on the shared context after a failed
+        // save, keeping already-loaded entities tracked as Unchanged so later loop iterations can
+        // still persist their own changes.
+        private void RevertPendingChanges()
+        {
+            foreach (var entry in _context.ChangeTracker.Entries().ToList())
+            {
+                switch (entry.State)
+                {
+                    case EntityState.Added:
+                        entry.State = EntityState.Detached;
+                        break;
+                    case EntityState.Modified:
+                    case EntityState.Deleted:
+                        entry.State = EntityState.Unchanged;
+                        break;
+                }
             }
         }
 

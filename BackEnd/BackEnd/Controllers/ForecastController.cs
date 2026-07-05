@@ -51,6 +51,9 @@ namespace BackEnd.Controllers
 
             var forecast = await _context.Forecasts
                 .AsNoTracking()
+                // Projects DataPoints into two collections (historical + predicted) in one query;
+                // split it so EF issues separate queries instead of a cartesian join (EF20504).
+                .AsSplitQuery()
                 .Where(item => item.CompanyId == user.CompanyId && !item.IsDeleted)
                 .OrderByDescending(item => item.ForecastDate)
                 .ThenByDescending(item => item.CreatedAt)

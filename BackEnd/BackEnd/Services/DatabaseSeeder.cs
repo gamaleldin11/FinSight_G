@@ -20,10 +20,9 @@ namespace BackEnd.Services
 
         public async Task SeedAsync()
         {
-            // Apply any pending migrations (creates the DB on first run and keeps the
-            // schema current after code pulls). Replaces EnsureCreated, which never
-            // updated an existing database when models changed.
-            await _context.Database.MigrateAsync();
+            // Migrations are already applied by Program.cs immediately before this runs, so we
+            // deliberately do NOT call MigrateAsync() again here — it was a redundant round-trip
+            // on every startup (doubly costly against a remote DB).
 
             // Check if company 789 exists, if not create it
             if (!await _context.Companies.AnyAsync(c => c.CompanyId == 789))
@@ -35,6 +34,10 @@ namespace BackEnd.Services
                     "SET IDENTITY_INSERT Companies OFF;"
                 );
             }
+
+            // Track whether the transaction table was re-seeded this run. If it was, every
+            // company's aggregates must be rebuilt below; otherwise they'd be left stale.
+            bool transactionsReseeded = false;
 
             // Always ensure the transactions are seeded from the daily aggregated csv to make the chart smooth
             var count789 = await _context.Transactions.CountAsync(t => t.CompanyId == 789);
@@ -118,6 +121,8 @@ namespace BackEnd.Services
                         _context.Transactions.AddRange(batch);
                         await _context.SaveChangesAsync();
                     }
+
+                    transactionsReseeded = true;
                 }
             }
 
@@ -130,6 +135,19 @@ namespace BackEnd.Services
                 .ToListAsync();
             foreach (var cid in companyIds)
             {
+                // Skip the expensive rebuild when aggregates already exist and transactions
+                // weren't re-seeded this boot. Uploads keep aggregates current incrementally, so
+                // a startup rebuild is only needed to backfill (first run / new company) or after
+                // the transaction table was re-seeded above. This turns a per-boot
+                // O(companies × rows) DB churn into a one-time cost.
+                if (!transactionsReseeded)
+                {
+                    var hasAggregates = await _context.DailyAggregatedTransactions
+                        .IgnoreQueryFilters()
+                        .AnyAsync(a => a.CompanyId == cid);
+                    if (hasAggregates) continue;
+                }
+
                 var hasTransactions = await _context.Transactions
                     .IgnoreQueryFilters()
                     .AnyAsync(t => t.CompanyId == cid && !t.IsDeleted);

@@ -47,21 +47,27 @@ namespace BackEnd.Services.Scenarios
                     output_type = "chat"
                 };
 
-                var content = new StringContent(
-                    JsonSerializer.Serialize(payload),
-                    Encoding.UTF8,
-                    "application/json");
+                // Build a per-request message and set auth headers ON IT, never on the shared
+                // HttpClient.DefaultRequestHeaders. CompareInvestors fires several of these
+                // concurrently (Task.Run per investor option) on the SAME client instance, so
+                // mutating DefaultRequestHeaders races across threads and can throw / duplicate
+                // headers. Per-request headers are thread-safe.
+                using var request = new HttpRequestMessage(HttpMethod.Post, webhookUrl)
+                {
+                    Content = new StringContent(
+                        JsonSerializer.Serialize(payload),
+                        Encoding.UTF8,
+                        "application/json")
+                };
 
                 if (!string.IsNullOrEmpty(apiKey))
                 {
-                    _httpClient.DefaultRequestHeaders.Authorization =
+                    request.Headers.Authorization =
                         new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", apiKey);
-
-                    if (!_httpClient.DefaultRequestHeaders.Contains("x-api-key"))
-                        _httpClient.DefaultRequestHeaders.Add("x-api-key", apiKey);
+                    request.Headers.Add("x-api-key", apiKey);
                 }
 
-                var response = await _httpClient.PostAsync(webhookUrl, content);
+                var response = await _httpClient.SendAsync(request);
 
                 if (!response.IsSuccessStatusCode)
                 {

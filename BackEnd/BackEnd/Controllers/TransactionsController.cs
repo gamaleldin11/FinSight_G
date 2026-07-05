@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using BackEnd.DTOs.Commands;
 using BackEnd.Models;
 using BackEnd.Services;
+using Hangfire;
 
 namespace BackEnd.Controllers
 {
@@ -16,13 +17,16 @@ namespace BackEnd.Controllers
     {
         private readonly ITransactionService _transactionService;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IBackgroundJobClient _backgroundJobs;
 
         public TransactionsController(
             ITransactionService transactionService,
-            UserManager<ApplicationUser> userManager)
+            UserManager<ApplicationUser> userManager,
+            IBackgroundJobClient backgroundJobs)
         {
             _transactionService = transactionService;
             _userManager = userManager;
+            _backgroundJobs = backgroundJobs;
         }
 
         [HttpPost("upload")]
@@ -54,9 +58,14 @@ namespace BackEnd.Controllers
                     user.UserName ?? user.Email ?? "System"
                 );
 
+                // Uploaded data changes the company's cash history, so regenerate the forecast
+                // that powers the dashboard chart. Runs in the background (Hangfire) so the upload
+                // response returns immediately and isn't blocked by Nixtla/LangFlow.
+                _backgroundJobs.Enqueue<ForecastingJob>(job => job.ExecuteAsync(command.CompanyId));
+
                 return Ok(new
                 {
-                    Message = $"{count} transactions imported successfully.",
+                    Message = $"{count} transactions imported successfully. Your forecast is being recalculated.",
                     Count = count
                 });
             }
