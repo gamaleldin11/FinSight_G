@@ -1,0 +1,176 @@
+# -------------------------
+# Logs
+# -------------------------
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# -------------------------
+# Diagnostic reports
+# -------------------------
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+
+# -------------------------
+# Runtime data
+# -------------------------
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# -------------------------
+# Coverage
+# -------------------------
+lib-cov
+coverage
+*.lcov
+.nyc_output
+
+# -------------------------
+# Dependency directories
+# -------------------------
+node_modules/
+jspm_packages/
+bower_components/
+web_modules/
+.pnpm-store
+
+# -------------------------
+# Build outputs (Frontend)
+# -------------------------
+dist/
+.next
+out
+.nuxt
+.output
+.vuepress/dist
+.temp
+.svelte-kit/
+.docusaurus
+.serverless/
+.fusebox/
+.dynamodb/
+.firebase/
+.cache/
+.parcel-cache
+.vite/
+**/.vitepress/dist
+**/.vitepress/cache
+
+# -------------------------
+# TypeScript / JS caches
+# -------------------------
+*.tsbuildinfo
+.npm
+.eslintcache
+.stylelintcache
+.node_repl_history
+*.tgz
+
+# -------------------------
+# dotenv / secrets
+# -------------------------
+.env
+.env.*
+!.env.example
+
+# -------------------------
+# Yarn / pnpm
+# -------------------------
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+.pnp.*
+
+# -------------------------
+# VS / Visual Studio
+# -------------------------
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# -------------------------
+# .NET / ASP.NET Core (IMPORTANT)
+# -------------------------
+bin/
+obj/
+publish/
+publish-test/
+
+# -------------------------
+# Secrets / environment-specific config (never commit real secrets)
+# appsettings.json is tracked with BLANK secrets; real values come from
+# environment variables or user-secrets. See appsettings.example.json.
+# -------------------------
+appsettings.Production.json
+appsettings.Development.json
+appsettings.*.Local.json
+**/publish-test/appsettings*.json
+
+# -------------------------
+# Scratch / temp files
+# -------------------------
+questions.txt
+response.txt
+tmp_*.json
+agent output.txt
+
+# -------------------------
+# Optional
+# -------------------------
+*.dll
+*.exe
+*.cache
+*.bak
+
+# -------------------------
+# Python / local dev environment (local only)
+# -------------------------
+.venv/
+venv/
+.pip-cache/
+
+# -------------------------
+# Clean-repo scope: archives, DB backups, scratch, IDE, generated artifacts
+# (keep the repo to code + docs only — see deploy/ + README)
+# -------------------------
+*.rar
+*.zip
+*.bak
+FinSight_FullBackup.bak
+scratch_*.txt
+CURL- *.txt
+.idea/
+
+# Generated at deploy by langflow-init (secret-injected flow copies)
+LangFlow/flows-runtime/
+
+# Separate presentation app — not part of the 4 core components; excluded to
+# keep this repo focused. Track it in its own repo if needed.
+PresentationFrontend/
+.pip-tmp/
+__pycache__/
+*.pyc
+
+# -------------------------
+# Langflow local runtime data
+# -------------------------
+.langflow/
+
+# -------------------------
+# IDE / Editors
+# -------------------------
+.idea/
+.vscode/
+
+
+# Claude Code session/config data
+.claude/

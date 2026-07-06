@@ -1,0 +1,50 @@
+<div class="investor-form">
+  <div class="options-list">
+    <div *ngFor="let opt of options; let i = index" class="option-card" [class.active-option]="i === activeIndex">
+      <div class="option-header">
+        <label class="radio-label">
+          <input type="radio" name="activeInvestor" [checked]="i === activeIndex" (change)="setActive(i)" />
+          <span>Option {{ i + 1 }} — Currently leaning toward</span>
+        </label>
+        <button *ngIf="options.length > 1" type="button" class="btn-remove" (click)="removeOption(i)">✕</button>
+      </div>
+
+      <div class="form-grid" [formGroup]="opt.form">
+        <div class="field">
+          <label>Investor</label>
+          <input formControlName="label" placeholder="e.g. Series A — VentureX" />
+          <small *ngIf="opt.form.get('label')?.invalid && opt.form.get('label')?.touched" class="err">Required.</small>
+        </div>
+        <div class="field">
+          <label>Investment Amount (EGP)</label>
+          <input type="number" formControlName="amount" placeholder="5000000" />
+        </div>
+        <div class="field">
+          <label>Type</label>
+          <select formControlName="investmentType">
+            <option value="InvestmentEquity">Equity</option>
+            <option value="InvestmentDebt">Debt</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Expected Close Date</label>
+          <input type="date" formControlName="closeDate" />
+          <small *ngIf="opt.form.get('closeDate')?.invalid && opt.form.get('closeDate')?.touched" class="err">Required.</small>
+        </div>
+        <div class="field" *ngIf="isDebt(i)">
+          <label>Annual Interest Rate (%)</label>
+          <input type="number" formControlName="interestRate" placeholder="e.g. 12" step="0.1" />
+        </div>
+        <div class="field">
+          <label>One-time Closing Cost (optional)</label>
+          <input type="number" formControlName="closingCost" placeholder="e.g. 50000" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="button" class="btn-ghost" (click)="addOption()">＋ Add Another Investor Option</button>
+    <button type="button" class="btn-primary" (click)="submit()">Next: Review →</button>
+  </div>
+</div>

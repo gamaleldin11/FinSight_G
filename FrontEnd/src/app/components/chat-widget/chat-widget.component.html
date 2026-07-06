@@ -1,0 +1,99 @@
+<div class="chat-widget" *ngIf="isLoggedIn && !isHidden()">
+
+  <!-- Toggle button -->
+  <button
+    type="button"
+    class="chat-toggle"
+    [class.open]="isOpen()"
+    (click)="toggle()"
+    [attr.aria-label]="isOpen() ? 'Close assistant' : 'Open assistant'"
+  >
+    <svg *ngIf="!isOpen()" class="chat-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 3C6.48 3 2 6.94 2 11.5c0 2.4 1.27 4.56 3.3 6.06L4.5 21l3.86-1.86c1.12.36 2.34.56 3.64.56 5.52 0 10-3.94 10-8.5S17.52 3 12 3z"/>
+    </svg>
+    <svg *ngIf="isOpen()" class="chat-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M18.3 5.71L12 12.01 5.7 5.71 4.29 7.12l6.3 6.3-6.3 6.3 1.41 1.41 6.3-6.3 6.3 6.3 1.41-1.41-6.3-6.3 6.3-6.3z"/>
+    </svg>
+  </button>
+
+  <!-- Chat panel -->
+  <div class="chat-panel" *ngIf="isOpen()">
+    <div class="chat-header">
+      <div class="chat-header-info">
+        <span class="chat-avatar" aria-hidden="true">AI</span>
+        <div class="chat-header-text">
+          <span class="chat-title">FinSight Assistant</span>
+          <span class="chat-subtitle">{{ store.activeSession()?.label ?? 'Your virtual CFO' }}</span>
+        </div>
+      </div>
+
+      <div class="chat-header-actions">
+        <!-- Expand to full-screen assistant page -->
+        <a
+          routerLink="/app/assistant"
+          class="chat-expand-btn"
+          title="Open full assistant"
+          aria-label="Open full assistant page"
+          (click)="isOpen.set(false)"
+        >
+          <svg class="chat-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19 3H5c-1.1 0-2 .9-2 2v14l4-4h12c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/>
+          </svg>
+        </a>
+
+        <button type="button" class="chat-close" (click)="toggle()" aria-label="Close assistant">
+          <svg class="chat-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18.3 5.71L12 12.01 5.7 5.71 4.29 7.12l6.3 6.3-6.3 6.3 1.41 1.41 6.3-6.3 6.3 6.3 1.41-1.41-6.3-6.3 6.3-6.3z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Messages thread (driven entirely from the shared store) -->
+    <div class="chat-messages" #messagesContainer>
+      <div
+        *ngFor="let msg of store.activeMessages(); trackBy: trackById"
+        class="message-row"
+        [class.user-row]="msg.sender === 'user'"
+        [class.ai-row]="msg.sender === 'ai'"
+      >
+        <span class="message-avatar" *ngIf="msg.sender === 'ai'" aria-hidden="true">AI</span>
+        <div class="message-bubble" [class.error-bubble]="msg.isError">
+          <p class="message-text">{{ msg.text }}</p>
+          <span class="message-time">{{ msg.timestamp | date: 'shortTime' }}</span>
+        </div>
+      </div>
+
+      <!-- Loading indicator -->
+      <div class="message-row ai-row" *ngIf="isLoading()">
+        <span class="message-avatar" aria-hidden="true">AI</span>
+        <div class="message-bubble typing">
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+      </div>
+    </div>
+
+    <form class="chat-input" (ngSubmit)="sendMessage()">
+      <input
+        type="text"
+        name="userInput"
+        placeholder="Ask about your finances..."
+        autocomplete="off"
+        [(ngModel)]="userInput"
+        [disabled]="isLoading()"
+      />
+      <button
+        type="submit"
+        class="chat-send"
+        [disabled]="isLoading() || !userInput.trim()"
+        aria-label="Send message"
+      >
+        <svg class="chat-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+        </svg>
+      </button>
+    </form>
+  </div>
+</div>

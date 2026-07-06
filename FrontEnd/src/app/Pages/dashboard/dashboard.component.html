@@ -1,0 +1,364 @@
+<div class="pending-banner" *ngIf="isUnassignedAccountant"
+     style="margin:1.5rem;padding:1.25rem 1.5rem;border:1px solid #f0ad4e;border-radius:10px;background:rgba(240,173,78,0.12);">
+  <h3 style="margin:0 0 .4rem;">Awaiting company assignment</h3>
+  <p style="margin:0;">Your accountant account isn't linked to a company yet. Ask the company Owner to add
+     you to their team using your email address. Once assigned, your dashboard and data will appear here.</p>
+</div>
+
+<div class="loading-overlay" *ngIf="state.isLoading()">
+  <div class="loader-content">
+    <div class="premium-spinner">
+      <div class="ring outer-ring"></div>
+      <div class="ring inner-ring"></div>
+      <span class="logo-pulse">📈</span>
+    </div>
+    <h2 class="loading-title">FinSight AI</h2>
+    <p class="loading-status">Compiling financial forecasts and simulating models...</p>
+    <div class="loading-bar-container">
+      <div class="loading-bar-progress"></div>
+    </div>
+  </div>
+</div>
+
+<div class="dashboard-page-wrapper">
+  <header class="dashboard-header">
+    <div class="header-title-area">
+      <p class="eyebrow">Virtual CFO</p>
+      <h1>Financial Dashboard</h1>
+      <p
+        class="header-subtitle"
+        *ngIf="state.forecast()"
+      >
+        Simulated Date:
+        <strong>{{ state.forecast()!.forecastDate | date: "longDate" }}</strong>
+      </p>
+    </div>
+    <div class="header-actions">
+      <button
+        class="primary-button"
+        type="button"
+        (click)="advanceTime(1)"
+        [disabled]="state.isLoading()"
+        style="padding: 8px 16px; font-size: 14px; margin-right: 8px;"
+      >
+        ⏱️ Simulate Next Day
+      </button>
+      <button
+        class="primary-button"
+        type="button"
+        (click)="advanceTime(30)"
+        [disabled]="state.isLoading()"
+        style="padding: 8px 16px; font-size: 14px"
+      >
+        📅 Simulate Next Month
+      </button>
+      <button
+        class="secondary-button"
+        routerLink="/app/upload"
+        style="padding: 8px 16px; font-size: 14px"
+      >
+        Import Data
+      </button>
+      <button
+        class="primary-button"
+        routerLink="/app/assistant"
+        style="padding: 8px 16px; font-size: 14px"
+      >
+        Ask AI CFO
+      </button>
+    </div>
+  </header>
+
+  <!-- KPI Metrics Grid (Renders as long as profile is loaded) -->
+  <div class="kpi-grid" *ngIf="state.userProfile()">
+    <!-- Card 1: Current Cash Balance -->
+    <div class="kpi-card">
+      <div class="kpi-label">Current Cash Balance</div>
+      <div class="kpi-value">
+        {{ formatCompactCurrency(state.userProfile()!.cashBalance) }}
+      </div>
+      <div class="text-muted-desc">Live bank sync balance</div>
+    </div>
+
+    <!-- Card 2: Safety Threshold Editor -->
+    <div class="kpi-card threshold-card">
+      <div class="kpi-label">Safety Threshold</div>
+      <div class="kpi-value">
+        {{ formatCompactCurrency(state.userProfile()!.cashThreshold) }}
+      </div>
+      <div class="threshold-meta">
+        <span class="text-muted-desc"
+          >Set the minimum cash cushion for this company.</span
+        >
+      </div>
+
+      <div class="threshold-editor" *ngIf="!isEditingThreshold">
+        <button
+          class="threshold-action-btn"
+          type="button"
+          (click)="startEditingThreshold()"
+        >
+          Adjust threshold
+        </button>
+      </div>
+
+      <div
+        class="threshold-editor threshold-editor-active"
+        *ngIf="isEditingThreshold"
+      >
+        <div class="threshold-input-card">
+          <label class="threshold-label" for="cash-threshold-input"
+            >New threshold</label
+          >
+          <div class="threshold-input-row">
+            <input
+              id="cash-threshold-input"
+              type="number"
+              min="0"
+              step="100"
+              inputmode="numeric"
+              [(ngModel)]="thresholdInput"
+              (ngModelChange)="onThresholdInputChange()"
+            />
+          </div>
+        </div>
+
+        <div class="threshold-actions">
+          <button
+            class="primary-button"
+            type="button"
+            (click)="saveThreshold()"
+            [disabled]="state.isLoading() || isSavingThreshold"
+          >
+            {{ isSavingThreshold ? "Saving..." : "Save" }}
+          </button>
+          <button
+            class="link-button"
+            type="button"
+            (click)="cancelThresholdEdit()"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+
+      <div class="threshold-feedback" *ngIf="thresholdFeedback">
+        {{ thresholdFeedback }}
+      </div>
+    </div>
+
+    <!-- Card 3: 90-Day Outlook (Skeletons when missing) -->
+    <div
+      class="kpi-card"
+      [class.card-low]="state.forecast() && state.forecast()!.riskLevel.toLowerCase() === 'low'"
+      [class.card-medium]="state.forecast() && state.forecast()!.riskLevel.toLowerCase() === 'medium'"
+      [class.card-high]="state.forecast() && state.forecast()!.riskLevel.toLowerCase() === 'high'"
+    >
+      <div class="kpi-header-row">
+        <div class="kpi-label">90-Day Risk Outlook</div>
+        <svg
+          class="risk-warning-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          style="width: 20px; height: 20px;"
+          *ngIf="state.forecast() && state.forecast()!.riskLevel.toLowerCase() !== 'low'"
+        >
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01" />
+        </svg>
+      </div>
+
+      <ng-container *ngIf="state.forecast(); else skeletonOutlook">
+        <div class="risk-value-container">
+          <div class="kpi-value risk-indicator">
+            {{ state.forecast()!.riskLevel }}
+          </div>
+        </div>
+        <div class="text-muted-desc">
+          {{ getBreachMessage() }}
+        </div>
+      </ng-container>
+      <ng-template #skeletonOutlook>
+        <div class="skeleton-value skeleton-pulse"></div>
+        <div class="skeleton-text skeleton-pulse"></div>
+      </ng-template>
+    </div>
+
+    <!-- Card 4: 30-Day Revenue (Skeletons when missing) -->
+    <div class="kpi-card">
+      <div class="kpi-label">30-Day Revenue</div>
+      <ng-container *ngIf="state.forecast(); else skeletonRevenue">
+        <div class="kpi-value">
+          {{ formatCompactCurrency(state.forecast()!.revenue30Days) }}
+        </div>
+        <div class="text-muted-desc">Historical sales (30d)</div>
+      </ng-container>
+      <ng-template #skeletonRevenue>
+        <div class="skeleton-value skeleton-pulse"></div>
+        <div class="skeleton-text skeleton-pulse"></div>
+      </ng-template>
+    </div>
+
+    <!-- Card 5: 30-Day Expenses (Skeletons when missing) -->
+    <div class="kpi-card">
+      <div class="kpi-label">30-Day Expenses</div>
+      <ng-container *ngIf="state.forecast(); else skeletonExpenses">
+        <div class="kpi-value">
+          {{ formatCompactCurrency(state.forecast()!.expense30Days) }}
+        </div>
+        <div class="text-muted-desc">Historical spend (30d)</div>
+      </ng-container>
+      <ng-template #skeletonExpenses>
+        <div class="skeleton-value skeleton-pulse"></div>
+        <div class="skeleton-text skeleton-pulse"></div>
+      </ng-template>
+    </div>
+  </div>
+
+
+
+  <!-- If forecast fails or is offline (but loading is complete) -->
+  <div
+    *ngIf="!state.forecast() && !state.isLoading()"
+    class="panel muted-panel forecast-offline-card"
+  >
+    <div class="offline-icon">⚡</div>
+    <h3>Forecasting Service Offline</h3>
+    <p class="offline-desc">
+      The AI forecasting engine is currently offline or company financial data
+      is empty. You can still adjust reserve thresholds and import transactions
+      ledger below.
+    </p>
+    <button
+      class="primary-button"
+      style="margin-top: 16px"
+      type="button"
+      (click)="generateForecast()"
+      [disabled]="state.isLoading()"
+    >
+      {{ state.isLoading() ? "Generating..." : "Generate AI Forecast" }}
+    </button>
+  </div>
+
+  <ng-container *ngIf="state.forecast()">
+    <app-cash-flow-chart
+      [forecast]="state.forecast()!"
+      [safetyThreshold]="state.userProfile()?.cashThreshold || 0"
+    ></app-cash-flow-chart>
+  </ng-container>
+
+  <!-- Upcoming Cash Movements (Resilient, independent of forecast!) -->
+  <section class="movements-panel" *ngIf="state.userProfile()">
+    <p class="eyebrow">Upcoming Cash Movements</p>
+    <h2>Receivables & Payables Ledger</h2>
+
+    <div class="table-responsive" *ngIf="state.invoices().length > 0">
+      <table class="movements-table">
+        <thead>
+          <tr>
+            <th>Direction</th>
+            <th>Vendor / Customer</th>
+            <th>Invoice #</th>
+            <th>Due Date</th>
+            <th>Status</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of state.invoices()">
+            <td>
+              <span
+                class="direction-badge"
+                [class.inflow]="
+                  item.type.toLowerCase() === 'receivable' ||
+                  item.type.toLowerCase() === 'ar'
+                "
+                [class.outflow]="
+                  item.type.toLowerCase() === 'payable' ||
+                  item.type.toLowerCase() === 'ap'
+                "
+              >
+                {{
+                  item.type.toLowerCase() === "receivable" ||
+                  item.type.toLowerCase() === "ar"
+                    ? "Inflow"
+                    : "Outflow"
+                }}
+              </span>
+            </td>
+            <td>{{ item.vendorCustomer }}</td>
+            <td>
+              <code>{{ item.invoiceNumber }}</code>
+            </td>
+            <td>{{ item.dueDate | date: "mediumDate" }}</td>
+            <td>
+              <span
+                class="status-badge"
+                [class.paid]="item.status.toLowerCase() === 'paid'"
+                [class.pending]="item.status.toLowerCase() === 'pending'"
+                [class.overdue]="item.status.toLowerCase() === 'overdue'"
+              >
+                {{ item.status }}
+              </span>
+            </td>
+            <td
+              [style.color]="
+                item.type.toLowerCase() === 'receivable' ||
+                item.type.toLowerCase() === 'ar'
+                  ? 'var(--success)'
+                  : 'var(--danger)'
+              "
+              style="font-weight: 700"
+            >
+              {{
+                item.type.toLowerCase() === "receivable" ||
+                item.type.toLowerCase() === "ar"
+                  ? "+"
+                  : "-"
+              }}{{ item.amount | currency: "EGP" : "symbol" : "1.0-2" }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="state.invoices().length === 0">
+      <div class="empty-icon">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          style="width: 48px; height: 48px"
+        >
+          <path
+            d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+          ></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+          <polyline points="10 9 9 9 8 9"></polyline>
+        </svg>
+      </div>
+      <p class="empty-title">No upcoming transactions</p>
+      <p class="empty-desc">
+        Upload your AR/AP invoices in the Data Upload center to populate the
+        cashflow ledger.
+      </p>
+    </div>
+  </section>
+
+  <!-- AI CFO Explanation section -->
+  <section class="panel" *ngIf="state.forecast()">
+    <p class="eyebrow">CFO Explanation</p>
+    <app-cfo-explanation
+      [text]="state.forecast()!.aiExplanation"
+    ></app-cfo-explanation>
+  </section>
+</div>

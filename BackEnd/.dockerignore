@@ -1,0 +1,10 @@
+# Build context is this ./BackEnd folder — keep the image lean and cache-friendly.
+# Patterns are relative to this directory (the context root).
+**/bin/
+**/obj/
+**/logs/
+**/publish-test/
+**/.vs/
+**/*.user
+**/appsettings.Development.json
+BackEnd.Tests/

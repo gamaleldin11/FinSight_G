@@ -1,0 +1,13 @@
+:host {
+  display: block;
+}
+
+.alerts-page {
+  padding: 0;
+  color: var(--text-primary);
+}
+
+.alerts-page__container {
+  max-width: 1100px;
+  margin: 0 auto;
+}

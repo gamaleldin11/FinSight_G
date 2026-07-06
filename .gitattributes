@@ -1,0 +1,18 @@
+# Normalize line endings. Shell scripts and container files MUST stay LF so they
+# run correctly inside Linux containers / on the Azure VM regardless of the host
+# that committed them (Windows checkouts won't rewrite these to CRLF).
+* text=auto eol=lf
+
+*.sh        text eol=lf
+Dockerfile  text eol=lf
+*.Dockerfile text eol=lf
+Caddyfile   text eol=lf
+*.yml       text eol=lf
+*.yaml      text eol=lf
+
+# Treat these as binary (no EOL munging, no diff noise)
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.svg text
+*.ico binary

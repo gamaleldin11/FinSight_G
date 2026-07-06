@@ -1,0 +1,131 @@
+<section class="support-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="page-header-icon">🛟</div>
+    <div>
+      <h1 class="page-title">Customer Support</h1>
+      <p class="page-subtitle">Have a question or need help? We're here for you.</p>
+    </div>
+  </div>
+
+  <!-- Success State -->
+  @if (isSubmitted) {
+    <div class="support-success-card">
+      <div class="success-icon">✅</div>
+      <h2>Ticket submitted!</h2>
+      <p>Thank you for reaching out. Our team will review your message and respond as soon as possible.</p>
+      <button id="support-new-ticket-btn" class="btn-primary" (click)="resetForm()">
+        Submit another ticket
+      </button>
+    </div>
+  }
+
+  <!-- Form State -->
+  @if (!isSubmitted) {
+    <div class="support-layout">
+      <!-- Contact Form Card -->
+      <div class="support-form-card">
+        <h2 class="card-title">Send us a message</h2>
+
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <!-- Name + Email row -->
+          <div class="form-row">
+            <label class="form-label">
+              Full Name *
+              <input
+                id="support-fullname"
+                formControlName="fullName"
+                placeholder="Your full name"
+                [class.is-invalid]="isFieldInvalid('fullName')" />
+              @if (isFieldInvalid('fullName')) {
+                <span class="field-error">Full name is required.</span>
+              }
+            </label>
+
+            <label class="form-label">
+              Email Address *
+              <input
+                id="support-email"
+                type="email"
+                formControlName="email"
+                placeholder="you@example.com"
+                [class.is-invalid]="isFieldInvalid('email')" />
+              @if (isFieldInvalid('email')) {
+                <span class="field-error">A valid email is required.</span>
+              }
+            </label>
+          </div>
+
+          <!-- Subject -->
+          <label class="form-label">
+            Subject *
+            <input
+              id="support-subject"
+              formControlName="subject"
+              placeholder="Brief description of your issue"
+              [class.is-invalid]="isFieldInvalid('subject')" />
+            @if (isFieldInvalid('subject')) {
+              <span class="field-error">Subject is required.</span>
+            }
+          </label>
+
+          <!-- Message -->
+          <label class="form-label">
+            Message *
+            <textarea
+              id="support-message"
+              formControlName="message"
+              rows="6"
+              placeholder="Describe your issue or question in detail…"
+              [class.is-invalid]="isFieldInvalid('message')"></textarea>
+            @if (isFieldInvalid('message')) {
+              <span class="field-error">Message is required.</span>
+            }
+          </label>
+
+          <!-- Admin Privilege Request
+          <div class="admin-request-section">
+            <label id="support-admin-request-label" class="checkbox-label">
+              <input
+                id="support-admin-request"
+                type="checkbox"
+                formControlName="requestAdminPrivileges" />
+              <span class="checkbox-custom"></span>
+              <span class="checkbox-text">
+                <strong>Request Admin privileges</strong>
+                <small>Check this if you need elevated access to manage users and settings.</small>
+              </span>
+            </label>
+          </div> -->
+
+          @if (error) {
+            <p class="form-error-msg">{{ error }}</p>
+          }
+
+          <button
+            id="support-submit-btn"
+            type="submit"
+            class="btn-primary submit-btn"
+            [disabled]="isSubmitting || form.invalid">
+            {{ isSubmitting ? 'Sending…' : '📨 Send message' }}
+          </button>
+        </form>
+      </div>
+
+      <!-- Info Sidebar -->
+      <aside class="support-info">
+        <div class="info-card">
+          <div class="info-icon">💬</div>
+          <h3>Live support</h3>
+          <p>Our team responds within 24 hours on business days.</p>
+        </div>
+
+        <div class="info-card">
+          <div class="info-icon">📧</div>
+          <h3>Email</h3>
+          <p>finsightwebsite&#64;gmail.com</p>
+        </div>
+      </aside>
+    </div>
+  }
+</section>

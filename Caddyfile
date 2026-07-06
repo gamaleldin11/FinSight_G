@@ -1,0 +1,19 @@
+# FinSight edge reverse proxy.
+# Terminates TLS (automatic Let's Encrypt for a public ${DOMAIN}; a local CA
+# when DOMAIN=localhost) and forwards everything to the frontend nginx, which
+# in turn proxies /api and /hubs to the backend.
+
+{
+	# ACME account email for Let's Encrypt. Harmless when DOMAIN=localhost.
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode gzip zstd
+
+	# Preserve the original scheme/host for the backend behind nginx.
+	reverse_proxy frontend:80 {
+		header_up X-Forwarded-Proto {scheme}
+		header_up X-Forwarded-Host {host}
+	}
+}

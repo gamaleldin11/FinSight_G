@@ -1,0 +1,448 @@
+<div class="invoices-page">
+  <div class="invoices-page__container">
+    <!-- Top Header -->
+    <header class="dashboard-header">
+      <div class="header-title-area">
+        <h1>Invoices & Bills Management</h1>
+        <p class="header-subtitle">
+          Monitor customer receivables (AR), vendor payables (AP), track payment
+          statuses, and record settlement actions.
+        </p>
+      </div>
+      <div class="header-actions">
+        <a routerLink="/app/upload" class="action-btn">
+          <svg viewBox="0 0 24 24" fill="none" class="btn-icon">
+            <path
+              d="M12 15V6"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+            <path
+              d="M8.5 9.5L12 6L15.5 9.5"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M6 15.5C4.9 15.8 4 16.8 4 18C4 19.7 5.3 21 7 21H17C19.2 21 21 19.2 21 17C21 15 19.5 13.4 17.6 13.1"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+          Import Invoices CSV
+        </a>
+      </div>
+    </header>
+
+    <!-- Loading Spinner -->
+    <div class="loading-state" *ngIf="loading">
+      <div class="spinner"></div>
+      <p>Updating cash-flow and loading invoices...</p>
+    </div>
+
+    <!-- Main Content Area -->
+    <ng-container *ngIf="!loading">
+      <!-- Empty State: no invoices at all -->
+      <div
+        class="empty-state"
+        *ngIf="invoices.length === 0 && activeFilter === 'All'"
+      >
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M14 2v6h6"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+        <h3>No Invoices or Bills Found</h3>
+        <p>
+          Your company does not have any recorded AR/AP invoices yet. Upload an
+          invoices statement CSV in the Data Upload center to get started.
+        </p>
+        <a routerLink="/app/upload" class="empty-btn">Go to Data Upload</a>
+      </div>
+
+      <!-- Empty State: filter produced no results -->
+      <div
+        class="empty-state"
+        *ngIf="invoices.length === 0 && activeFilter !== 'All'"
+      >
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle
+              cx="12"
+              cy="12"
+              r="10"
+              stroke="currentColor"
+              stroke-width="1.8"
+            />
+            <path
+              d="M8 12l2 2l4-4"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+        <h3>No {{ activeFilter }} invoices found</h3>
+        <p>
+          There are no invoices matching the current filter. Try another status
+          or clear the filter to see all invoices.
+        </p>
+        <button class="empty-btn" (click)="setFilter('All')">
+          Clear filter
+        </button>
+      </div>
+
+      <!-- Invoices Card Grid -->
+      <div class="invoice-list-toolbar">
+        <div class="invoice-filter-group">
+          <button
+            type="button"
+            class="filter-pill"
+            [class.active]="activeFilter === 'All'"
+            (click)="setFilter('All')"
+          >
+            All
+          </button>
+          <button
+            type="button"
+            class="filter-pill"
+            [class.active]="activeFilter === 'Pending'"
+            (click)="setFilter('Pending')"
+          >
+            Pending
+          </button>
+          <button
+            type="button"
+            class="filter-pill"
+            [class.active]="activeFilter === 'Overdue'"
+            (click)="setFilter('Overdue')"
+          >
+            Overdue
+          </button>
+          <button
+            type="button"
+            class="filter-pill"
+            [class.active]="activeFilter === 'Settled'"
+            (click)="setFilter('Settled')"
+          >
+            Settled
+          </button>
+        </div>
+        <div class="invoice-list-summary" *ngIf="invoices.length > 0">
+          Showing page {{ pageNumber }} of {{ totalPages || 1 }} ·
+          {{ totalRecords | number }} total invoices
+        </div>
+        <div class="invoice-list-actions" *ngIf="invoices.length > 0">
+          <button
+            class="secondary-button"
+            [disabled]="pageNumber <= 1 || loading"
+            (click)="prevPage()"
+          >
+            Previous
+          </button>
+          <button
+            class="secondary-button"
+            [disabled]="pageNumber >= totalPages || loading"
+            (click)="nextPage()"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+
+      <div class="invoices-grid" *ngIf="invoices.length > 0">
+        <div
+          class="invoice-card"
+          *ngFor="let item of invoices"
+          [class.card-overdue]="item.status === 'Overdue'"
+          [class.card-pending]="item.status === 'Pending'"
+          [class.card-paid]="item.status === 'Paid'"
+        >
+          <!-- Card Glowing Border effect -->
+          <div class="card-side-line"></div>
+
+          <div class="card-body">
+            <!-- Card Header: Badges -->
+            <div class="card-badges-row">
+              <span
+                class="type-pill"
+                [class.type-receivable]="item.type === 'Receivable'"
+                [class.type-payable]="item.type === 'Payable'"
+              >
+                {{ item.type === "Receivable" ? "Receivable" : "Payable" }}
+              </span>
+              <span
+                class="status-badge"
+                [class.status-overdue]="item.status === 'Overdue'"
+                [class.status-pending]="item.status === 'Pending'"
+                [class.status-paid]="item.status === 'Paid'"
+              >
+                <span class="dot"></span>
+                {{ item.status }}
+              </span>
+            </div>
+
+            <!-- Invoice Identifier -->
+            <div class="invoice-title">
+              <span class="number-label">Invoice Number</span>
+              <code class="invoice-num">{{ item.invoiceNumber }}</code>
+            </div>
+
+            <!-- Customer / Vendor -->
+            <div class="vendor-customer-section">
+              <span class="section-label">{{
+                item.type === "Receivable" ? "Client" : "Vendor"
+              }}</span>
+              <span class="vendor-name">{{ item.vendorCustomer }}</span>
+            </div>
+
+            <!-- Dates Row -->
+            <div class="dates-grid">
+              <div class="date-item">
+                <span class="date-label">Issued</span>
+                <span class="date-val">{{
+                  item.issueDate | date: "mediumDate"
+                }}</span>
+              </div>
+              <div class="date-item">
+                <span class="date-label">Due</span>
+                <span class="date-val">{{
+                  item.dueDate | date: "mediumDate"
+                }}</span>
+              </div>
+            </div>
+
+            <!-- Days left status / Settlement Info -->
+            <div class="settlement-info">
+              <div
+                class="days-indicator text-overdue"
+                *ngIf="item.status === 'Overdue'"
+              >
+                <svg class="indicator-icon" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                {{ getDaysLeftText(item) }}
+              </div>
+              <div
+                class="days-indicator text-pending"
+                *ngIf="item.status === 'Pending'"
+              >
+                <svg class="indicator-icon" viewBox="0 0 24 24" fill="none">
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  />
+                  <path
+                    d="M12 6v6l4 2"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                </svg>
+                {{ getDaysLeftText(item) }}
+              </div>
+              <div
+                class="days-indicator text-paid"
+                *ngIf="item.status === 'Paid'"
+              >
+                <svg class="indicator-icon" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M5 13l4 4L19 7"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                Paid {{ item.paymentDate | date: "mediumDate" }}
+              </div>
+            </div>
+
+            <!-- Divider -->
+            <div class="card-divider"></div>
+
+            <!-- Footer: Amount & Actions -->
+            <div class="card-footer-row">
+              <div class="amount-block">
+                <span class="amount-label">Total Amount</span>
+                <div
+                  class="amount-value"
+                  [class.amt-inflow]="item.type === 'Receivable'"
+                  [class.amt-outflow]="item.type === 'Payable'"
+                >
+                  {{ item.type === "Receivable" ? "+" : "-"
+                  }}{{ item.amount | currency:'EGP' }}
+                </div>
+              </div>
+
+              <div class="action-block">
+                <button
+                  class="pay-btn"
+                  *ngIf="item.status !== 'Paid'"
+                  (click)="openConfirmModal(item)"
+                >
+                  {{
+                    item.type === "Receivable"
+                      ? "Mark as Received"
+                      : "Mark as Paid"
+                  }}
+                </button>
+                <span class="completed-label" *ngIf="item.status === 'Paid'">
+                  <svg viewBox="0 0 24 24" fill="none" class="check-icon">
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      fill="rgba(16, 185, 129, 0.12)"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    />
+                    <path
+                      d="M8.5 12.5L10.5 14.5L15.5 9.5"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  Settled
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</div>
+
+<!-- Premium Confirmation Modal Dialog Overlay -->
+<div
+  class="modal-overlay"
+  *ngIf="showConfirmModal && selectedInvoice"
+  (click)="closeConfirmModal()"
+>
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <!-- Header decoration -->
+    <div
+      class="modal-header-glow"
+      [class.glow-receivable]="selectedInvoice.type === 'Receivable'"
+      [class.glow-payable]="selectedInvoice.type === 'Payable'"
+    ></div>
+
+    <div class="modal-content">
+      <div class="modal-icon-badge">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle
+            cx="12"
+            cy="12"
+            r="10"
+            stroke="currentColor"
+            stroke-width="2"
+          />
+          <path
+            d="M12 9v4M12 17h.01"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+
+      <h2>Confirm Invoice Settlement</h2>
+      <p class="modal-desc">
+        Are you sure you want to mark invoice
+        <code class="hl-code">{{ selectedInvoice.invoiceNumber }}</code> from
+        <strong>{{ selectedInvoice.vendorCustomer }}</strong> as
+        <strong>Paid</strong>?
+      </p>
+
+      <!-- Stats Box inside Modal -->
+      <div class="modal-info-box">
+        <div class="info-row">
+          <span class="info-lbl">Invoice Value:</span>
+          <span
+            class="info-val val-bold"
+            [class.val-inflow]="selectedInvoice.type === 'Receivable'"
+            [class.val-outflow]="selectedInvoice.type === 'Payable'"
+          >
+            {{ selectedInvoice.type === "Receivable" ? "+" : "-"
+            }}{{ selectedInvoice.amount | currency:'EGP' }}
+          </span>
+        </div>
+        <div class="info-row">
+          <span class="info-lbl">Invoice Type:</span>
+          <span class="info-val">{{
+            selectedInvoice.type === "Receivable"
+              ? "Customer Account Receivable (Revenue)"
+              : "Vendor Account Payable (Expense)"
+          }}</span>
+        </div>
+        <div class="info-row" *ngIf="selectedInvoice.status !== 'Paid'">
+          <span class="info-lbl">Timeline Status:</span>
+          <span
+            class="info-val val-warn"
+            [class.val-danger]="selectedInvoice.status === 'Overdue'"
+          >
+            {{
+              selectedInvoice.status === "Overdue"
+                ? "Overdue"
+                : "Pending Payment"
+            }}
+            ({{ getDaysLeftText(selectedInvoice) }})
+          </span>
+        </div>
+      </div>
+
+      <!-- <div class="modal-warning">
+        <svg viewBox="0 0 24 24" fill="none" class="warn-icon">
+          <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>This will immediately record actual cash flows, update the cash threshold status, and trigger Langflow AI analysis. This action is permanent and cannot be reverted.</span> 
+      </div> -->
+
+      <!-- Action Buttons -->
+      <div class="modal-actions">
+        <button
+          class="modal-btn cancel-btn"
+          (click)="closeConfirmModal()"
+          [disabled]="processingPaid"
+        >
+          Cancel
+        </button>
+        <button
+          class="modal-btn confirm-btn"
+          (click)="confirmMarkAsPaid()"
+          [disabled]="processingPaid"
+        >
+          {{ processingPaid ? "Settling..." : "Confirm Settlement" }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

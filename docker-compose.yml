@@ -1,0 +1,168 @@
+# =============================================================================
+# FinSight — full stack on a single host.
+#   db → langflow-init → langflow → backend → frontend → caddy
+# Startup order + readiness are enforced with depends_on conditions and
+# per-service healthchecks (see plan / README). One `docker compose up -d`
+# brings the whole app online, wired together.
+#
+# All secrets come from a local .env (see .env.example) — never committed.
+# =============================================================================
+
+services:
+  # --- SQL Server -----------------------------------------------------------
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
+      MSSQL_PID: Developer
+    volumes:
+      - mssql-data:/var/opt/mssql
+    healthcheck:
+      # Works whether the image ships mssql-tools18 (2022) or the older path.
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' -b >/dev/null 2>&1 || /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1' -b >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 40s
+    restart: unless-stopped
+
+  # --- Prepare LangFlow flows (inject secrets, repoint backend URL) ----------
+  # Short-lived: writes deploy-ready flow copies to the shared volume BEFORE
+  # langflow boots and reads LANGFLOW_LOAD_FLOWS_PATH.
+  langflow-init:
+    image: python:3.12-slim
+    environment:
+      ITI_GATEWAY_API_KEY: ${ITI_GATEWAY_API_KEY}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET}
+      BACKEND_BASE_URL: http://backend:8080
+    volumes:
+      - ./LangFlow/flows:/flows-src:ro
+      - ./LangFlow/inject-secrets.sh:/inject-secrets.sh:ro
+      - langflow-flows:/flows-runtime
+    command: ["sh", "/inject-secrets.sh"]
+    restart: "no"
+
+  # --- LangFlow AI orchestration --------------------------------------------
+  langflow:
+    # Pinned to 1.10.1 — the exact version stamped in the flow exports (matches the
+    # custom ITIGatewayModel component API). The bleeding-edge `latest` crash-loops
+    # on a mem0 volume-permission bug and enforces stricter API auth.
+    image: langflowai/langflow:1.10.1
+    # Run as root so LangFlow can write to the root-owned named volume at /app/data.
+    user: "0:0"
+    depends_on:
+      langflow-init:
+        condition: service_completed_successfully
+    environment:
+      LANGFLOW_AUTO_LOGIN: "true"          # internal-only service; not published
+      LANGFLOW_LOAD_FLOWS_PATH: /app/flows # loads (upserts by id) the 3 flows on boot
+      LANGFLOW_DATABASE_URL: sqlite:////app/data/langflow.db
+      LANGFLOW_SECRET_KEY: ${LANGFLOW_SECRET_KEY}
+      LANGFLOW_LOG_LEVEL: info
+    volumes:
+      - langflow-data:/app/data
+      - langflow-flows:/app/flows:ro
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:7860/health')\" || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+    restart: unless-stopped
+
+  # --- Mint a LangFlow API key for the backend ------------------------------
+  # Runs after langflow is healthy; writes the key to the shared langflow-keys
+  # volume, which the backend reads at startup.
+  langflow-keygen:
+    image: python:3.12-slim
+    depends_on:
+      langflow:
+        condition: service_healthy
+    environment:
+      LANGFLOW_URL: http://langflow:7860
+      OUT_FILE: /shared/langflow_api_key
+    volumes:
+      - ./LangFlow/generate-api-key.sh:/generate-api-key.sh:ro
+      - langflow-keys:/shared
+    command: ["sh", "/generate-api-key.sh"]
+    restart: "no"
+
+  # --- .NET 10 Web API ------------------------------------------------------
+  backend:
+    build:
+      context: ./BackEnd
+      dockerfile: BackEnd/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+      langflow:
+        condition: service_healthy
+      langflow-keygen:
+        condition: service_completed_successfully
+    volumes:
+      - langflow-keys:/shared:ro
+    # Read the minted LangFlow API key from the shared volume, then start the API.
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        export LangFlow__ApiKey="$$(cat /shared/langflow_api_key)"
+        echo "backend: loaded LangFlow API key from /shared (len=$${#LangFlow__ApiKey})"
+        exec dotnet BackEnd.dll
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__default: "Server=db;Database=FinSight;User Id=sa;Password=${MSSQL_SA_PASSWORD};Encrypt=False;TrustServerCertificate=True"
+      JwtSettings__SecretKey: ${JWT_SECRET}
+      LLMSettings__ApiKey: ${GROQ_API_KEY}
+      ForecastingSettings__ApiKey: ${NIXTLA_API_KEY}
+      EmailSettings__Password: ${EMAIL_PASSWORD}
+      LangFlow__WebhookSecret: ${WEBHOOK_SECRET}
+      LangFlow__WebhookUrl: "http://langflow:7860/api/v1/run/3395eae6-f9b6-4800-8417-a0c4b9d0f229?stream=false"
+      LangFlow__ScenarioWebhookUrl: "http://langflow:7860/api/v1/run/7bd7733e-2aa3-4906-924d-3bf1828572c2?stream=false"
+      LangFlow__RagChatUrl: "http://langflow:7860/api/v1/run/e8ab9435-4966-431c-b19c-6114e415139d?stream=false"
+      Cors__AllowedOrigins__0: "https://${DOMAIN}"
+      Cors__AllowedOrigins__1: "http://localhost:8088"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/health/live || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+    restart: unless-stopped
+
+  # --- Angular SPA (nginx) --------------------------------------------------
+  frontend:
+    build:
+      context: ./FrontEnd
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "8088:80"   # direct HTTP for local testing/debug; NOT opened by the Azure NSG
+    restart: unless-stopped
+
+  # --- Caddy edge: automatic HTTPS (Let's Encrypt) --------------------------
+  caddy:
+    image: caddy:2-alpine
+    depends_on:
+      - frontend
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    restart: unless-stopped
+
+volumes:
+  mssql-data:
+  langflow-data:
+  langflow-flows:
+  langflow-keys:
+  caddy-data:
+  caddy-config:
