@@ -69,7 +69,7 @@ NEXT STEPS
 ----------
 1. SSH in and deploy:
      ssh $ADMIN@$IP
-     git clone $REPO_URL finsight && cd finsight
+     git clone -b main $REPO_URL finsight && cd finsight
      cp .env.example .env
      nano .env            # set DOMAIN=$FQDN, ACME_EMAIL, and all secrets
      docker compose up -d --build

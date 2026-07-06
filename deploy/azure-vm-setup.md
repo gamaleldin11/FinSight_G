@@ -49,7 +49,7 @@ credit) or an external registrar, and point an A record at the VM IP instead.)
 
 ```bash
 ssh azureuser@<vm-ip>
-git clone https://github.com/gamaleldin11/FinSight_G.git finsight && cd finsight
+git clone -b main https://github.com/gamaleldin11/FinSight_G.git finsight && cd finsight
 cp .env.example .env
 nano .env          # set DOMAIN=<the cloudapp FQDN>, ACME_EMAIL, and every secret
 docker compose up -d --build
