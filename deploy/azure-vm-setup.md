@@ -32,13 +32,18 @@ bash deploy/provision.sh
 ```
 
 This creates resource group `finsight-rg`, a `Standard_B2ms` VM, opens ports
-80/443/22, installs Docker, and prints the public IP + next steps. Override any
-default inline, e.g. `LOCATION=eastus VM_SIZE=Standard_B4ms bash deploy/provision.sh`.
+80/443/22, installs Docker, and assigns a **free Azure DNS name**
+(`<label>.<location>.cloudapp.azure.com`). It prints the public IP **and** that
+FQDN. Override any default inline, e.g.
+`LOCATION=eastus VM_SIZE=Standard_B4ms bash deploy/provision.sh`.
 
-## 2. Point DNS
+## 2. Domain / DNS — nothing to buy
 
-Create an **A record** for your domain → the VM's public IP. Wait for it to
-resolve (`nslookup your-domain`) before starting Caddy, or cert issuance fails.
+Use the free `*.cloudapp.azure.com` FQDN the script prints as your `DOMAIN`.
+Let's Encrypt issues certs for it and Azure already resolves it to the VM's IP,
+so **no domain purchase and no manual A record are needed**. (If you prefer a
+custom domain, register one via `az appservice domain create` (~$12/yr on your
+credit) or an external registrar, and point an A record at the VM IP instead.)
 
 ## 3. Deploy on the VM
 
@@ -46,7 +51,7 @@ resolve (`nslookup your-domain`) before starting Caddy, or cert issuance fails.
 ssh azureuser@<vm-ip>
 git clone https://github.com/gamaleldin11/FinSight_G.git finsight && cd finsight
 cp .env.example .env
-nano .env          # set DOMAIN, ACME_EMAIL, and every secret (see below)
+nano .env          # set DOMAIN=<the cloudapp FQDN>, ACME_EMAIL, and every secret
 docker compose up -d --build
 ```
 

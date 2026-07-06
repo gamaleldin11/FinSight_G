@@ -22,11 +22,15 @@ VM_SIZE="${VM_SIZE:-Standard_B2ms}"        # 2 vCPU / 8 GB
 ADMIN="${ADMIN:-azureuser}"
 IMAGE="${IMAGE:-Ubuntu2204}"
 REPO_URL="${REPO_URL:-https://github.com/gamaleldin11/FinSight_G.git}"
+# Free Azure-provided public DNS name label -> <label>.<location>.cloudapp.azure.com
+# (Let's Encrypt issues certs for it, so Caddy HTTPS works with no domain purchase
+# and no manual DNS records). Must be globally unique within the region.
+DNS_LABEL="${DNS_LABEL:-finsight-$RANDOM}"
 
 echo "==> Resource group $RG ($LOCATION)"
 az group create -n "$RG" -l "$LOCATION" -o none
 
-echo "==> Creating VM $VM ($VM_SIZE) — generates SSH keys if absent"
+echo "==> Creating VM $VM ($VM_SIZE) with DNS label '$DNS_LABEL' — generates SSH keys if absent"
 az vm create \
   -g "$RG" -n "$VM" \
   --image "$IMAGE" \
@@ -34,6 +38,7 @@ az vm create \
   --admin-username "$ADMIN" \
   --generate-ssh-keys \
   --public-ip-sku Standard \
+  --public-ip-address-dns-name "$DNS_LABEL" \
   --os-disk-size-gb 64 \
   -o table
 
@@ -42,7 +47,9 @@ az vm open-port -g "$RG" -n "$VM" --port 80  --priority 900 -o none
 az vm open-port -g "$RG" -n "$VM" --port 443 --priority 910 -o none
 
 IP="$(az vm show -g "$RG" -n "$VM" -d --query publicIps -o tsv)"
+FQDN="$(az vm show -g "$RG" -n "$VM" -d --query fqdns -o tsv)"
 echo "==> VM public IP: $IP"
+echo "==> VM public DNS (use as DOMAIN): $FQDN"
 
 echo "==> Installing Docker Engine + compose plugin on the VM"
 az vm run-command invoke \
@@ -54,25 +61,25 @@ az vm run-command invoke \
 cat <<EOF
 
 ============================================================================
-VM is ready at $IP
+VM is ready.
+  Public IP : $IP
+  Public DNS: $FQDN   <-- use this as DOMAIN (free, TLS-capable, no A record needed)
 
 NEXT STEPS
 ----------
-1. Point your domain's DNS  A record  ->  $IP   (required before TLS issuance).
-
-2. SSH in and deploy:
+1. SSH in and deploy:
      ssh $ADMIN@$IP
      git clone $REPO_URL finsight && cd finsight
      cp .env.example .env
-     nano .env            # set DOMAIN, ACME_EMAIL, and all secrets
+     nano .env            # set DOMAIN=$FQDN, ACME_EMAIL, and all secrets
      docker compose up -d --build
 
-3. Watch it come up (order: db -> langflow -> backend -> frontend -> caddy):
+2. Watch it come up (order: langflow-init -> langflow -> keygen -> db -> backend -> frontend -> caddy):
      docker compose ps
      docker compose logs -f backend langflow
 
-4. Browse:  https://<your-domain>
-   Add https://<your-domain> to the Google OAuth "Authorized JavaScript origins".
+3. Browse:  https://$FQDN
+   Add https://$FQDN to the Google OAuth "Authorized JavaScript origins".
 
 Billing controls:
      az vm deallocate -g $RG -n $VM   # stop paying compute when idle
