@@ -1,0 +1,35 @@
+:host { display: block; }
+.investor-form { display: flex; flex-direction: column; gap: 20px; }
+.options-list { display: flex; flex-direction: column; gap: 16px; }
+.option-card {
+  border: 1px solid var(--border-color); border-radius: 16px; padding: 20px;
+  transition: border-color .2s;
+}
+.option-card.active-option { border-color: #6366f1; background: rgba(99,102,241,.04); }
+.option-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.radio-label { display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; color: var(--text-primary); }
+.radio-label input[type="radio"] { accent-color: #6366f1; width: 16px; height: 16px; }
+.btn-remove { background: none; border: none; color: var(--danger); font-size: 1.1rem; cursor: pointer; padding: 4px 8px; border-radius: 6px; transition: background .15s; }
+.btn-remove:hover { background: rgba(239,68,68,.12); }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label { font-size: .85rem; font-weight: 600; color: var(--text-secondary); }
+.field input, .field select {
+  padding: 9px 12px; border: 1px solid var(--border-color); border-radius: 9px;
+  background: var(--bg-surface-2); color: var(--text-primary); font-size: .93rem;
+}
+.field input:focus { outline: none; border-color: #6366f1; }
+.err { color: var(--danger); font-size: .78rem; }
+.form-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.btn-ghost {
+  padding: 0 18px; height: 42px; border: 1px solid var(--border-color);
+  border-radius: 10px; background: transparent; color: var(--text-secondary); cursor: pointer;
+  transition: border-color .15s;
+}
+.btn-ghost:hover { border-color: #6366f1; color: #a5b4fc; }
+.btn-primary {
+  padding: 0 24px; height: 44px; border: none; border-radius: 12px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; font-weight: 700; cursor: pointer;
+}
+.btn-primary:hover { opacity: .85; }

@@ -84,21 +84,21 @@
                 row.netCashFlow >= 0 ? 'amount-positive' : 'amount-negative'
               "
             >
-              {{ row.netCashFlow | currency }}
+              {{ row.netCashFlow | currency:'EGP' }}
             </span>
           </div>
 
           <div class="metric-block">
             <span class="metric-label">Revenue</span>
             <span class="metric-value amount-positive">{{
-              row.totalRevenue | currency
+              row.totalRevenue | currency:'EGP'
             }}</span>
           </div>
 
           <div class="metric-block">
             <span class="metric-label">Expenses</span>
             <span class="metric-value amount-negative">{{
-              row.totalExpense | currency
+              row.totalExpense | currency:'EGP'
             }}</span>
           </div>
         </div>

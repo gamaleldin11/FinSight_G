@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.SignalR;
+using BackEnd.Hubs;
 
 namespace BackEnd.Controllers
 {
@@ -21,12 +23,18 @@ namespace BackEnd.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ITenantService _tenant;
         private readonly ILogger<TeamController> _logger;
+        private readonly IHubContext<FinSightHub, IFinSightClient> _hubContext;
 
-        public TeamController(UserManager<ApplicationUser> userManager, ITenantService tenant, ILogger<TeamController> logger)
+        public TeamController(
+            UserManager<ApplicationUser> userManager, 
+            ITenantService tenant, 
+            ILogger<TeamController> logger,
+            IHubContext<FinSightHub, IFinSightClient> hubContext)
         {
             _userManager = userManager;
             _tenant = tenant;
             _logger = logger;
+            _hubContext = hubContext;
         }
 
         // GET /api/team/accountants
@@ -102,6 +110,12 @@ namespace BackEnd.Controllers
             user.CompanyId = companyId;
             await _userManager.UpdateAsync(user);
             _logger.LogInformation("Owner linked existing accountant {Email} to company {CompanyId}.", dto.Email, companyId);
+            
+            if (!string.IsNullOrEmpty(user.Email))
+            {
+                await _hubContext.Clients.All.ForceProfileReload(user.Email);
+            }
+
             return Ok(ToDto(user));
         }
 
@@ -122,6 +136,12 @@ namespace BackEnd.Controllers
             user.CompanyId = null; // detach from the company; the account itself is preserved
             await _userManager.UpdateAsync(user);
             _logger.LogInformation("Owner unassigned accountant {UserId} from company {CompanyId}.", id, companyId);
+            
+            if (!string.IsNullOrEmpty(user.Email))
+            {
+                await _hubContext.Clients.All.ForceProfileReload(user.Email);
+            }
+
             return Ok(new { message = "Accountant removed from your company." });
         }
 

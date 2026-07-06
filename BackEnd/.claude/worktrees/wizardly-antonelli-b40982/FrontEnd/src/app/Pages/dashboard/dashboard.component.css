@@ -1,0 +1,503 @@
+.threshold-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    145deg,
+    rgba(0, 217, 255, 0.08),
+    var(--bg-surface) 95%
+  ) !important;
+}
+
+.threshold-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    120deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.06) 45%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.threshold-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.threshold-pill {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(0, 217, 255, 0.14);
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.threshold-editor {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.threshold-editor-active {
+  padding: 10px;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+}
+.threshold-input-card{
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px;
+}
+.threshold-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
+.threshold-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.threshold-input-row input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-surface-3);
+  color: var(--text-primary);
+  padding: 9px 10px;
+  font-size: 0.95rem;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+.threshold-input-row input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(0, 217, 255, 0.2);
+}
+.threshold-actions{
+  display: flex;
+  flex-direction: row;
+  gap: 2px;
+}
+.primary-button,
+.link-button {
+  font-size: 0.82rem;
+
+}
+.threshold-action-btn,
+.link-button {
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+
+
+.threshold-action-btn {
+  align-self: flex-start;
+  border-radius: 999px;
+  padding: 8px 12px;
+  background: rgba(0, 217, 255, 0.12);
+}
+
+.threshold-action-btn:hover,
+.link-button:hover {
+  opacity: 0.9;
+}
+
+.threshold-actions {
+  display: flex;
+  flex-direction: row;
+  gap: 2px;
+}
+
+.threshold-feedback {
+  margin-top: 8px;
+  font-size: 0.82rem;
+  color: var(--success);
+}
+
+/* Dashboard Grid Styles */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  max-width: 1100px;
+  margin: 0 auto 24px;
+}
+
+.kpi-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: var(--card-shadow);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.kpi-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent-2);
+  box-shadow: var(--shadow-lg);
+}
+.kpi-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.kpi-value {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* Badge specific stylings */
+.risk-indicator {
+  font-weight: 700;
+  font-size: 2rem;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.card-low {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+  border-color: #047857 !important;
+  box-shadow: 0 10px 25px rgba(16, 185, 129, 0.22) !important;
+  transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+}
+
+.card-medium {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+  border-color: #b45309 !important;
+  box-shadow: 0 10px 25px rgba(245, 158, 11, 0.22) !important;
+  transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+}
+
+.card-high {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+  border-color: #b91c1c !important;
+  box-shadow: 0 10px 25px rgba(239, 68, 68, 0.22) !important;
+  transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+}
+
+/* Ensure elements inside colored risk cards have readable high contrast dark text */
+.card-low .kpi-label,
+.card-medium .kpi-label,
+.card-high .kpi-label {
+  color: rgba(3, 7, 18, 0.68) !important;
+}
+
+.card-low .kpi-value,
+.card-medium .kpi-value,
+.card-high .kpi-value {
+  color: #030712 !important;
+}
+
+.card-low .text-muted-desc,
+.card-medium .text-muted-desc,
+.card-high .text-muted-desc {
+  color: rgba(3, 7, 18, 0.72) !important;
+}
+
+/* Risk indicator card internal structure styles */
+.kpi-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.risk-warning-icon {
+  color: rgba(3, 7, 18, 0.65);
+  flex-shrink: 0;
+}
+
+.risk-value-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.risk-breach-badge {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(3, 7, 18, 0.12);
+  color: #030712;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  border: 1px solid rgba(3, 7, 18, 0.1);
+  display: inline-block;
+}
+/* Upcoming cash movements panel */
+.movements-panel {
+  max-width: 1100px;
+  margin: 0 auto 24px;
+  padding: 24px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  box-shadow: var(--card-shadow);
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 16px;
+}
+
+.movements-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.95rem;
+}
+
+.movements-table th {
+  padding: 12px 16px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-color);
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+}
+
+.movements-table td {
+  padding: 16px;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-primary);
+  vertical-align: middle;
+}
+
+.movements-table tbody tr:hover {
+  background: var(--bg-surface-2);
+}
+
+/* Direction indicators */
+.direction-badge {
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 4px 8px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  display: inline-block;
+}
+
+.direction-badge.inflow {
+  background: rgba(20, 211, 138, 0.12);
+  color: var(--success);
+}
+
+.direction-badge.outflow {
+  background: rgba(255, 77, 94, 0.12);
+  color: var(--danger);
+}
+
+/* Badges for Invoice status */
+.status-badge {
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  display: inline-block;
+  text-transform: capitalize;
+}
+
+.status-badge.paid {
+  background: rgba(20, 211, 138, 0.12);
+  color: var(--success);
+}
+
+.status-badge.pending {
+  background: rgba(245, 158, 11, 0.12);
+  color: var(--warning);
+}
+
+.status-badge.overdue {
+  background: rgba(255, 77, 94, 0.12);
+  color: var(--danger);
+}
+
+/* Secondary styling text */
+.text-muted-desc {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+/* Empty State Styles */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  text-align: center;
+}
+
+.empty-icon {
+  width: 48px;
+  height: 48px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.empty-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 8px;
+}
+
+.empty-desc {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  max-width: 380px;
+  margin: 0 auto;
+  line-height: 1.5;
+}
+
+.header-subtitle strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 18px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.action-btn.primary-btn {
+  border: none;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+  color: #03131d;
+  box-shadow: 0 4px 12px rgba(0, 217, 255, 0.2);
+  font-weight: 700;
+}
+
+.action-btn.primary-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 217, 255, 0.35);
+}
+
+.action-btn.secondary-btn {
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.action-btn.secondary-btn:hover {
+  background: var(--pill-bg);
+  border-color: var(--accent);
+}
+
+.action-btn.logout-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.action-btn.logout-btn:hover {
+  color: var(--danger);
+  background: rgba(255, 77, 94, 0.05);
+}
+
+.btn-icon {
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  stroke-width: 2.2;
+}
+
+/* Skeleton Loading Animation */
+.skeleton-value {
+  height: 2.2rem;
+  width: 70%;
+  background: var(--bg-surface-2);
+  border-radius: var(--border-radius-sm);
+  margin-bottom: 8px;
+}
+
+.skeleton-text {
+  height: 1rem;
+  width: 50%;
+  background: var(--bg-surface-2);
+  border-radius: 4px;
+}
+
+.skeleton-pulse {
+  background: linear-gradient(
+    90deg,
+    var(--bg-surface-2) 25%,
+    var(--bg-surface-3) 50%,
+    var(--bg-surface-2) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeletonPulseLoad 1.5s infinite ease-in-out;
+}
+
+@keyframes skeletonPulseLoad {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Forecast Offline Warning Card */
+.forecast-offline-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-xl) var(--spacing-lg);
+  text-align: center;
+  border-left: 4px solid var(--warning);
+}
+
+.offline-icon {
+  font-size: 2.5rem;
+  margin-bottom: var(--spacing-xs);
+}
+
+.offline-desc {
+  max-width: 500px;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+  margin: var(--spacing-xs) 0 0;
+}

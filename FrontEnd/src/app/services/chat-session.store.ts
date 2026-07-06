@@ -64,7 +64,11 @@ export class ChatSessionStore {
    * Uses an immutable update so Angular change detection fires correctly.
    */
   appendMessage(sessionId: string, message: Omit<ChatMessage, 'id'>): void {
-    const newMsg: ChatMessage = { id: crypto.randomUUID(), ...message };
+    let sanitizedText = message.text;
+    if (message.sender === 'ai') {
+      sanitizedText = sanitizedText.replace(/\$/g, 'EGP ');
+    }
+    const newMsg: ChatMessage = { id: crypto.randomUUID(), ...message, text: sanitizedText };
     this._sessions.update(sessions =>
       sessions.map(s => {
         if (s.id !== sessionId) return s;

@@ -1,14 +1,17 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { UserService } from '../../services/user.service';
 import { CompanyService } from '../../services/company.service';
 import { ThemeService } from '../../services/theme.service';
+import { SignalrService } from '../../services/signalr.service';
 
 @Component({
   selector: 'app-users',
   templateUrl: './user.html',
   styleUrls: ['./user.css']
 })
-export class UsersComponent implements OnInit {
+export class UsersComponent implements OnInit, OnDestroy {
+  private userUpdateSub?: Subscription;
 
   // ==========================
   // DATA
@@ -46,12 +49,23 @@ export class UsersComponent implements OnInit {
   constructor(
     private userService: UserService,
     private companyService: CompanyService,
-    private themeService: ThemeService
+    private themeService: ThemeService,
+    private signalrService: SignalrService
   ) { }
 
   ngOnInit(): void {
     this.loadUsers();
     this.loadCompanies();
+    
+    this.userUpdateSub = this.signalrService.userUpdate$.subscribe(() => {
+        this.loadUsers();
+    });
+  }
+
+  ngOnDestroy(): void {
+    if (this.userUpdateSub) {
+      this.userUpdateSub.unsubscribe();
+    }
   }
 
   // =====================================

@@ -63,6 +63,13 @@ export class ScenarioService {
     );
   }
 
+  getLatestResult(scenarioId: number): Observable<ScenarioResult | null> {
+    return this.http.get<ScenarioResult | null>(`${BASE}/${scenarioId}/latest-result`, { observe: 'response' })
+      .pipe(
+        map(res => res.status === 204 ? null : res.body)
+      );
+  }
+
   // ─── Poll result ─────────────────────────────────────────────────────────────
 
   /**

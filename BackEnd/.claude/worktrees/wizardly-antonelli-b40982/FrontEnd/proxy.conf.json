@@ -1,0 +1,16 @@
+{
+  "/api": {
+    "target": "https://finsight-ai.runasp.net",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  },
+  "/hubs": {
+    "target": "https://finsight-ai.runasp.net",
+    "secure": false,
+    "ws": true,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  }
+}
+

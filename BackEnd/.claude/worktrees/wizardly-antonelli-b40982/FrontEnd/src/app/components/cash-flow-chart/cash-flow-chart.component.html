@@ -1,0 +1,26 @@
+<section class="panel chart-panel">
+  <div class="panel-heading">
+    <div>
+      <h3 class="chart-title">90-Day Cash Flow Forecast</h3>
+      <p class="chart-subtitle">Historical balance - TimeGPT projection - Safety threshold</p>
+    </div>
+    <div class="custom-legend">
+      <span class="legend-item">
+        <span class="legend-dot historical-dot"></span>
+        Historical
+      </span>
+      <span class="legend-item">
+        <span class="legend-dot forecast-dot"></span>
+        Forecast
+      </span>
+      <span class="legend-item">
+        <span class="legend-line safety-line"></span>
+        Safety
+      </span>
+    </div>
+  </div>
+
+  <div class="chart-frame">
+    <canvas #chartCanvas></canvas>
+  </div>
+</section>

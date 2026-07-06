@@ -84,7 +84,7 @@ export class ScenarioBuilderComponent implements OnInit {
     if (this.step > 1) {
       this.step--;
     } else {
-      this.router.navigate(["/app/scenario-simulator"]);
+      this.router.navigate(["/app/scenarios"]);
     }
   }
 

@@ -26,7 +26,7 @@
         <tr *ngFor="let company of companies">
           <td>{{ company.name }}</td>
           <td>{{ company.industry }}</td>
-          <td>{{ company.employeeCount }}</td>
+          <td>{{ company.usersCount }}</td>
           <td>{{ company.createdAt | date }}</td>
 
           <td class="actions">
@@ -79,9 +79,6 @@
 
     <label>Industry</label>
     <input type="text" [(ngModel)]="form.industry" name="industry" />
-
-    <label>Employee Count</label>
-    <input type="number" [(ngModel)]="form.employeeCount" name="employeeCount" />
 
     <label>Description</label>
     <input type="text" [(ngModel)]="form.description" name="description" />

@@ -41,12 +41,9 @@ namespace BackEnd.Controllers
 
             if (scenario == null) return NotFound();
 
-            // Reuse the same ITI company-context pattern as ContextController.GetCompanySummary
-            // ITI is the only company — resolve the first non-deleted company record
+            // Fetch the specific company this scenario belongs to
             var company = await _context.Companies
-                .Where(c => !c.IsDeleted)
-                .OrderBy(c => c.CompanyId)
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(c => c.CompanyId == scenario.CompanyId && !c.IsDeleted);
 
             decimal cashBalance = company?.CashBalance ?? 0m;
             decimal safetyThreshold = company?.CashThreshold ?? 0m;
@@ -77,7 +74,7 @@ namespace BackEnd.Controllers
             // Return the most recent forecast for this scenario, or build one if none exists
             var existing = await _context.ScenarioForecasts
                 .Where(sf => sf.ScenarioId == scenarioId)
-                .OrderByDescending(sf => sf.CreatedAt)
+                .OrderByDescending(sf => sf.Id)
                 .FirstOrDefaultAsync();
 
             ScenarioForecast forecast;
@@ -141,9 +138,9 @@ namespace BackEnd.Controllers
                 CreatedAt = DateTime.UtcNow,
                 Alerts = payload.Alerts.Select(a => new ScenarioAlert
                 {
-                    AlertType = Enum.TryParse<ScenarioAlertType>(a.AlertType, ignoreCase: true, out var aType)
+                    AlertType = Enum.TryParse<ScenarioAlertType>(a.AlertType.ToString(), ignoreCase: true, out var aType)
                         ? aType : ScenarioAlertType.ThresholdBreach,
-                    Severity = Enum.TryParse<ScenarioAlertSeverity>(a.Severity, ignoreCase: true, out var sev)
+                    Severity = Enum.TryParse<ScenarioAlertSeverity>(a.Severity.ToString(), ignoreCase: true, out var sev)
                         ? sev : ScenarioAlertSeverity.Medium,
                     Message = a.Message ?? string.Empty,
                     SuggestedAction = a.SuggestedAction ?? string.Empty,
@@ -169,14 +166,14 @@ namespace BackEnd.Controllers
         public int ScenarioForecastId { get; set; }
         public int ScenarioId { get; set; }
         public string AIExplanation { get; set; } = string.Empty;
-        public string? AlertType { get; set; } // top-level, optional
+        public JsonElement AlertType { get; set; } // top-level, optional
         public ScenarioAlertWebhookDto[]? Alerts { get; set; }
     }
 
     public class ScenarioAlertWebhookDto
     {
-        public string AlertType { get; set; } = string.Empty;
-        public string Severity { get; set; } = string.Empty;
+        public JsonElement AlertType { get; set; }
+        public JsonElement Severity { get; set; }
         public string Message { get; set; } = string.Empty;
         public string SuggestedAction { get; set; } = string.Empty;
     }

@@ -1,0 +1,89 @@
+<main class="dashboard-layout comparison-page">
+  <header class="dashboard-header">
+    <div class="header-title-area">
+      <div class="header-nav">
+        <button class="btn-back" (click)="backToList()">← Back to List</button>
+      </div>
+      <h1>Investor Option Comparison</h1>
+      <p class="header-subtitle">Scenario: <strong>{{ scenarioName }}</strong></p>
+    </div>
+  </header>
+
+  <div *ngIf="loadingOverview" class="panel state-center">
+    <div class="spinner"></div>
+    <p>Initializing comparison modeling...</p>
+  </div>
+
+  <div *ngIf="errorMessageOverview" class="panel state-center error-box">
+    <span class="error-icon">⚠️</span>
+    <p class="error-msg">{{ errorMessageOverview }}</p>
+    <button class="btn-ghost" (click)="loadScenarioAndCompare()">Retry Comparison</button>
+  </div>
+
+  <ng-container *ngIf="!loadingOverview && !errorMessageOverview && columns.length > 0">
+    <!-- Prominent Simulator Warning Banner -->
+    <div class="simulator-warning-banner">
+      <span class="warning-icon">⚠️</span>
+      <div>
+        <h4>Simulated Scenario Comparison</h4>
+        <p>These columns display side-by-side simulated outcomes. They do not impact ITI's current live balance sheets.</p>
+      </div>
+    </div>
+
+    <!-- Top Summary Comparison Row -->
+    <section class="panel summary-overview-panel">
+      <h3 class="overview-title">CFO Verdict Matrix</h3>
+      <div class="matrix-grid" [style.grid-template-columns]="'repeat(' + columns.length + ', 1fr)'">
+        <div *ngFor="let col of columns" class="matrix-cell" [ngClass]="col.verdictClass">
+          <div class="option-name">{{ col.label }}</div>
+          <div class="matrix-verdict">
+            <span *ngIf="col.loading" class="spinner-small"></span>
+            <span *ngIf="!col.loading">{{ col.verdictText }}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Column Details Grid -->
+    <div class="comparison-columns-grid" [style.grid-template-columns]="'repeat(' + columns.length + ', 1fr)'">
+      <div *ngFor="let col of columns; let idx = index" class="panel comparison-column">
+        <header class="column-header">
+          <span class="column-num">Option {{ idx + 1 }}</span>
+          <h3>{{ col.label }}</h3>
+          <span class="forecast-id">Forecast ID: #{{ col.scenarioForecastId }}</span>
+        </header>
+
+        <div *ngIf="col.loading" class="column-state-center">
+          <div class="spinner"></div>
+          <p>Running Langflow agent analysis...</p>
+        </div>
+
+        <div *ngIf="col.errorMessage" class="column-state-center error-box">
+          <p class="error-msg">{{ col.errorMessage }}</p>
+        </div>
+
+        <div *ngIf="!col.loading && !col.errorMessage && col.result" class="column-content">
+          <!-- AI Explanation -->
+          <div class="ai-assessment">
+            <h4>AI CFO Analysis</h4>
+            <p>{{ col.result.aiExplanation }}</p>
+          </div>
+
+          <!-- Risk Alerts -->
+          <div class="alerts-section">
+            <h4>Simulated Alerts ({{ col.mappedAlerts.length }})</h4>
+            <div *ngIf="col.mappedAlerts.length === 0" class="no-alerts">
+              <span class="check-icon">✓</span> Safe cash flow corridor
+            </div>
+            <div class="alerts-stack" *ngIf="col.mappedAlerts.length > 0">
+              <app-alert-card 
+                *ngFor="let alert of col.mappedAlerts" 
+                [alert]="alert">
+              </app-alert-card>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</main>

@@ -8,10 +8,15 @@ import { Component, Input } from '@angular/core';
 export class CfoExplanationComponent {
   @Input() text = '';
 
+  get isPending(): boolean {
+    return this.text === 'Pending LangFlow Orchestration...';
+  }
+
   private normalize(text: string): string {
     return text
       .replace(/\*\*(.*?)\*\*/g, '$1')
       .replace(/\*(.*?)\*/g, '$1')
+      .replace(/\$/g, 'EGP ')
       .replace(/\r?\n/g, '\n');
   }
 

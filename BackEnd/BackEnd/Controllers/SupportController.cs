@@ -7,6 +7,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.SignalR;
+using BackEnd.Hubs;
 
 namespace BackEnd.Controllers
 {
@@ -22,11 +24,16 @@ namespace BackEnd.Controllers
     {
         private readonly FinSightContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IHubContext<FinSightHub, IFinSightClient> _hubContext;
 
-        public SupportController(FinSightContext context, UserManager<ApplicationUser> userManager)
+        public SupportController(
+            FinSightContext context, 
+            UserManager<ApplicationUser> userManager,
+            IHubContext<FinSightHub, IFinSightClient> hubContext)
         {
             _context     = context;
             _userManager = userManager;
+            _hubContext  = hubContext;
         }
 
         // ─────────────────────────────────────────────
@@ -57,6 +64,8 @@ namespace BackEnd.Controllers
 
             await _context.SupportTickets.AddAsync(ticket);
             await _context.SaveChangesAsync();
+
+            await _hubContext.Clients.All.ReceiveTicketUpdate();
 
             return Ok(new { message = "Your support ticket has been submitted successfully.", ticketId = ticket.Id });
         }
@@ -140,6 +149,7 @@ namespace BackEnd.Controllers
             ticket.Status        = dto.Status ?? "Resolved";
 
             await _context.SaveChangesAsync();
+            await _hubContext.Clients.All.ReceiveTicketUpdate();
             return Ok(new { message = "Response saved.", ticketId = id, status = ticket.Status });
         }
     }

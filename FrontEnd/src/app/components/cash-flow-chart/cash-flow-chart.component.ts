@@ -106,7 +106,7 @@ export class CashFlowChartComponent implements OnInit, OnChanges, AfterViewInit,
                 label += ': ';
               }
               if (context.parsed.y !== null) {
-                label += new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(context.parsed.y);
+                label += new Intl.NumberFormat('en-US', { style: 'currency', currency: 'EGP', maximumFractionDigits: 0 }).format(context.parsed.y);
               }
               return label;
             }
@@ -127,10 +127,16 @@ export class CashFlowChartComponent implements OnInit, OnChanges, AfterViewInit,
             },
             callback: (value: string | number) => {
               const val = Number(value);
-              if (val >= 1000) {
-                return `$${(val / 1000).toFixed(0)}k`;
+              if (Math.abs(val) >= 1_000_000_000) {
+                return `EGP ${(val / 1_000_000_000).toFixed(1)}B`;
               }
-              return `$${val}`;
+              if (Math.abs(val) >= 1_000_000) {
+                return `EGP ${(val / 1_000_000).toFixed(1)}M`;
+              }
+              if (Math.abs(val) >= 1000) {
+                return `EGP ${(val / 1000).toFixed(0)}k`;
+              }
+              return `EGP ${val}`;
             }
           },
           grid: {

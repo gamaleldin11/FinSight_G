@@ -268,7 +268,7 @@ namespace BackEnd.Controllers
         }
         [Authorize(Roles = "Owner")] // demo clock control is an Owner action
         [HttpPost("advance-time")]
-        public async Task<IActionResult> AdvanceTime()
+        public async Task<IActionResult> AdvanceTime([FromQuery] int days = 1)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var user = await _context.Users.FindAsync(userId);
@@ -278,13 +278,13 @@ namespace BackEnd.Controllers
             if (company == null) return NotFound("Company not found");
 
             // Advance the time
-            company.SimulatedToday = (company.SimulatedToday ?? DateTime.Today).AddDays(1);
+            company.SimulatedToday = (company.SimulatedToday ?? DateTime.Today).AddDays(days);
             await _context.SaveChangesAsync();
 
             // Run the forecasting job synchronously for the demo so the frontend immediately gets the new forecast
             await _forecastingJob.ExecuteAsync(company.CompanyId);
 
-            return Ok(new { Message = "Time advanced 1 day successfully. Forecasting job executed.", NewDate = company.SimulatedToday });
+            return Ok(new { Message = $"Time advanced {days} days successfully. Forecasting job executed.", NewDate = company.SimulatedToday });
         }
     }
 }

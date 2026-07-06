@@ -1,0 +1,46 @@
+﻿Service: admin.service.ts
+  - get /dashboard
+Service: alert-notification.service.ts
+Service: alert.service.spec.ts
+Service: alert.service.ts
+  - get /unread
+  - put /${alertId}/read
+  - post /${alertId}/apply-recommendation
+  - post /${alertId}/send-email
+Service: auth.service.spec.ts
+Service: auth.service.ts
+  - post /Account/Register
+  - post /Account/logout
+  - get /Account/profile
+  - put /Account/company/cash-threshold
+Service: chat-session.store.ts
+Service: chat.service.ts
+  - post /ask
+Service: company.service.ts
+  - get /${id}
+  - put /${id}
+  - delete /${id}
+Service: dashboard-state.service.ts
+Service: dataset.service.ts
+  - get /transactions
+  - post /ingest
+Service: forecast.service.ts
+Service: notification.service.ts
+Service: scenario.service.ts
+  - get /${id}
+  - post /${scenarioId}/events
+  - patch /${scenarioId}/events/${eventId}
+  - delete /${scenarioId}/events/${eventId}
+  - get /${scenarioId}/latest-result
+  - patch /${scenarioId}/status
+Service: signalr.service.ts
+Service: support.service.ts
+Service: team.service.ts
+  - post /invite
+  - delete /${id}
+Service: theme.service.ts
+Service: token.service.ts
+Service: user.service.ts
+  - get /${id}
+  - put /${id}
+  - delete /${id}

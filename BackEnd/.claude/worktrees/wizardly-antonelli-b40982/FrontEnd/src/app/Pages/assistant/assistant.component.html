@@ -1,0 +1,100 @@
+<div class="assistant-layout">
+
+  <!-- ══ Left rail: session history ══════════════════════════════════════ -->
+  <aside class="session-sidebar">
+    <div class="sidebar-header">
+      <p class="eyebrow">Virtual CFO</p>
+      <h1>AI CFO Assistant</h1>
+    </div>
+
+    <button class="btn-new-chat" type="button" (click)="newChat()">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="new-chat-icon">
+        <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+      </svg>
+      New Chat
+    </button>
+
+    <ul class="session-list" role="listbox" aria-label="Chat sessions">
+      <li
+        *ngFor="let session of store.sessions(); trackBy: trackById"
+        class="session-item"
+        [class.active]="session.id === store.activeSessionId()"
+        (click)="selectSession(session)"
+        role="option"
+        [attr.aria-selected]="session.id === store.activeSessionId()"
+      >
+        <span class="session-label">{{ session.label }}</span>
+        <span class="session-time">{{ session.lastActivityAt | date: 'shortTime' }}</span>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- ══ Right panel: active conversation thread ═════════════════════════ -->
+  <div class="chat-container panel">
+
+    <!-- Messages body -->
+    <div class="chat-messages" #messagesContainer>
+      <div
+        *ngFor="let msg of store.activeMessages(); trackBy: trackById"
+        class="message-bubble-wrapper"
+        [class.user-msg]="msg.sender === 'user'"
+        [class.cfo-msg]="msg.sender === 'ai'"
+      >
+        <div class="avatar-indicator">
+          {{ msg.sender === 'user' ? 'U' : 'CFO' }}
+        </div>
+        <div class="message-bubble" [class.error-bubble]="msg.isError">
+          <p class="message-text" style="white-space: pre-line;">{{ msg.text }}</p>
+          <span class="message-time">{{ msg.timestamp | date: 'shortTime' }}</span>
+        </div>
+      </div>
+
+      <!-- Typing indicator -->
+      <div class="message-bubble-wrapper cfo-msg" *ngIf="isTyping()">
+        <div class="avatar-indicator">CFO</div>
+        <div class="message-bubble typing-bubble">
+          <div class="dot-flashing"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Suggested CFO prompts — only show on a fresh session (1 welcome msg) -->
+    <div class="quick-prompts" *ngIf="store.activeMessages().length === 1">
+      <p class="quick-title">Or choose a quick command to analyze your cash:</p>
+      <div class="prompts-grid">
+        <button type="button" class="prompt-card"
+          (click)="selectPrompt('Is my cash flow at risk of breaching safety thresholds in the next 90 days?')">
+          <span>Is my cash flow at risk?</span>
+        </button>
+        <button type="button" class="prompt-card"
+          (click)="selectPrompt('What can I do to optimize accounts receivable collection speed?')">
+          <span>How to optimize collections?</span>
+        </button>
+        <button type="button" class="prompt-card"
+          (click)="selectPrompt('Generate a general liquidity report for my company.')">
+          <span>Generate liquidity report</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Input footer -->
+    <div class="chat-footer">
+      <input
+        type="text"
+        class="chat-input"
+        placeholder="Ask your CFO assistant a financial question..."
+        [(ngModel)]="userInput"
+        (keydown.enter)="sendMessage()"
+        [disabled]="isTyping()"
+      />
+      <button
+        type="button"
+        class="send-btn"
+        [disabled]="!userInput.trim() || isTyping()"
+        (click)="sendMessage()"
+      >
+        Send
+      </button>
+    </div>
+  </div>
+</div>

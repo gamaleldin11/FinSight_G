@@ -104,11 +104,11 @@ export class ForecastService {
   }
 
   /**
-   * Advances the simulated day by 1.
+   * Advances the simulated day by a specific amount.
    */
-  advanceTime(): Observable<any> {
+  advanceTime(days: number = 1): Observable<any> {
     return this.http.post<any>(
-      `${environment.apiUrl}/Dataset/advance-time`,
+      `${environment.apiUrl}/Dataset/advance-time?days=${days}`,
       null,
     );
   }

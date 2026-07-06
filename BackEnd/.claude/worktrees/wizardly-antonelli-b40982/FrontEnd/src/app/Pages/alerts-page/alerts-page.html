@@ -1,0 +1,10 @@
+<section class="alerts-page">
+  <div class="alerts-page__container">
+    <app-alert-list
+      [alerts]="alerts"
+      [loading]="loading"
+      (markAsRead)="onMarkAsRead($event)"
+      (applyRecommendation)="onApplyRecommendation($event)">
+    </app-alert-list>
+  </div>
+</section>

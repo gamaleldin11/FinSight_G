@@ -1,0 +1,142 @@
+using BackEnd.Context;
+using BackEnd.Models;
+using System;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
+
+namespace BackEnd.Services
+{
+    public class DatabaseSeeder
+    {
+        private readonly FinSightContext _context;
+        public DatabaseSeeder(FinSightContext context)
+        {
+            _context = context;
+        }
+
+        public async Task SeedAsync()
+        {
+            // Apply any pending migrations (creates the DB on first run and keeps the
+            // schema current after code pulls). Replaces EnsureCreated, which never
+            // updated an existing database when models changed.
+            await _context.Database.MigrateAsync();
+
+            // Check if company 789 exists, if not create it
+            if (!await _context.Companies.AnyAsync(c => c.CompanyId == 789))
+            {
+                await _context.Database.ExecuteSqlRawAsync(
+                    "SET IDENTITY_INSERT Companies ON; " +
+                    "INSERT INTO Companies (CompanyId, Name, Industry, EmployeeCount, Description, CashBalance, CashThreshold, CreatedBy, CreatedAt, IsDeleted) " +
+                    "VALUES (789, 'LangFlow Target Corp', 'Retail', 100, 'Agent Test Company', 244830.23, 30000.00, 'System', GETUTCDATE(), 0); " +
+                    "SET IDENTITY_INSERT Companies OFF;"
+                );
+            }
+
+            // Always ensure the transactions are seeded from the daily aggregated csv to make the chart smooth
+            var count789 = await _context.Transactions.CountAsync(t => t.CompanyId == 789);
+            if (count789 < 7000)
+            {
+                string datasetPath = @"E:\Grad\datasets\updated datasets\daily_totals_shifted (1).csv";
+                if (File.Exists(datasetPath))
+                {
+                    // Clear existing transactions for ALL companies so they are all clean and smooth.
+                    // Only truncate when the source CSV is present, otherwise a missing CSV would
+                    // wipe data seeded from a SQL dump (seed_data.sql) and leave the table empty.
+                    await _context.Database.ExecuteSqlRawAsync("TRUNCATE TABLE Transactions;");
+
+                    var lines = await File.ReadAllLinesAsync(datasetPath);
+                    var dataLines = lines.Skip(1).Where(l => !string.IsNullOrWhiteSpace(l)).ToList();
+
+                    // Re-fetch all companies
+                    var allCompanies = await _context.Companies.ToListAsync();
+
+                    var toInject = new List<Transaction>();
+                    var random = new Random();
+
+                    foreach (var company in allCompanies)
+                    {
+                        foreach (var line in dataLines)
+                        {
+                            var values = line.Split(',');
+                            var date = DateTime.Parse(values[0]);
+                            var expenses = decimal.Parse(values[1]);
+                            var revenue = decimal.Parse(values[2]);
+
+                            // Add Revenue transaction
+                            if (revenue > 0)
+                            {
+                                var variation = company.CompanyId == 789 ? 1.0m : (decimal)(0.85 + random.NextDouble() * 0.3);
+                                toInject.Add(new Transaction
+                                {
+                                    CompanyId = company.CompanyId,
+                                    Date = date,
+                                    Amount = Math.Round(revenue * variation, 2),
+                                    Type = TransactionType.Revenue,
+                                    Category = "Revenue",
+                                    Description = "Daily Aggregated Revenue",
+                                    VendorCustomer = "Customers",
+                                    Balance = 0m,
+                                    CostBehavior = CostBehavior.Fixed,
+                                    CreatedAt = DateTime.UtcNow,
+                                    IsDeleted = false,
+                                    CreatedBy = "System"
+                                });
+                            }
+
+                            // Add Expense transaction
+                            if (expenses != 0)
+                            {
+                                var variation = company.CompanyId == 789 ? 1.0m : (decimal)(0.85 + random.NextDouble() * 0.3);
+                                toInject.Add(new Transaction
+                                {
+                                    CompanyId = company.CompanyId,
+                                    Date = date,
+                                    Amount = Math.Round(Math.Abs(expenses) * variation, 2),
+                                    Type = TransactionType.Expense,
+                                    Category = "Expense",
+                                    Description = "Daily Aggregated Expense",
+                                    VendorCustomer = "Vendors",
+                                    Balance = 0m,
+                                    CostBehavior = CostBehavior.Variable,
+                                    CreatedAt = DateTime.UtcNow,
+                                    IsDeleted = false,
+                                    CreatedBy = "System"
+                                });
+                            }
+                        }
+                    }
+
+                    // Bulk insert in batches of 5000
+                    int batchSize = 5000;
+                    for (int i = 0; i < toInject.Count; i += batchSize)
+                    {
+                        var batch = toInject.Skip(i).Take(batchSize).ToList();
+                        _context.Transactions.AddRange(batch);
+                        await _context.SaveChangesAsync();
+                    }
+                }
+            }
+
+            // Seed Forecast
+            if (!await _context.Forecasts.AnyAsync(f => f.CompanyId == 789))
+            {
+                var forecast = new Forecast
+                {
+                    CompanyId = 789,
+                    ForecastDate = DateTime.UtcNow,
+                    Cash30Days = 18500m,
+                    Cash60Days = 12000m,
+                    Cash90Days = 8500m,
+                    RiskLevel = RiskLevel.High,
+                    AIExplanation = "Simulated forecast generated by DatabaseSeeder.",
+                    CreatedAt = DateTime.UtcNow
+                };
+
+                _context.Forecasts.Add(forecast);
+                await _context.SaveChangesAsync();
+            }
+        }
+    }
+}

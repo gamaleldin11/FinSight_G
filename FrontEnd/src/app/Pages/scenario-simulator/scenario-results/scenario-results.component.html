@@ -17,7 +17,7 @@
   <div *ngIf="errorMessage" class="panel state-center error-box">
     <span class="error-icon">⚠️</span>
     <p class="error-msg">{{ errorMessage }}</p>
-    <button class="btn-ghost" (click)="fetchScenarioAndSimulate()">Retry Simulation</button>
+    <button class="btn-ghost" (click)="forceRetry()">Retry Simulation</button>
   </div>
 
   <ng-container *ngIf="!loading && !errorMessage && result">

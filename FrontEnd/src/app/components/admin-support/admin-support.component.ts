@@ -1,8 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SupportService, SupportTicketResponse } from '../../services/support.service';
 import { NotificationService } from '../../services/notification.service';
 import { ThemeService, AppTheme } from '../../services/theme.service';
+import { SignalrService } from '../../services/signalr.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-admin-support',
@@ -11,7 +13,8 @@ import { ThemeService, AppTheme } from '../../services/theme.service';
   templateUrl: './admin-support.component.html',
   styleUrls: ['./admin-support.component.css']
 })
-export class AdminSupportComponent implements OnInit {
+export class AdminSupportComponent implements OnInit, OnDestroy {
+  private ticketUpdateSub?: Subscription;
   tickets: SupportTicketResponse[] = [];
   filteredTickets: SupportTicketResponse[] = [];
   
@@ -27,11 +30,21 @@ export class AdminSupportComponent implements OnInit {
   constructor(
     private supportService: SupportService,
     private notificationService: NotificationService,
-    private themeService: ThemeService
+    private themeService: ThemeService,
+    private signalrService: SignalrService
   ) {}
 
   ngOnInit(): void {
     this.loadTickets();
+    this.ticketUpdateSub = this.signalrService.ticketUpdate$.subscribe(() => {
+        this.loadTickets();
+    });
+  }
+
+  ngOnDestroy(): void {
+    if (this.ticketUpdateSub) {
+      this.ticketUpdateSub.unsubscribe();
+    }
   }
 
   loadTickets(): void {

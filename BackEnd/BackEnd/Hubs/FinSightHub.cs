@@ -7,6 +7,9 @@ namespace BackEnd.Hubs
     {
         Task ReceiveForecastUpdate(int forecastId, int companyId);
         Task ReceiveAlertUpdate(int companyId);
+        Task ReceiveUserUpdate();
+        Task ReceiveTicketUpdate();
+        Task ForceProfileReload(string email);
     }
 
     public class FinSightHub : Hub<IFinSightClient>

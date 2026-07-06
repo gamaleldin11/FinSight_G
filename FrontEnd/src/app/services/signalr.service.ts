@@ -21,6 +21,15 @@ export class SignalrService {
   private alertUpdateSource = new Subject<{ companyId: number }>();
   alertUpdate$ = this.alertUpdateSource.asObservable();
 
+  private userUpdateSource = new Subject<void>();
+  userUpdate$ = this.userUpdateSource.asObservable();
+
+  private ticketUpdateSource = new Subject<void>();
+  ticketUpdate$ = this.ticketUpdateSource.asObservable();
+
+  private profileReloadSource = new Subject<string>();
+  profileReload$ = this.profileReloadSource.asObservable();
+
   constructor() {}
 
   public startConnection(): void {
@@ -72,6 +81,21 @@ export class SignalrService {
     this.hubConnection.on("ReceiveAlertUpdate", (companyId: number) => {
       console.log(`Alerts updated via SignalR for company ${companyId}`);
       this.alertUpdateSource.next({ companyId });
+    });
+
+    this.hubConnection.on("ReceiveUserUpdate", () => {
+      console.log("Users updated via SignalR");
+      this.userUpdateSource.next();
+    });
+
+    this.hubConnection.on("ReceiveTicketUpdate", () => {
+      console.log("Tickets updated via SignalR");
+      this.ticketUpdateSource.next();
+    });
+
+    this.hubConnection.on("ForceProfileReload", (email: string) => {
+      console.log(`Profile reload requested for ${email}`);
+      this.profileReloadSource.next(email);
     });
   }
 }

@@ -1,10 +1,12 @@
-﻿using BackEnd.DTOs.Commands;
+using BackEnd.DTOs.Commands;
 using BackEnd.DTOs.Queries;
 using BackEnd.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.SignalR;
+using BackEnd.Hubs;
 
 namespace BackEnd.Controllers
 {
@@ -14,10 +16,14 @@ namespace BackEnd.Controllers
     public class UsersController : ControllerBase
     {
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IHubContext<FinSightHub, IFinSightClient> _hubContext;
 
-        public UsersController(UserManager<ApplicationUser> userManager)
+        public UsersController(
+            UserManager<ApplicationUser> userManager,
+            IHubContext<FinSightHub, IFinSightClient> hubContext)
         {
             _userManager = userManager;
+            _hubContext = hubContext;
         }
 
         // =====================================
@@ -129,6 +135,8 @@ namespace BackEnd.Controllers
                     return BadRequest(roleResult.Errors);
             }
 
+            await _hubContext.Clients.All.ReceiveUserUpdate();
+
             return Ok(new UserListDto
             {
                 Id = user.Id,
@@ -184,6 +192,8 @@ namespace BackEnd.Controllers
 
             var roles = await _userManager.GetRolesAsync(user);
 
+            await _hubContext.Clients.All.ReceiveUserUpdate();
+
             return Ok(new UserListDto
             {
                 Id = user.Id,
@@ -215,6 +225,8 @@ namespace BackEnd.Controllers
 
             if (!result.Succeeded)
                 return BadRequest(result.Errors);
+
+            await _hubContext.Clients.All.ReceiveUserUpdate();
 
             return Ok();
         }

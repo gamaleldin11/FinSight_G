@@ -72,10 +72,10 @@ export class DashboardStateService {
       });
   }
 
-  public advanceTime(): void {
+  public advanceTime(days: number = 1): void {
     this.isLoading.set(true);
     this.forecastService
-      .advanceTime()
+      .advanceTime(days)
       .subscribe({
         next: (res) => {
           console.log(res);
@@ -83,7 +83,7 @@ export class DashboardStateService {
           this.loadAll(true);
         },
         error: (err) => {
-          this.error.set("Failed to advance time.");
+          this.error.set(`Failed to advance time by ${days} days.`);
           this.isLoading.set(false);
         },
       });

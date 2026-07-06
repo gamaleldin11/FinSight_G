@@ -60,7 +60,25 @@ export class ScenarioResultsComponent implements OnInit, OnDestroy {
       next: (scenario) => {
         this.scenarioName = scenario.name;
         this.scenarioStatus = scenario.status;
-        this.triggerSimulation();
+        
+        if (["Simulated", "Applied", "Rejected"].includes(this.scenarioStatus)) {
+          this.statusText = "Loading scenario results...";
+          this.scenarioService.getLatestResult(this.scenarioId).subscribe({
+            next: (res) => {
+              if (res) {
+                this.result = res;
+                this.mapAndSortAlerts(res.alerts);
+                this.computeVerdict(res.alerts);
+                this.loading = false;
+              } else {
+                this.triggerSimulation();
+              }
+            },
+            error: () => this.triggerSimulation()
+          });
+        } else {
+          this.triggerSimulation();
+        }
       },
       error: () => {
         this.loading = false;
@@ -71,6 +89,12 @@ export class ScenarioResultsComponent implements OnInit, OnDestroy {
         );
       },
     });
+  }
+
+  forceRetry(): void {
+    this.loading = true;
+    this.errorMessage = "";
+    this.triggerSimulation();
   }
 
   triggerSimulation(): void {
@@ -170,7 +194,7 @@ export class ScenarioResultsComponent implements OnInit, OnDestroy {
           "Scenario applied successfully.",
           "Scenario updated",
         );
-        this.router.navigate(["/app/scenario-simulator"]);
+        this.router.navigate(["/app/scenarios"]);
       },
       error: () => {
         this.errorMessage = "Failed to apply scenario.";
@@ -190,7 +214,7 @@ export class ScenarioResultsComponent implements OnInit, OnDestroy {
           "Scenario rejected successfully.",
           "Scenario updated",
         );
-        this.router.navigate(["/app/scenario-simulator"]);
+        this.router.navigate(["/app/scenarios"]);
       },
       error: () => {
         this.errorMessage = "Failed to reject scenario.";
@@ -203,6 +227,6 @@ export class ScenarioResultsComponent implements OnInit, OnDestroy {
   }
 
   backToList(): void {
-    this.router.navigate(["/app/scenario-simulator"]);
+    this.router.navigate(["/app/scenarios"]);
   }
 }

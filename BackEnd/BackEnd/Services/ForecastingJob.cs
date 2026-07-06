@@ -154,8 +154,8 @@ namespace BackEnd.Services
                     await _unitOfWork.SaveChangesAsync();
                 }
 
-                // Trigger LangFlow asynchronously
-                await _langFlowClient.TriggerCfoAnalysisAsync(forecast.ForecastId, company, cash30, cash60, cash90, riskLevel);
+                // Trigger LangFlow asynchronously without blocking the HTTP request
+                _ = Task.Run(() => _langFlowClient.TriggerCfoAnalysisAsync(forecast.ForecastId, company, cash30, cash60, cash90, riskLevel));
                 }
                 catch (Exception ex)
                 {

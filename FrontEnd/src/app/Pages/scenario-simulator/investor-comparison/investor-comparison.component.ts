@@ -180,6 +180,6 @@ export class InvestorComparisonComponent implements OnInit, OnDestroy {
   }
 
   backToList(): void {
-    this.router.navigate(['/app/scenario-simulator']);
+    this.router.navigate(['/app/scenarios']);
   }
 }

@@ -1,0 +1,70 @@
+<main class="dashboard-layout results-page">
+  <header class="dashboard-header">
+    <div class="header-title-area">
+      <div class="header-nav">
+        <button class="btn-back" (click)="backToList()">← Back to List</button>
+      </div>
+      <h1>Simulation Results</h1>
+      <p class="header-subtitle">Scenario: <strong>{{ scenarioName }}</strong> | Status: <span class="status-indicator">{{ scenarioStatus }}</span></p>
+    </div>
+  </header>
+
+  <div *ngIf="loading" class="panel state-center">
+    <div class="spinner"></div>
+    <p class="status-msg">{{ statusText }}</p>
+  </div>
+
+  <div *ngIf="errorMessage" class="panel state-center error-box">
+    <span class="error-icon">⚠️</span>
+    <p class="error-msg">{{ errorMessage }}</p>
+    <button class="btn-ghost" (click)="fetchScenarioAndSimulate()">Retry Simulation</button>
+  </div>
+
+  <ng-container *ngIf="!loading && !errorMessage && result">
+    <!-- Prominent Simulator Warning Banner -->
+    <div class="simulator-warning-banner">
+      <span class="warning-icon">⚠️</span>
+      <div>
+        <h4>Simulated Scenario</h4>
+        <p>These values and alerts are generated within a simulator and do not represent ITI's current active cash position.</p>
+      </div>
+    </div>
+
+    <!-- Verdict Banner -->
+    <div class="verdict-banner" [ngClass]="verdictClass">
+      <span class="verdict-badge-label">AI CFO VERDICT:</span>
+      <span class="verdict-value">{{ verdictText }}</span>
+    </div>
+
+    <div class="results-grid">
+      <!-- AI CFO Explanation Section -->
+      <section class="panel explanation-panel">
+        <h2 class="section-title">AI CFO Financial Assessment</h2>
+        <p class="explanation-paragraph">{{ result.aiExplanation }}</p>
+
+        <div class="action-bar" *ngIf="scenarioStatus === 'Simulated'">
+          <button class="btn-apply" (click)="applyScenario()">Apply Scenario</button>
+          <button class="btn-reject" (click)="rejectScenario()">Reject Scenario</button>
+        </div>
+      </section>
+
+      <!-- Simulated Alerts Section -->
+      <section class="panel alerts-panel">
+        <h2 class="section-title">Simulated Risk Alerts ({{ mappedAlerts.length }})</h2>
+        
+        <div *ngIf="mappedAlerts.length === 0" class="no-alerts-state">
+          <span class="check-icon">✓</span>
+          <p>No critical risk threshold breaches or negative trends detected for this scenario.</p>
+        </div>
+
+        <div class="alerts-list" *ngIf="mappedAlerts.length > 0">
+          <!-- Reuse existing production app-alert-card component -->
+          <app-alert-card 
+            *ngFor="let alert of mappedAlerts" 
+            [alert]="alert">
+          </app-alert-card>
+        </div>
+      </section>
+    </div>
+  </ng-container>
+</main>

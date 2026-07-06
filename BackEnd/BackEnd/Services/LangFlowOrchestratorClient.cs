@@ -54,7 +54,8 @@ namespace BackEnd.Services
                     output_type = "chat"
                 };
 
-                await PostToLangFlowAsync(langFlowUrl, langFlowApiKey, payload);
+                var responseBody = await PostToLangFlowAsync(langFlowUrl, langFlowApiKey, payload);
+
                 _logger.LogInformation($"Successfully triggered LangFlow CFO analysis for Forecast {forecastId}");
             }
             catch (Exception ex)
@@ -81,6 +82,9 @@ namespace BackEnd.Services
                 {
                     forecast.AIExplanation = errorMessage;
                     await context.SaveChangesAsync();
+                    
+                    var hubContext = scope.ServiceProvider.GetRequiredService<Microsoft.AspNetCore.SignalR.IHubContext<BackEnd.Hubs.FinSightHub, BackEnd.Hubs.IFinSightClient>>();
+                    await hubContext.Clients.All.ReceiveForecastUpdate(forecastId, forecast.CompanyId.GetValueOrDefault());
                 }
             }
             catch (Exception ex)

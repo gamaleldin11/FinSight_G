@@ -84,21 +84,8 @@ export class AlertListComponent implements OnChanges {
       result = result.filter(a => a.severity === this.activeSeverity);
     }
 
-    // sort: unread first -> severity -> newest
-    const severityOrder: Record<AlertSeverity, number> = {
-      critical: 0,
-      warning: 1,
-      info: 2
-    };
-
+    // sort: purely by time issued descending (newest first)
     result.sort((a, b) => {
-      if (a.isRead !== b.isRead) {
-        return Number(a.isRead) - Number(b.isRead); // unread first
-      }
-
-      const severityDiff = severityOrder[a.severity] - severityOrder[b.severity];
-      if (severityDiff !== 0) return severityDiff;
-
       return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     });
 

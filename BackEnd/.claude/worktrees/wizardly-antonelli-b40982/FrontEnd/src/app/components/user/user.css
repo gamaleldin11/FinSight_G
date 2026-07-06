@@ -1,0 +1,522 @@
+/* ==========================================================
+   USERS PAGE
+========================================================== */
+
+.users-page {
+    padding: 30px;
+    color: var(--text-primary);
+    background: transparent;
+}
+
+/* ================= HEADER ================= */
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.page-header h2 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+/* ================= ADD BUTTON ================= */
+
+.add-btn {
+    background: var(--accent);
+    color: #04141f;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 24px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all .3s ease;
+}
+
+.add-btn:hover {
+    transform: translateY(-2px);
+    opacity: .9;
+}
+
+/* ================= TABLE ================= */
+
+.table-container {
+    background: var(--bg-surface);
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    box-shadow: var(--card-shadow);
+    transition: all .3s ease;
+}
+
+.users-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.users-table thead {
+    background: var(--bg-surface-2);
+}
+
+.users-table th {
+    padding: 18px;
+    text-align: left;
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.users-table td {
+    padding: 18px;
+    border-top: 1px solid var(--border-color);
+    color: var(--text-primary);
+}
+
+.users-table tbody tr {
+    transition: all .25s ease;
+}
+
+.users-table tbody tr:hover {
+    background: var(--pill-bg);
+}
+
+/* ================= ROLE BADGES ================= */
+
+.role-badge {
+    padding: 6px 14px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.admin-role {
+    background: rgba(37,198,255,.15);
+    color: #25c6ff;
+}
+
+.owner-role {
+    background: rgba(116,97,255,.15);
+    color: #7461ff;
+}
+
+.accountant-role {
+    background: rgba(46,204,113,.15);
+    color: #2ecc71;
+}
+
+/* ================= ACTION BUTTONS ================= */
+
+.actions {
+    white-space: nowrap;
+}
+
+.icon-btn {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 18px;
+    margin-right: 10px;
+    transition: transform .25s ease;
+}
+
+.icon-btn:hover {
+    transform: scale(1.15);
+}
+
+.edit {
+    color: #25c6ff;
+}
+
+.delete {
+    color: #ff5b5b;
+}
+/* =========================
+   USERS TABLE SECTION
+========================= */
+/* ==========================================
+   USERS TABLE (MATCH COMPANIES TYPOGRAPHY)
+========================================== */
+
+.users-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: inherit; /* IMPORTANT: forces same app font */
+}
+
+/* HEADER (same as companies th) */
+.users-table thead {
+    background: var(--bg-surface-2);
+}
+
+.users-table th {
+    padding: 16px;
+    text-align: left;
+
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+}
+
+/* BODY CELLS */
+.users-table td {
+    padding: 16px;
+    text-align: left;
+
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 500;
+    border-bottom: 1px solid var(--border-color);
+}
+
+/* ROW HOVER (match companies) */
+.users-table tbody tr {
+    transition: .25s;
+}
+
+.users-table tbody tr:hover {
+    background: var(--bg-surface-2);
+}
+
+/* REMOVE ANY OLD FONT OVERRIDES */
+.users-table * {
+    font-family: inherit;
+}
+
+/* =========================
+   USER STATUS BADGES
+========================= */
+
+.status {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-block;
+}
+
+.status.active {
+  background: rgba(34, 197, 94, 0.15);
+  color: #22c55e;
+}
+
+.status.inactive {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+}
+
+.status.pending {
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+}
+
+/* =========================
+   ACTION BUTTONS
+========================= */
+
+.action-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-icon {
+  border: none;
+  padding: 8px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.2s ease;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+.btn-icon:hover {
+  transform: translateY(-2px);
+  background: var(--hover-bg);
+}
+
+.btn-edit {
+  color: #3b82f6;
+}
+
+.btn-delete {
+  color: #ef4444;
+}
+
+/* =========================
+   SEARCH + FILTER BAR
+========================= */
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.search-box {
+  flex: 1;
+  min-width: 220px;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  outline: none;
+}
+
+.search-box input:focus {
+  border-color: #3b82f6;
+}
+
+.filter-select {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+/* ==========================================
+   USERS PAGINATION (MATCH COMPANIES)
+========================================== */
+
+.pagination {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.page-btn {
+    background: var(--accent);
+    color: #04141f;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: .25s;
+}
+
+.page-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+}
+
+.page-btn:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.page-btn.active {
+    transform: translateY(-2px);
+}
+
+
+/* ==========================================
+   USERS MODAL 
+========================================== */
+
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .55);
+    backdrop-filter: blur(3px);
+    z-index: 999;
+}
+
+/* MAIN MODAL CARD */
+.modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 430px;
+    max-width: 90vw;
+
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    padding: 24px;
+
+    color: var(--text-primary);
+    box-shadow: var(--card-shadow);
+    z-index: 1000;
+
+    animation: modalFade .25s ease;
+}
+
+@keyframes modalFade {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -48%);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%);
+    }
+}
+
+/* TITLE */
+.modal h3 {
+    margin-bottom: 20px;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+/* LABELS */
+.modal label {
+    display: block;
+    margin-bottom: 6px;
+    margin-top: 14px;
+
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 13px;
+}
+
+/* INPUTS */
+.modal input,
+.modal select {
+    width: 100%;
+    padding: 12px;
+
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+
+    background: var(--bg-surface-2);
+    color: var(--text-primary);
+
+    outline: none;
+    transition: .25s;
+}
+
+.modal input:focus,
+.modal select:focus {
+    border-color: var(--accent);
+}
+
+/* ACTION BUTTONS */
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+/* CANCEL (same as companies) */
+.cancel {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+
+    padding: 10px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+
+    transition: .25s;
+}
+
+.cancel:hover {
+    background: var(--bg-surface-2);
+}
+
+/* SAVE (accent like companies add button) */
+.save {
+    background: var(--accent);
+    color: #04141f;
+
+    border: none;
+    padding: 10px 18px;
+    border-radius: 10px;
+
+    font-weight: 700;
+    cursor: pointer;
+
+    transition: .25s;
+}
+
+.save:hover {
+    transform: translateY(-2px);
+}
+
+/* =========================
+   RESPONSIVE DESIGN
+========================= */
+
+@media (max-width: 992px) {
+  .table-container {
+    padding: 14px;
+  }
+
+  .users-table th,
+  .users-table td {
+    padding: 12px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 768px) {
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pagination {
+    justify-content: center;
+  }
+
+  .modal {
+    width: 92%;
+    padding: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .users-table {
+    min-width: 600px;
+  }
+
+  .btn-icon {
+    padding: 6px;
+  }
+
+  .search-box input {
+    padding: 10px 12px;
+  }
+}
+
+/* =========================
+   THEME POLISH (LIGHT/DARK SUPPORT)
+========================= */
+
+:root {
+  --bg-app: #f4f6fb;
+  --bg-card: #ffffff;
+  --bg-secondary: #f0f2f7;
+  --hover-bg: #eef2ff;
+  --text-primary: #111827;
+  --text-secondary: #6b7280;
+  --border-color: #e5e7eb;
+}
+
+body.dark {
+  --bg-app: #0f172a;
+  --bg-card: #111827;
+  --bg-secondary: #1f2937;
+  --hover-bg: #1e293b;
+  --text-primary: #f9fafb;
+  --text-secondary: #9ca3af;
+  --border-color: #334155;
+}

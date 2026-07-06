@@ -115,8 +115,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.state.generateForecast();
   }
 
-  advanceTime(): void {
-    this.state.advanceTime();
+  advanceTime(days: number = 1): void {
+    this.state.advanceTime(days);
   }
 
   formatCompactCurrency(value: number): string {

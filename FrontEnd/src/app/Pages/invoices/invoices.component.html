@@ -295,7 +295,7 @@
                   [class.amt-outflow]="item.type === 'Payable'"
                 >
                   {{ item.type === "Receivable" ? "+" : "-"
-                  }}{{ item.amount | currency }}
+                  }}{{ item.amount | currency:'EGP' }}
                 </div>
               </div>
 
@@ -392,7 +392,7 @@
             [class.val-outflow]="selectedInvoice.type === 'Payable'"
           >
             {{ selectedInvoice.type === "Receivable" ? "+" : "-"
-            }}{{ selectedInvoice.amount | currency }}
+            }}{{ selectedInvoice.amount | currency:'EGP' }}
           </span>
         </div>
         <div class="info-row">

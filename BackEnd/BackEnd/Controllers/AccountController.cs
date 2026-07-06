@@ -8,6 +8,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.SignalR;
+using BackEnd.Hubs;
 
 namespace BackEnd.Controllers
 {
@@ -21,6 +23,7 @@ namespace BackEnd.Controllers
         private readonly IGoogleAuthService _googleAuthService;
         private readonly IAggregationHelper _aggregationHelper;
         private readonly ILogger<AccountController> _logger;
+        private readonly IHubContext<FinSightHub, IFinSightClient> _hubContext;
 
         public AccountController(
             UserManager<ApplicationUser> userManager,
@@ -28,7 +31,8 @@ namespace BackEnd.Controllers
             FinSightContext context,
             IGoogleAuthService googleAuthService,
             IAggregationHelper aggregationHelper,
-            ILogger<AccountController> logger)
+            ILogger<AccountController> logger,
+            IHubContext<FinSightHub, IFinSightClient> hubContext)
         {
             UserManager = userManager;
             TokenService = tokenService;
@@ -36,6 +40,7 @@ namespace BackEnd.Controllers
             _googleAuthService = googleAuthService;
             _aggregationHelper = aggregationHelper;
             _logger = logger;
+            _hubContext = hubContext;
         }
 
         // ─────────────────────────────────────────────
@@ -207,6 +212,8 @@ namespace BackEnd.Controllers
             var token = TokenService.GenerateToken(user, roles);
             TokenService.SetJwtCookie(Response, token);
 
+            await _hubContext.Clients.All.ReceiveUserUpdate();
+
             return Ok(new
             {
                 token     = token.token,
@@ -248,6 +255,7 @@ namespace BackEnd.Controllers
             if (result.Succeeded)
             {
                 await UserManager.AddToRoleAsync(user, "Admin");
+                await _hubContext.Clients.All.ReceiveUserUpdate();
                 return Created();
             }
 
@@ -326,6 +334,7 @@ namespace BackEnd.Controllers
             if (result.Succeeded)
             {
                 await UserManager.AddToRoleAsync(user, inputUser.Role);
+                await _hubContext.Clients.All.ReceiveUserUpdate();
                 return Created();
             }
 

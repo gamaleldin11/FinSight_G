@@ -1,7 +1,9 @@
 using BackEnd.Context;
+using BackEnd.Models;
 using BackEnd.Models.Scenarios;
 using BackEnd.Services;
 using BackEnd.Services.Scenarios;
+using Hangfire;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -18,19 +20,22 @@ namespace BackEnd.Controllers
         private readonly IScenarioLangFlowOrchestratorClient _langFlowClient;
         private readonly ITenantService _tenant;
         private readonly ILogger<ScenariosController> _logger;
+        private readonly IBackgroundJobClient _backgroundJobs;
 
         public ScenariosController(
             FinSightContext context,
             IScenarioForecastService forecastService,
             IScenarioLangFlowOrchestratorClient langFlowClient,
             ITenantService tenant,
-            ILogger<ScenariosController> logger)
+            ILogger<ScenariosController> logger,
+            IBackgroundJobClient backgroundJobs)
         {
             _context = context;
             _forecastService = forecastService;
             _langFlowClient = langFlowClient;
             _tenant = tenant;
             _logger = logger;
+            _backgroundJobs = backgroundJobs;
         }
 
         // POST /api/scenarios
@@ -205,6 +210,33 @@ namespace BackEnd.Controllers
             });
         }
 
+        // GET /api/scenarios/{id}/latest-result
+        [HttpGet("{id:int}/latest-result")]
+        public async Task<IActionResult> GetLatestResult(int id)
+        {
+            var result = await _context.ScenarioResults
+                .Include(r => r.Alerts)
+                .Where(r => r.ScenarioId == id)
+                .OrderByDescending(r => r.CreatedAt)
+                .FirstOrDefaultAsync();
+
+            if (result == null) return NoContent();
+
+            return Ok(new
+            {
+                result.ScenarioForecastId,
+                result.ScenarioId,
+                result.AIExplanation,
+                Alerts = result.Alerts.OrderByDescending(a => a.Severity).Select(a => new
+                {
+                    AlertType = a.AlertType.ToString(),
+                    Severity = a.Severity.ToString(),
+                    a.Message,
+                    a.SuggestedAction
+                })
+            });
+        }
+
         // POST /api/scenarios/{id}/compare-investors
         [HttpPost("{id:int}/compare-investors")]
         public async Task<IActionResult> CompareInvestors(int id, [FromBody] CompareInvestorsDto dto)
@@ -278,7 +310,10 @@ namespace BackEnd.Controllers
         [HttpPatch("{id:int}/status")]
         public async Task<IActionResult> UpdateStatus(int id, [FromBody] UpdateStatusDto dto)
         {
-            var scenario = await _context.Scenarios.FindAsync(id);
+            var scenario = await _context.Scenarios
+                .Include(s => s.Events)
+                .FirstOrDefaultAsync(s => s.Id == id);
+                
             if (scenario == null) return NotFound();
 
             if (!Enum.TryParse<ScenarioStatus>(dto.Status, ignoreCase: true, out var newStatus))
@@ -286,6 +321,104 @@ namespace BackEnd.Controllers
 
             if (newStatus != ScenarioStatus.Applied && newStatus != ScenarioStatus.Rejected)
                 return BadRequest("Only 'Applied' or 'Rejected' status transitions are allowed here.");
+
+            if (scenario.Status != ScenarioStatus.Applied && newStatus == ScenarioStatus.Applied)
+            {
+                var transactions = new List<Transaction>();
+                string createdBy = User.Identity?.Name ?? "Scenario Application";
+
+                foreach (var ev in scenario.Events.Where(e => e.IsActive))
+                {
+                    if (ev.OneTimeAmount.HasValue && ev.OneTimeAmount.Value != 0)
+                    {
+                        var amt = ev.OneTimeAmount.Value;
+                        transactions.Add(new Transaction
+                        {
+                            CompanyId = scenario.CompanyId,
+                            Date = ev.StartDate.ToDateTime(TimeOnly.MinValue),
+                            Amount = Math.Abs(amt),
+                            Type = amt > 0 ? TransactionType.Revenue : TransactionType.Expense,
+                            Category = "Scenario Applied",
+                            Description = $"[Scenario: {scenario.Name}] {ev.Label}",
+                            CreatedBy = createdBy,
+                            CreatedAt = DateTime.UtcNow
+                        });
+                    }
+
+                    if (ev.RecurringAmount.HasValue && ev.RecurringAmount.Value != 0)
+                    {
+                        var currentAmt = ev.RecurringAmount.Value;
+                        var limitDate = ev.EndDate ?? ev.StartDate.AddDays(scenario.HorizonDays);
+                        var currentDate = ev.StartDate;
+                        int monthCount = 0;
+
+                        while (currentDate <= limitDate)
+                        {
+                            var amtThisMonth = currentAmt;
+                            if (ev.RecurringGrowthPct.HasValue && ev.RecurringGrowthPct.Value != 0 && monthCount > 0)
+                            {
+                                amtThisMonth = currentAmt * (1 + (ev.RecurringGrowthPct.Value / 100m));
+                                currentAmt = amtThisMonth;
+                            }
+
+                            transactions.Add(new Transaction
+                            {
+                                CompanyId = scenario.CompanyId,
+                                Date = currentDate.ToDateTime(TimeOnly.MinValue),
+                                Amount = Math.Abs(amtThisMonth),
+                                Type = amtThisMonth > 0 ? TransactionType.Revenue : TransactionType.Expense,
+                                Category = "Scenario Applied",
+                                Description = $"[Scenario: {scenario.Name}] {ev.Label}",
+                                CreatedBy = createdBy,
+                                CreatedAt = DateTime.UtcNow
+                            });
+
+                            currentDate = currentDate.AddMonths(1);
+                            monthCount++;
+                        }
+                    }
+                }
+
+                if (transactions.Any())
+                {
+                    await _context.Transactions.AddRangeAsync(transactions);
+
+                    var transactionDates = transactions.Select(t => t.Date.Date).Distinct().ToList();
+                    var existingAggregates = await _context.DailyAggregatedTransactions
+                        .Where(a => a.CompanyId == scenario.CompanyId && transactionDates.Contains(a.Date))
+                        .ToListAsync();
+
+                    var aggregateMap = existingAggregates.ToDictionary(a => a.Date.Date);
+
+                    foreach (var transaction in transactions)
+                    {
+                        var dateKey = transaction.Date.Date;
+                        if (!aggregateMap.TryGetValue(dateKey, out var aggregate))
+                        {
+                            aggregate = new DailyAggregatedTransaction
+                            {
+                                CompanyId = scenario.CompanyId,
+                                Date = dateKey,
+                                TotalRevenue = 0,
+                                TotalExpense = 0,
+                                NetCashFlow = 0
+                            };
+                            await _context.DailyAggregatedTransactions.AddAsync(aggregate);
+                            aggregateMap[dateKey] = aggregate;
+                        }
+
+                        if (transaction.Type == TransactionType.Revenue)
+                            aggregate.TotalRevenue += transaction.Amount;
+                        else
+                            aggregate.TotalExpense += transaction.Amount;
+
+                        aggregate.NetCashFlow += (transaction.Type == TransactionType.Revenue ? transaction.Amount : -transaction.Amount);
+                    }
+
+                    // Enqueue background job to recalculate forecasting
+                    _backgroundJobs.Enqueue<ForecastingJob>(job => job.ExecuteAsync(scenario.CompanyId));
+                }
+            }
 
             scenario.Status = newStatus;
             scenario.UpdatedAt = DateTime.UtcNow;

@@ -74,7 +74,7 @@ namespace BackEnd.Controllers
 
             if (forecast == null)
             {
-                return NotFound("No forecast data is available yet.");
+                return NoContent();
             }
 
             return Ok(forecast);

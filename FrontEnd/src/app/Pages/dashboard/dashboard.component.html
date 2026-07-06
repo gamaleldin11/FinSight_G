@@ -37,11 +37,20 @@
       <button
         class="primary-button"
         type="button"
-        (click)="advanceTime()"
+        (click)="advanceTime(1)"
+        [disabled]="state.isLoading()"
+        style="padding: 8px 16px; font-size: 14px; margin-right: 8px;"
+      >
+        ⏱️ Simulate Next Day
+      </button>
+      <button
+        class="primary-button"
+        type="button"
+        (click)="advanceTime(30)"
         [disabled]="state.isLoading()"
         style="padding: 8px 16px; font-size: 14px"
       >
-        ⏱️ Simulate Next Day
+        📅 Simulate Next Month
       </button>
       <button
         class="secondary-button"
@@ -309,7 +318,7 @@
                 item.type.toLowerCase() === "ar"
                   ? "+"
                   : "-"
-              }}{{ item.amount | currency: "USD" : "symbol" : "1.0-2" }}
+              }}{{ item.amount | currency: "EGP" : "symbol" : "1.0-2" }}
             </td>
           </tr>
         </tbody>

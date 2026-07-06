@@ -1,4 +1,4 @@
-﻿using BackEnd.Context;
+using BackEnd.Context;
 using BackEnd.DTOs.Commands;
 using BackEnd.DTOs.Queries;
 using BackEnd.Models;
@@ -29,6 +29,11 @@ namespace BackEnd.Controllers
             if (pageSize < 1)
                 pageSize = 10;
 
+            var ownerRoleId = await _context.Roles
+                .Where(r => r.Name == "Owner")
+                .Select(r => r.Id)
+                .FirstOrDefaultAsync();
+
             var query = _context.Companies
                 .Where(c => !c.IsDeleted);
 
@@ -47,7 +52,7 @@ namespace BackEnd.Controllers
                     Description = c.Description,
                     CashBalance = c.CashBalance,
                     CashThreshold = c.CashThreshold,
-                    UsersCount = c.Users.Count,
+                    UsersCount = c.Users.Count(u => !_context.UserRoles.Any(ur => ur.UserId == u.Id && ur.RoleId == ownerRoleId)),
                     CreatedAt = c.CreatedAt
                 })
                 .ToListAsync();
@@ -65,6 +70,11 @@ namespace BackEnd.Controllers
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id)
         {
+            var ownerRoleId = await _context.Roles
+                .Where(r => r.Name == "Owner")
+                .Select(r => r.Id)
+                .FirstOrDefaultAsync();
+
             var company = await _context.Companies
                 .Where(c => c.CompanyId == id && !c.IsDeleted)
                 .Select(c => new CompanyListDto
@@ -76,7 +86,7 @@ namespace BackEnd.Controllers
                     Description = c.Description,
                     CashBalance = c.CashBalance,
                     CashThreshold = c.CashThreshold,
-                    UsersCount = c.Users.Count,
+                    UsersCount = c.Users.Count(u => !_context.UserRoles.Any(ur => ur.UserId == u.Id && ur.RoleId == ownerRoleId)),
                     CreatedAt = c.CreatedAt
                 })
                 .FirstOrDefaultAsync();
