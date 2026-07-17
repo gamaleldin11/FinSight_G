@@ -233,3 +233,6 @@ start from a machine with the Azure CLI logged in:
 bash deploy/provision.sh          # creates the VM, opens 80/443, installs Docker
 # then on the VM: clone, cp .env.example .env, edit, docker compose up -d --build
 ```
+
+To **view, edit, cancel, or repeat** an existing deployment (and reuse the pattern
+for a similar app), see the [`deploy/RUNBOOK.md`](deploy/RUNBOOK.md).
